@@ -158,13 +158,9 @@ def test_the_verdict_line_says_what_the_old_page_said(client, monkeypatch):
     assert got == {"month_name": "אוקטובר", "expense": "21,340", "avg": "10,500",
                    "of": "ממוצע חודשיים", "pct": 103, "direction": "up"}
 
-    # "אוקטובר: ₪21,340 · ממוצע חודשיים: ₪10,500 · 103% יותר", as the old page wrote it
-    js = (_ROOT / "frontend/static/js/months.js").read_text(encoding="utf-8")
-    # It opens by saying what the number is (Matan, 7.12)
-    assert "line.textContent = 'הוצאות ב' + verdict.month_name + ': ';" in js
-    # The month on one line, what it is compared with on the next
-    assert "line.append(make('b', '', '₪' + verdict.expense), document.createElement('br'), verdict.of + ': ₪' + verdict.avg);" in js
-    assert "verdict.pct + '% ' + (up ? 'יותר' : 'פחות')" in js
+    # Kept for the apps already installed, which show it; the page shows no
+    # sentence for now (Matan, 15.12)
+    assert 'id="trendVerdict"' not in _VIEW
 
 
 def test_no_verdict_is_no_line(client, monkeypatch):
@@ -214,8 +210,9 @@ def test_the_fixed_page_carries_no_amount_and_no_month(client):
 
 def test_what_the_script_and_the_styles_hold_on_to_is_in_the_page():
     for hook in ('id="compareChart"', 'id="categoryChart"', 'id="memberTrendChart"', 'id="cat-trend"',
-                 'id="catTrendStats"', 'id="memberTrendAvgs"', 'id="monthsArchive"',
-                 'class="range-chips"', 'class="tx-cat-chips cat-trend-chips"',
+                 'id="catTrendStats"', 'id="memberStats"', 'id="memberKinds"', 'id="totalsStats"',
+                 'id="leftChart"', 'id="leftStats"', 'id="catTrendLine"', 'id="monthsArchive"',
+                 'class="range-chips range-bar"', 'class="tx-cat-chips cat-trend-chips"',
                  'class="months-table"', 'class="year-block chart-card"',
                  'class="year-card months-year-card"', 'data-add-type="expense"',
                  '{% include "_year_recap.html" %}', "js/chart-setup.js", "js/months.js"):

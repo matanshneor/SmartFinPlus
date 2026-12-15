@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  categoryGroups, categoryInRange, categoryStats, memberAverages, memberGroups, monthSheet, openingCategory,
-  rangesShown, scaleFor, scaleLabel, totalsGroups, verdictLine,
+  categoryGroups, categoryInRange, categoryLine, categoryStats, leftGroups, leftStats, memberGroups, memberKinds, memberStats, monthSheet,
+  openingCategory, rangesShown, scaleFor, scaleLabel, totalsGroups, totalsStats, verdictLine,
   type ChartMonth, type MemberSeries, type TrendCategory, type TrendMonth,
 } from './compare.ts';
 
@@ -94,8 +94,8 @@ test('with no month that is over there is no average and no dearest month', () =
   assert.equal(onlyNow.max, null);
   assert.equal(onlyNow.maxLabel, null);
   assert.equal(onlyNow.current, 450.4);
-  assert.deepEqual(categoryStats(onlyNow), [
-    { label: 'ממוצע לחודש', value: '—' }, { label: 'החודש הכי יקר', value: '—' }, { label: 'החודש', value: '₪450' },
+  assert.deepEqual(categoryStats(onlyNow, now).map((stat) => [stat.label, stat.value, stat.sub]), [
+    ['ממוצע', '—', 'לחודש'], ['הכי יקר', '—', ''], ['הכי זול', '—', ''],
   ]);
 });
 
@@ -105,7 +105,7 @@ test('"this month" is shown only when the last month sent is this month', () => 
   const c = categoryInRange(food, year, 3, january);
   assert.equal(c.current, null);
   assert.equal(c.avg, (2600 + 2600 + 450.4) / 3);
-  assert.deepEqual(categoryStats(c).map((stat) => stat.label), ['ממוצע לחודש', 'החודש הכי יקר - אוקטובר']);
+  assert.deepEqual(categoryStats(c, january).map((stat) => stat.sub), ['לחודש', 'אוקטובר', 'דצמבר']);
   assert.equal(categoryGroups(c).lighter, null);
   // The month is Israel's: there it is already January
   assert.equal(categoryInRange(food, year, 3, new Date('2026-12-31T22:30:00Z')).current, null);
@@ -116,16 +116,34 @@ test('"this month" is shown only when the last month sent is this month', () => 
 test('a month with nothing spent so far still says so', () => {
   const quiet = categoryInRange({ ...food, values: food.values.map((value, i) => (i === 11 ? 0 : value)) }, year, 3, now);
   assert.equal(quiet.current, 0);
-  assert.deepEqual(categoryStats(quiet)[2], { label: 'החודש', value: '₪0' });
   assert.equal(categoryGroups(quiet).lighter, 2);
 });
 
-test('the numbers over a category\'s chart are whole shekels', () => {
-  assert.deepEqual(categoryStats(categoryInRange(food, year, 6, now)), [
-    { label: 'ממוצע לחודש', value: '₪2,540' },
-    { label: 'החודש הכי יקר - יולי', value: '₪3,100' },
-    { label: 'החודש', value: '₪450' },
+test('under a category\'s chart: its average, dearest and cheapest months, over the months that are over', () => {
+  assert.deepEqual(categoryStats(categoryInRange(food, year, 6, now), now), [
+    { label: 'ממוצע', value: '₪2,540', sub: 'לחודש' },
+    { label: 'הכי יקר', value: '₪3,100', sub: 'יולי', tone: 'expense' },
+    { label: 'הכי זול', value: '₪2,000', sub: 'אוגוסט', tone: 'income' },
   ]);
+});
+
+test('under the first chart: the expenses\' average, dearest and cheapest months', () => {
+  assert.deepEqual(totalsStats(trend, 3, now).map((stat) => [stat.label, stat.value, stat.sub]), [
+    ['ממוצע הוצאות', '₪10,050', 'לחודש'], ['הכי יקר', '₪10,100', 'נובמבר'], ['הכי זול', '₪10,000', 'אוקטובר'],
+  ]);
+});
+
+test('what was left of each month, and a deficit under the line', () => {
+  const { groups, lighter } = leftGroups(trend, 3, now);
+  assert.deepEqual(groups.map((group) => group.values[0]), [2510, 2411, 3812]);
+  assert.equal(lighter, 2);
+  assert.equal(groups[0].says, 'אוקטובר 2026: ₪2,510');
+  assert.deepEqual(leftStats(trend, 3, now).map((stat) => [stat.label, stat.value, stat.sub, stat.tone]), [
+    ['ממוצע', '₪2,461', 'לחודש', 'income'], ['הכי טוב', '₪2,510', 'אוקטובר', 'income'], ['הכי חלש', '₪2,411', 'נובמבר', 'income'],
+  ]);
+  const short = trend.map((m) => (m.month === 11 ? { ...m, expense: 20000 } : m));
+  assert.equal(leftGroups(short, 3, now).groups[1].says, 'נובמבר 2026: -₪7,489');
+  assert.deepEqual(leftStats(short, 3, now)[2], { label: 'הכי חלש', value: '-₪7,489', sub: 'נובמבר', tone: 'expense' });
 });
 
 test('a category\'s chart has one bar a month, this month\'s lighter', () => {
@@ -176,11 +194,21 @@ test('the family members\' chart has a bar for each of them in each month of the
   assert.deepEqual(memberGroups([{ ...members[0], values: [5] }], year.slice(-2), 3).map((group) => group.values), [[5], [0]]);
 });
 
-test('each member\'s average is over the months of the range that are over', () => {
-  // A name is tied to its amount: the sentence breaks between people, never inside one
-  assert.equal(memberAverages(members, year, 3, now), 'ממוצע לחודש: משותפת\u00a0₪400 · דניאל\u00a0₪1,201');
-  assert.equal(memberAverages(members, year, 12, now), 'ממוצע לחודש: משותפת\u00a0₪155 · דניאל\u00a0₪218');
-  assert.equal(memberAverages(members, year.slice(-1), 3, now), '', 'only this month: nothing to average');
+test('each member\'s average is over the months of the range that are over, in their colour', () => {
+  assert.deepEqual(memberStats(members, year, 3, now), [
+    { label: 'משותפת', value: '₪400', sub: 'ממוצע לחודש', color: '#78716C' },
+    { label: 'דניאל', value: '₪1,201', sub: 'ממוצע לחודש', color: '#7048B0' },
+  ]);
+  assert.deepEqual(memberStats(members, year, 12, now).map((stat) => stat.value), ['₪155', '₪218']);
+  assert.deepEqual(memberStats(members, year.slice(-1), 3, now).map((stat) => stat.value), ['—', '—'], 'only this month: nothing to average');
+});
+
+test('the family members\' card switches between the kinds that have someone to show', () => {
+  assert.deepEqual(memberKinds({ members, members_income: members }).map((k) => [k.kind, k.label]), [['expense', 'הוצאות'], ['income', 'הכנסות']]);
+  // Income even when one person brings all of it; an older server sends no income
+  assert.deepEqual(memberKinds({ members, members_income: [members[1]] }).map((k) => k.kind), ['expense', 'income']);
+  assert.deepEqual(memberKinds({ members }).map((k) => k.kind), ['expense']);
+  assert.deepEqual(memberKinds({ members: null, members_income: null }), []);
 });
 
 test('a chart\'s scale ends at a round amount at or above its tallest bar', () => {
@@ -205,4 +233,26 @@ test('an amount on a chart is whole shekels with thousands marked', () => {
   assert.equal(scaleLabel(15000), '₪15,000');
   assert.equal(scaleLabel(450.4), '₪450');
   assert.equal(scaleLabel(0), '₪0');
+});
+
+test('the sentence over a category: the last month that is over against the average under the chart', () => {
+  // Jul–Nov are over: November 2600 against the ₪2,540 under the chart (3100 + 2000 + 2400 + 2600 + 2600) / 5
+  const c = categoryInRange(food, year, 6, now);
+  assert.equal(categoryStats(c, now)[0].value, '₪2,540');
+  assert.equal(categoryLine(c, now)?.[3].text, 'בערך כמו הממוצע', '2.4% is about the same');
+  const same = { ...food, values: food.values.map((value, i) => (i === 10 ? 2550 : value)) };
+  assert.deepEqual(categoryLine(categoryInRange(same, year, 6, now), now), [
+    { text: 'על ' }, { text: 'סופר', strong: true }, { text: ' הוצאתם בנובמבר ' }, { text: 'בערך כמו הממוצע' },
+  ]);
+  const less = { ...food, values: food.values.map((value, i) => (i === 10 ? 1300 : value)) };
+  assert.deepEqual(categoryLine(categoryInRange(less, year, 6, now), now)?.slice(-2), [
+    { text: '43% פחות', strong: true, tone: 'surplus' }, { text: ' מהממוצע' },
+  ]);
+  const more = { ...food, values: food.values.map((value, i) => (i === 10 ? 4000 : value)) };
+  assert.equal(categoryLine(categoryInRange(more, year, 6, now), now)?.[3].text, '42% יותר');
+  // One month over: nothing to compare it with
+  assert.equal(categoryLine(categoryInRange(food, year.slice(-2), 6, now), now), null);
+  // Nothing spent before: no "∞% more"
+  const fresh = { ...food, values: food.values.map((value, i) => (i < 10 ? 0 : value)) };
+  assert.equal(categoryLine(categoryInRange(fresh, year, 6, now), now), null);
 });
