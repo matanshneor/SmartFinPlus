@@ -441,13 +441,13 @@ if (catTrend && catTrend.categories.length && catCanvas) {
 
     const stats = document.getElementById('catTrendStats');
     /* The sentence over the chart (Matan, 15.12; `categoryLine` in the app's
-     * lib/compare.ts): the last month that is over against the average of the
-     * months of the range before it. Text only: a category's name is the user's. */
+     * lib/compare.ts): the last month that is over against the same average
+     * written under the chart, so the two agree. Text only: a category's name
+     * is the user's. */
     const line = document.getElementById('catTrendLine');
     function categoryLine(c) {
         const done = finishedOf(months);
-        const before = done.slice(0, -1);
-        const avg = before.length ? before.reduce((a, i) => a + c.values[i], 0) / before.length : 0;
+        const avg = c.avg || 0;
         if (!line) return;
         if (done.length < 2 || !(avg > 0)) { line.hidden = true; return; }
         const last = done[done.length - 1];

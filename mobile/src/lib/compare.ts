@@ -191,16 +191,16 @@ export function categoryInRange(category: TrendCategory, allMonths: ChartMonth[]
 
 /**
  * The sentence over a category's chart (Matan, 15.12): the last month that
- * is over, against the average of the months of the range before it. "על
- * מסעדות ובילויים הוצאתם בנובמבר 49% פחות מהממוצע". Nothing when there is no
- * earlier month to compare with, or nothing was spent in them.
+ * is over, against the same average written under the chart (the months of
+ * the range that are over, that month among them), so the two agree. "על
+ * מסעדות ובילויים הוצאתם בנובמבר 49% פחות מהממוצע". Nothing with fewer than
+ * two months over, or with nothing spent in them.
  */
 export function categoryLine(c: InRange, now: Date = new Date()): Piece[] | null {
   const done = finished(c.months, now);
   if (done.length < 2) return null;
   const last = done[done.length - 1];
-  const before = done.slice(0, -1);
-  const avg = before.reduce((sum, i) => sum + c.values[i], 0) / before.length;
+  const avg = c.avg ?? 0;
   if (!(avg > 0)) return null;
   const pct = Math.round(((c.values[last] - avg) / avg) * 100);
   const head: Piece[] = [{ text: 'על ' }, { text: c.name, strong: true }, { text: ` הוצאתם ב${c.months[last].name} ` }];
