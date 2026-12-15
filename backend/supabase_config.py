@@ -1980,14 +1980,18 @@ def recent_descriptions(family_id: str, viewer_user_id: str, today=None, limit: 
 
 
 def search_filters(args) -> dict:
-    """The search filters from the request (Matan, 22.11): whose, a date range
-    and an amount range. Anything malformed is dropped, not an error: a filter
+    """The search filters from the request (Matan, 22.11): whose, which
+    department (15.12), a date range and an amount range. Anything malformed is dropped, not an error: a filter
     is a narrowing, and a bad one narrows nothing."""
     from datetime import date
     out = {}
     who = (args.get("who") or "").strip()[:64]
     if who:
         out["who"] = who
+    # The department (Matan, 15.12): "Or's expenses" is who + type
+    type_ = (args.get("type") or "").strip()
+    if type_ in ("expense", "income", "savings"):
+        out["type"] = type_
     for key in ("from", "to"):
         raw = (args.get(key) or "").strip()[:10]
         if raw:
@@ -2022,7 +2026,8 @@ def search_transactions(family_id: str, viewer_user_id: str, q: str,
     newest first.
 
     `filters` (`search_filters`) narrow the results: `who` (a member's id, or
-    "shared"), `from`/`to` (dates) and `min`/`max` (amounts). With a filter the
+    "shared"), `type` (expense, income, savings), `from`/`to` (dates) and
+    `min`/`max` (amounts). With a filter the
     text may be empty: "everything of Daniel's since September"."""
     empty = {"results": [], "count": 0, "truncated": False,
              "totals": {"expense": 0.0, "income": 0.0, "savings": 0.0}}
@@ -2054,6 +2059,8 @@ def search_transactions(family_id: str, viewer_user_id: str, q: str,
             sel = sel.is_("user_id", "null")
         elif who:
             sel = sel.eq("user_id", who)
+        if filters.get("type"):
+            sel = sel.eq("type", filters["type"])
         if filters.get("from"):
             sel = sel.gte("date", filters["from"])
         if filters.get("to"):
@@ -2075,6 +2082,8 @@ def search_transactions(family_id: str, viewer_user_id: str, q: str,
             if r.get("user_id"):
                 return False
         elif who and r.get("user_id") != who:
+            return False
+        if filters.get("type") and r.get("type") != filters["type"]:
             return False
         day = str(r.get("date") or "")[:10]
         if filters.get("from") and day < filters["from"]:
@@ -4691,10 +4700,9 @@ _SALARY_WORD = "משכורת"
 def income_sources(transactions: list) -> list:
     """"Income: where it came from" on the month page. Two rows: "salary" (every
     category with "משכורת" in its name) and "other income" (everything else),
-    each split by whoever it is recorded under (Matan, 15.12: "two categories,
-    and each one has its split by owner"). It used to be a row per salary per
-    person and one grey row for the rest, so the rest was the only income with
-    no owner on the chart.
+    like the expense card's categories (Matan, 15.12). `owners`, each kind's
+    split by whoever it is recorded under, draws the card as an installed app
+    from before then has it: a salary row per person.
 
     Takes the month's household transactions (no projects, like
     `month_transactions`). `owners`: a total per family member, largest
@@ -4722,18 +4730,6 @@ def income_sources(transactions: list) -> list:
         owners = [{**o, "total": round(o["total"], 2)} for o in src["owners"].values()]
         src["owners"] = sorted(owners, key=lambda o: (o["user_id"] is None, -o["total"]))
     return out
-
-
-def income_by_owner(sources: list) -> list:
-    """The month's income per family member, for the income donut: every
-    kind's `owners` added up by `user_id`. Largest first, shared last."""
-    people = {}
-    for src in sources:
-        for o in src["owners"]:
-            p = people.setdefault(o["user_id"], {"user_id": o["user_id"], "name": o["name"], "total": 0.0})
-            p["total"] += o["total"]
-    out = [{**p, "total": round(p["total"], 2)} for p in people.values()]
-    return sorted(out, key=lambda p: (p["user_id"] is None, -p["total"]))
 
 
 def member_breakdown_from_rows(rows: list, type_: str) -> list:

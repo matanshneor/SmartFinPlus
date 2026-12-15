@@ -70,9 +70,11 @@ def test_the_type_keeps_its_colour_in_the_text(mode, color):
 # ─── 5. "By family member" as rows ────────────────────────────────────
 
 def test_members_are_rows_a_screen_reader_can_read():
-    assert '<ul class="member-bars"></ul>' in screen_page("month")
+    # One card since 15.12: the names in a list, and each bar labelled for a
+    # screen reader with who and how much
+    assert '<ul class="who-people"></ul>' in screen_page("month")
     js = screen_js("month")
-    assert "slot(bar, 'name').textContent = r.name;" in js and "slot(bar, 'amount').textContent = r.amount;" in js
+    assert "bar.setAttribute('aria-label', t.parts.map(function (p) { return p.name + ' ' + p.pct + '%'; })" in js
     assert "membersChart" not in screen_page("month") and "membersChart" not in js
 
 

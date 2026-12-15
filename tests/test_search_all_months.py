@@ -132,6 +132,21 @@ def test_filters_narrow_the_results_and_work_without_text(monkeypatch):
     assert _search(rows, "", monkeypatch)["results"] == []
 
 
+def test_the_department_filter_with_whose_is_one_persons_expenses(monkeypatch):
+    """Matan (15.12): "Or's expenses" from the search, since the "by family
+    member" card opens nothing."""
+    rows = [_mine(_tx("a", "2026-11-02", 7000, "משכורת", cat="משכורת", type_="income"), "u-or"),
+            _mine(_tx("b", "2026-11-03", 90, "דלק"), "u-or"),
+            _mine(_tx("c", "2026-11-04", 500, "קרן", type_="savings"), "u-or"),
+            _mine(_tx("d", "2026-11-05", 320, "סופר"), _ME)]
+    ids = lambda r: [t["id"] for t in r["results"]]
+    assert ids(_search(rows, "", monkeypatch, filters={"type": "expense"})) == ["d", "b"]
+    assert ids(_search(rows, "", monkeypatch, filters={"who": "u-or", "type": "expense"})) == ["b"]
+    assert ids(_search(rows, "", monkeypatch, filters={"who": "u-or", "type": "income"})) == ["a"]
+    assert db.search_filters({"type": "savings"}) == {"type": "savings"}
+    assert db.search_filters({"type": "transfer"}) == {}, "anything else is dropped"
+
+
 def test_bad_filter_values_are_dropped():
     f = db.search_filters({"who": " u1 ", "from": "2026-13-40", "to": "2026-11-30", "min": "abc", "max": "1,500"})
     assert f == {"who": "u1", "to": "2026-11-30", "max": 1500.0}

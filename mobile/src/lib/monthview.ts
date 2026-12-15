@@ -57,14 +57,11 @@ export type Month = {
     zero: { label: string; items: { icon: string; name: string }[] } | null;
   };
   income?: {
-    /** `people`: a slice per family member (Matan, 15.12). A server from
-     * before then sends none, and its rows are the slices. */
-    chart: { total: string; people?: { name: string; color: string; pct: string }[] } | null;
-    /** The rows: a kind of income each (salary, other income), and `split`,
-     * its thin bar by family member (`share` is 0..1). A server from before
-     * 15.12 sends none, and then `sources` are the rows. */
-    kinds?: { icon: string; name: string; pct: string; amount: string; rows: Row[];
-              split: { name: string; color: string; share: number }[] }[];
+    chart: { total: string } | null;
+    /** The rows: a kind of income each (salary, other income), a slice each,
+     * like the expense categories (15.12). A server from before then sends
+     * none, and then `sources` are the rows. */
+    kinds?: (Legend & { rows: Row[] })[];
     /** The card as the app drew it before 15.12: a salary per person and the rest. */
     sources: (Legend & { rows: Row[] })[];
     projects: ProjectLine[];
@@ -74,11 +71,18 @@ export type Month = {
     items: (Legend & { rows: Row[] })[];
     projects: ProjectLine[];
   } | null;
+  /** "By family member" as the app drew it before 15.12: a card per type. */
   members?: {
     type: Kind;
     title: string;
     rows: { name: string; color: string; width: number; amount: string; rows: Row[] }[];
   }[];
+  /** The one "by family member" card (15.12): the names once, a bar per type
+   * the family attributes, split by person. A server from before sends none. */
+  who?: {
+    people: { name: string; color: string }[];
+    types: { type: Kind; title: string; total: string; parts: { name: string; color: string; pct: string; amount: string }[] }[];
+  } | null;
   all?: { preview: Row[]; screen: AllScreen | null } | null;
   projects?: {
     icon: string;
@@ -108,6 +112,7 @@ export const MONTH_TEXT = {
   variable: 'משתנות',
   noExpenses: 'אין הוצאות רשומות החודש',
   income: 'הכנסות',
+  who: 'לפי בן משפחה',
   incomeChart: 'הכנסות לפי מקור',
   incomeWord: 'נכנס החודש',
   noIncomeChart: 'אין הכנסות רשומות החודש',
@@ -143,7 +148,7 @@ const JUMPS: [string, string][] = [
 export function partsOf(view: Month): string[] {
   if (view.empty) return [];
   const parts = ['expense-breakdown', 'income-breakdown', 'savings-breakdown'];
-  for (const group of view.members ?? []) parts.push(`members-${group.type}`);
+  for (const group of view.who ? view.who.types : view.members ?? []) parts.push(`members-${group.type}`);
   if (view.all) parts.push('allTx');
   if (view.projects?.length) parts.push('month-projects');
   return parts;
@@ -177,13 +182,15 @@ export function landing(section: string | null | undefined, view: Month): { part
 }
 
 /**
- * Where a touch on a slice of the expense chart lands: on the row under the
- * chart that the slice stands for (the two come from one list), opened. A
- * project has no transactions to open here, and lands nowhere. The income
- * chart has none: its slices are family members, its rows kinds of income.
+ * Where a touch on a slice of a chart lands: on the row under the chart that
+ * the slice stands for (the two come from one list), opened. A project among
+ * the expenses has no transactions to open here, and lands nowhere.
  */
-export function sliceLanding(part: 'expense-breakdown', index: number, view: Month): { part: string; row: number } | null {
-  return view.expense?.items[index]?.kind === 'category' ? { part, row: index } : null;
+export function sliceLanding(part: 'expense-breakdown' | 'income-breakdown', index: number, view: Month): { part: string; row: number } | null {
+  const opens = part === 'expense-breakdown'
+    ? view.expense?.items[index]?.kind === 'category'
+    : Boolean((view.income?.kinds ?? view.income?.sources)?.[index]);
+  return opens ? { part, row: index } : null;
 }
 
 /**

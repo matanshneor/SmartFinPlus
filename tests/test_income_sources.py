@@ -1,9 +1,8 @@
 """"Income: where it came from" (Matan, 15.12).
 
-Two rows, "salary" and "other income", each split by whoever it is recorded
-under, and a donut with a slice per family member. Before, it was a row per
-salary per person and one grey row for everything else, so other income was
-the only income with no owner on the chart.
+Two kinds, "salary" and "other income", a slice and a row each, like the
+expense categories. Each kind keeps its split by owner (`owners`) for the
+card as an installed app from before then draws it: a salary row per person.
 """
 import pytest
 
@@ -62,16 +61,6 @@ def test_no_income_no_rows():
     assert db.income_sources([_tx(50, "סופר", type_="expense")]) == []
 
 
-def test_the_donut_is_the_income_per_family_member():
-    sources = db.income_sources([
-        _tx(7888, "משכורת", "u2", "אור"), _tx(4931, "משכורת", "u1", "מתן"),
-        _tx(9000, "פרילנס", "u2", "אור"), _tx(4334, "מתנה", "u1", "מתן"), _tx(1000, "שכירות"),
-    ])
-
-    assert [(p["name"], p["total"]) for p in db.income_by_owner(sources)] == [
-        ("אור", 16888), ("מתן", 9265), ("משותפת", 1000)]
-
-
 def _section(sec_id):
     """The card in the month page (`month_view.html`), as `month-view.js` copies it."""
     from tests._screens import screen_page
@@ -81,20 +70,20 @@ def _section(sec_id):
 
 
 def test_the_income_card_is_a_doughnut_like_expenses():
-    """Matan (15.12): the heading "income" only, a donut with a slice per family
-    member and their names under it, and a row per kind of income with a thin
-    bar split by owner, without a dot. In the browser: tests/browser/income_sources.py."""
+    """Matan (15.12): the heading "income" only, and like the expense card a slice
+    per kind of income with a row per slice: its dot, its percentage, and it
+    opens to its transactions. A slice opens its row. Who brought in what is in
+    the "by family member" card. In the browser: tests/browser/income_sources.py."""
     from tests._screens import screen_js, screen_server
     section = _section("income-breakdown")
     assert '<h2 class="chart-title">הכנסות</h2>' in section
     assert 'id="incomeChart"' in section and "נכנס החודש" in section
-    assert '<ul class="donut-people"></ul>' in section
     server = screen_server("month")
-    assert '"people": [{"name": p["name"], "color": p["color"], "pct": j(p["pct"])} for p in people]' in server
-    assert '"split": [{"name": o["name"], "color": o["color"]' in server
+    assert '"kinds": [{"color": src["color"], "icon": src["icon"], "name": src["label"], "pct": j(src["pct"])' in server
     js = screen_js("month")
-    assert "legend({ noDot: true, icon: src.icon, name: src.name, pct: src.pct + '%'" in js
-    assert "first('tplIncomeSplit')" in js
+    assert "inc.kinds.forEach(function (src) {" in js
+    assert "legend({ dot: src.color, icon: src.icon, name: src.name, pct: src.pct + '%'" in js
+    assert "onClick: (evt, els) => openSlice('income-breakdown', els)," in js
 
 
 def test_the_savings_card_is_a_doughnut_with_its_share_of_income():

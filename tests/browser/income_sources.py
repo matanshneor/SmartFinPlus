@@ -1,5 +1,5 @@
-"""A real browser test: "הכנסות" (Matan, 15.12): a donut per family member with
-their names under it, then "salary" and "other income", each with a bar split by owner.
+"""A real browser test: "הכנסות" (Matan, 15.12): like the expenses, a slice and a
+row each for "salary" and "other income"; who brought in what is in "לפי בן משפחה".
 
 Run (Playwright is installed in the system Python, not in .venv):
     /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 tests/browser/income_sources.py
@@ -64,9 +64,9 @@ try:
         sec = page.locator("#income-breakdown")
         print("title:", sec.locator(".chart-title").inner_text(), "| center:", sec.locator(".doughnut-total").inner_text(),
               "| chart drawn:", page.evaluate("!!(window.Chart && Chart.getChart(document.getElementById('incomeChart')))"))
-        print("people:", sec.locator(".donut-people li").all_inner_texts())
         print("rows:", list(zip(sec.locator(".legend-name").all_inner_texts(), sec.locator(".legend-pct").all_inner_texts(),
-                                sec.locator(".income-split").evaluate_all("bs => bs.map(b => b.getAttribute('aria-label'))"))))
+                                sec.locator(".legend-dot").evaluate_all("ds => ds.map(d => getComputedStyle(d).backgroundColor)"))))
+        print("by family member:", page.locator(".who-bar").evaluate_all("bs => bs.map(b => b.getAttribute('aria-label'))"))
         sec.locator(".legend-item.clickable").last.click(); page.wait_for_timeout(400)
         print("expanded extra shows:", sec.locator(".cat-tx-row:visible").count(), "transactions")
         for w in (320, 390):

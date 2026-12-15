@@ -122,13 +122,10 @@ export function Nothing({ theme, text }: { theme: Theme; text: string }) {
  * led here): a new number on every arrival; `flash` rings it.
  */
 export function LegendRow({
-  theme, first, dot, icon, name, pct, amount, rows, under, below, more, opened = 0, flash = 0, ref,
+  theme, first, dot, icon, name, pct, amount, rows, under, more, opened = 0, flash = 0, ref,
 }: {
-  /** `null`: no dot (an income row, whose colours are in its `below` bar). */
-  theme: Theme; first: boolean; dot: string | null; icon: string; name: string; pct: string; amount: string;
+  theme: Theme; first: boolean; dot: string; icon: string; name: string; pct: string; amount: string;
   rows?: Row[]; under?: ReactNode;
-  /** Under the whole row, across its width, above the opened rows. */
-  below?: ReactNode;
   /** A line under the opened rows that leads elsewhere. */
   more?: { label: string; onPress: () => void } | null;
   opened?: number; flash?: number; ref?: Ref<ComponentRef<typeof View>>;
@@ -147,7 +144,7 @@ export function LegendRow({
         accessibilityLabel={`${name}, ${pct}, ${amount}`}
         onPress={() => setOpen(!open)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 48 }}>
-        {dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} /> : null}
+        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
         <View style={{ flex: 1 }}>
           <T weight="semibold" numberOfLines={1}>{icon} {name}</T>
           {under}
@@ -156,7 +153,6 @@ export function LegendRow({
         <T weight="bold" ltr style={{ fontVariant: ['tabular-nums'] }}>{amount}</T>
         <View style={{ width: 16 }}>{opens ? <Chevron color={theme.textMuted} open={open} /> : null}</View>
       </Pressable>
-      {below}
       {open && opens ? (
         <View style={{ backgroundColor: theme.bg, borderRadius: 12, paddingHorizontal: 12, marginBottom: 10 }}>
           <Rows theme={theme} rows={rows!} />
@@ -177,29 +173,68 @@ export function LegendRow({
   );
 }
 
-/** Who each colour of the income donut is (Matan, 15.12): names only. */
-export function People({ theme, people }: { theme: Theme; people: { name: string; color: string }[] }) {
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 4, marginTop: 10 }}>
-      {people.map((p, i) => (
-        <View key={`${p.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: p.color }} />
-          <T style={{ color: theme.textMuted, fontSize: 13 }}>{p.name}</T>
-        </View>
-      ))}
-    </View>
-  );
+/** A part narrower than this carries no percentage inside it: it would not fit. */
+const WHO_LABEL_MIN = 9;
+
+function Dot({ color }: { color: string }) {
+  return <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />;
 }
 
-/** The thin bar under a kind of income: who brought in how much of it. */
-export function Split({ split }: { split: { name: string; color: string; share: number }[] }) {
+/**
+ * The one "by family member" card's insides (Matan, 15.12): the names once,
+ * then a bar per type the family attributes, split by person, with the
+ * amounts under it. Only the type's total is coloured, by the type. Nothing
+ * opens: the transactions are in the cards above, and in the search.
+ */
+export function WhoCard({
+  theme, who, kindColor, mark, ring,
+}: {
+  theme: Theme; who: NonNullable<Month['who']>; kindColor: (kind: Kind) => string;
+  mark: (id: string) => Ref<ComponentRef<typeof View>>; ring: (part: string) => number;
+}) {
   return (
-    <View
-      accessible accessibilityRole="image"
-      accessibilityLabel={split.map((o) => `${o.name} ${Math.round(o.share * 100)}%`).join(', ')}
-      style={{ flexDirection: 'row', gap: 2, height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 12 }}>
-      {split.map((o, i) => (
-        <View key={`${o.name}-${i}`} style={{ flexGrow: o.share, flexBasis: 0, minWidth: 3, backgroundColor: o.color }} />
+    <View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginBottom: 4 }}>
+        {who.people.map((p, i) => (
+          <View key={`${p.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <Dot color={p.color} />
+            <T style={{ color: theme.textMuted, fontSize: 13 }}>{p.name}</T>
+          </View>
+        ))}
+      </View>
+      {who.types.map((t, i) => (
+        <View
+          key={t.type} ref={mark(`members-${t.type}`)}
+          style={{ paddingVertical: 12, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: theme.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 8 }}>
+            <T weight="semibold" style={{ fontSize: 16 }}>{t.title}</T>
+            <T weight="bold" ltr style={{ color: kindColor(t.type), fontSize: 16, fontVariant: ['tabular-nums'] }}>{t.total}</T>
+          </View>
+          <View
+            accessible accessibilityRole="image"
+            accessibilityLabel={t.parts.map((p) => `${p.name} ${p.pct}%`).join(', ')}
+            style={{ flexDirection: 'row', gap: 2, height: 24, borderRadius: 8, overflow: 'hidden' }}>
+            {t.parts.map((p, j) => (
+              <View
+                key={`${p.name}-${j}`}
+                style={{ flexGrow: Number(p.pct) || 0, flexBasis: 0, minWidth: 4, backgroundColor: p.color,
+                         alignItems: 'center', justifyContent: 'center' }}>
+                {Number(p.pct) >= WHO_LABEL_MIN ? (
+                  <T weight="bold" style={{ color: '#fff', fontSize: 12, fontVariant: ['tabular-nums'] }}>{p.pct}%</T>
+                ) : null}
+              </View>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 4, marginTop: 8 }}>
+            {t.parts.map((p, j) => (
+              <View key={`${p.name}-${j}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Dot color={p.color} />
+                <T ltr style={{ fontSize: 13, fontVariant: ['tabular-nums'] }}>{p.amount}</T>
+              </View>
+            ))}
+          </View>
+          <FlashRing theme={theme} on={ring(`members-${t.type}`)} radius={10} />
+        </View>
       ))}
     </View>
   );
