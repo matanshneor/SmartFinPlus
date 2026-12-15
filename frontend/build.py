@@ -55,6 +55,7 @@ ROUTES = [
     {"path": "/reset-password",         "gate": False, "pages": ["reset-password"]},
     {"path": "/privacy",                "gate": False, "pages": ["privacy"]},
     {"path": "/terms",                  "gate": False, "pages": ["terms"]},
+    {"path": "/app",                    "gate": False, "pages": ["app"]},
 ]
 
 # Pages the server sends with `Cache-Control: no-store` (`dashboard` and

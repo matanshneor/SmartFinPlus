@@ -189,7 +189,7 @@ Disallow: /receipts/
 	# ── Pages that are the same whoever asks ──
 	@open {
 		method GET HEAD
-		path /reset-password /privacy /terms
+		path /reset-password /privacy /terms /app
 	}
 	handle @open {
 		rewrite * /pages{path}.html
