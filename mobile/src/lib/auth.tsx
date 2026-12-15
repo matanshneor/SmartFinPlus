@@ -9,9 +9,10 @@ import { askApple } from './apple';
 import { askGoogle, forgetGoogle } from './google';
 import Constants from 'expo-constants';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { createApi, type Api } from './api';
+import { createOpenReporter } from './opens';
 import { screens } from './cache';
 import { forgetLock } from './lockStore';
 import { forgetPrefs } from './prefs';
@@ -78,6 +79,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       () => setStatus('guest'),
     );
   }, [api]);
+
+  // "The app was opened", as the site's `core.js` reports it (`opens.ts`):
+  // once on entering signed in, and whenever the app comes back to the front
+  const opens = useMemo(() => createOpenReporter(() => api.post('/api/app-open')), [api]);
+  useEffect(() => {
+    if (status !== 'signed-in') {
+      opens.reset();
+      return;
+    }
+    opens.report();
+    const listening = AppState.addEventListener('change', (state) => {
+      if (state === 'active') opens.report();
+    });
+    return () => listening.remove();
+  }, [status, opens]);
 
   const value = useMemo<Auth>(() => {
     // Whatever the screens held belongs to whoever was here before

@@ -65,6 +65,42 @@ def test_a_database_failure_is_not_the_users_problem(client, monkeypatch):
 
 
 @pytest.mark.unit
+def test_an_open_from_the_phone_app_is_recorded(client, monkeypatch):
+    """The phone app (15.12.2026) sends its session as `Authorization: Bearer`,
+    not a cookie. The same route records it for the same user."""
+    calls = []
+    monkeypatch.setattr(app_module.db, "log_app_open", lambda: calls.append(1) or True)
+    monkeypatch.setattr(app_module.db, "set_auth_token", lambda t: None)
+    token = app.session_interface.get_signing_serializer(app).dumps(
+        {"user_id": "u1", "access_token": "tok"})
+    res = client.post("/api/app-open", json={},
+                      headers={"X-SF-Client": "ios/1.0.0", "Authorization": f"Bearer {token}",
+                               "Accept": "application/json"})
+    assert res.status_code == 204
+    assert calls == [1]
+
+
+@pytest.mark.unit
+def test_the_phone_app_without_a_session_records_nothing(client, monkeypatch):
+    monkeypatch.setattr(app_module.db, "log_app_open",
+                        lambda: pytest.fail("recorded without a user"))
+    res = client.post("/api/app-open", json={},
+                      headers={"X-SF-Client": "ios/1.0.0", "Accept": "application/json"})
+    assert res.status_code == 401
+
+
+@pytest.mark.unit
+def test_the_phone_app_reports_opens():
+    """`mobile/src/lib/auth.tsx` reports through `opens.ts` (tested in node by
+    `opens.test.ts`): on entering signed in and on coming back to the front."""
+    auth = (_ROOT / "mobile/src/lib/auth.tsx").read_text(encoding="utf-8")
+    opens = (_ROOT / "mobile/src/lib/opens.ts").read_text(encoding="utf-8")
+    assert "api.post('/api/app-open')" in auth
+    assert "AppState.addEventListener('change'" in auth and "state === 'active'" in auth
+    assert "OPEN_QUIET_MS = 5 * 60 * 1000" in opens
+
+
+@pytest.mark.unit
 def test_the_db_call_swallows_errors(monkeypatch):
     class _Broken:
         def rpc(self, *a, **k):
