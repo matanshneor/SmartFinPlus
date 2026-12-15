@@ -211,7 +211,7 @@ def test_the_fixed_page_carries_no_amount_and_no_month(client):
 def test_what_the_script_and_the_styles_hold_on_to_is_in_the_page():
     for hook in ('id="compareChart"', 'id="categoryChart"', 'id="memberTrendChart"', 'id="cat-trend"',
                  'id="catTrendStats"', 'id="memberStats"', 'id="memberKinds"', 'id="totalsStats"',
-                 'id="leftChart"', 'id="leftStats"', 'id="monthsArchive"',
+                 'id="leftChart"', 'id="leftStats"', 'id="catTrendLine"', 'id="monthsArchive"',
                  'class="range-chips range-bar"', 'class="tx-cat-chips cat-trend-chips"',
                  'class="months-table"', 'class="year-block chart-card"',
                  'class="year-card months-year-card"', 'data-add-type="expense"',

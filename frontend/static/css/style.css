@@ -7081,3 +7081,10 @@ body.settings-page .settings-hero-top { margin-bottom: 14px; }
     font-weight: 600;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
+
+/* The sentence over a category's chart */
+.cmp-line { margin: 0 0 10px; font-size: var(--text-md); line-height: 1.5; color: var(--color-text-soft); }
+.cmp-line[hidden] { display: none; }
+.cmp-line b { color: var(--color-text); }
+.cmp-line b.deficit { color: var(--color-expense); }
+.cmp-line b.surplus { color: var(--color-income); }

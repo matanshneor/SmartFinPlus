@@ -17,9 +17,9 @@ import { Pressable, RefreshControl, ScrollView, View, type ViewStyle } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  categoryGroups, categoryInRange, categoryStats, COMPARE_PATH, COMPARE_TEXT, DEFAULT_RANGE, leftGroups, leftStats,
+  categoryGroups, categoryInRange, categoryLine, categoryStats, COMPARE_PATH, COMPARE_TEXT, DEFAULT_RANGE, leftGroups, leftStats,
   memberGroups, memberKinds, memberStats, openingCategory, RANGES, rangesShown, totalsGroups, totalsStats,
-  type ArchiveMonth, type Compare, type MemberSeries, type Range, type Stat,
+  type ArchiveMonth, type Compare, type MemberSeries, type Piece, type Range, type Stat,
 } from '../../lib/compare';
 import { tick } from '../../lib/haptics';
 import { useScreen } from '../../lib/useScreen';
@@ -217,6 +217,7 @@ export default function CompareScreen() {
                       </View>
                     ))}
                   </ScrollView>
+                  <Sentence theme={theme} pieces={categoryLine(category)} />
                   <CategoryChart
                     theme={theme} category={category}
                     onMonth={(year, month) => {
@@ -273,6 +274,26 @@ export default function CompareScreen() {
       ) : null}
       <PullSpinner refreshing={refreshing} />
     </View>
+  );
+}
+
+/** A sentence over a chart: its strong parts bold, a difference in the colour of more or less. */
+function Sentence({ theme, pieces }: { theme: Theme; pieces: Piece[] | null }) {
+  if (!pieces) return null;
+  return (
+    <T accessibilityLiveRegion="polite" style={{ color: theme.textSoft, fontSize: 14, lineHeight: 21, marginBottom: 10 }}>
+      {pieces.map((piece, i) => (
+        <T
+          key={i} weight={piece.strong ? 'bold' : 'regular'}
+          style={{
+            fontSize: 14,
+            color: piece.tone === 'deficit' ? theme.expense : piece.tone === 'surplus' ? theme.income
+              : piece.strong ? theme.text : theme.textSoft,
+          }}>
+          {piece.text}
+        </T>
+      ))}
+    </T>
   );
 }
 

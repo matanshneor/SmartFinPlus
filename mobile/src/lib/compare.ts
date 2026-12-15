@@ -189,6 +189,27 @@ export function categoryInRange(category: TrendCategory, allMonths: ChartMonth[]
   };
 }
 
+/**
+ * The sentence over a category's chart (Matan, 15.12): the last month that
+ * is over, against the average of the months of the range before it. "על
+ * מסעדות ובילויים הוצאתם בנובמבר 49% פחות מהממוצע". Nothing when there is no
+ * earlier month to compare with, or nothing was spent in them.
+ */
+export function categoryLine(c: InRange, now: Date = new Date()): Piece[] | null {
+  const done = finished(c.months, now);
+  if (done.length < 2) return null;
+  const last = done[done.length - 1];
+  const before = done.slice(0, -1);
+  const avg = before.reduce((sum, i) => sum + c.values[i], 0) / before.length;
+  if (!(avg > 0)) return null;
+  const pct = Math.round(((c.values[last] - avg) / avg) * 100);
+  const head: Piece[] = [{ text: 'על ' }, { text: c.name, strong: true }, { text: ` הוצאתם ב${c.months[last].name} ` }];
+  // Within a few percent it is the same, not "2% more"
+  if (Math.abs(pct) < 3) return [...head, { text: 'בערך כמו הממוצע' }];
+  const up = pct > 0;
+  return [...head, { text: `${Math.abs(pct)}% ${up ? 'יותר' : 'פחות'}`, strong: true, tone: up ? 'deficit' : 'surplus' }, { text: ' מהממוצע' }];
+}
+
 /** The category the screen opens on: the one an address asked for when it has a history here, else the first. */
 export function openingCategory(categories: TrendCategory[], asked: string | undefined): string | null {
   if (!categories.length) return null;

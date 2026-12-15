@@ -440,6 +440,27 @@ if (catTrend && catTrend.categories.length && catCanvas) {
     });
 
     const stats = document.getElementById('catTrendStats');
+    /* The sentence over the chart (Matan, 15.12; `categoryLine` in the app's
+     * lib/compare.ts): the last month that is over against the average of the
+     * months of the range before it. Text only: a category's name is the user's. */
+    const line = document.getElementById('catTrendLine');
+    function categoryLine(c) {
+        const done = finishedOf(months);
+        const before = done.slice(0, -1);
+        const avg = before.length ? before.reduce((a, i) => a + c.values[i], 0) / before.length : 0;
+        if (!line) return;
+        if (done.length < 2 || !(avg > 0)) { line.hidden = true; return; }
+        const last = done[done.length - 1];
+        const pct = Math.round((c.values[last] - avg) / avg * 100);
+        const strong = (text, cls) => { const b = document.createElement('b'); b.textContent = text; if (cls) b.className = cls; return b; };
+        line.replaceChildren('על ', strong(c.name), ' הוצאתם ב' + months[last].name + ' ');
+        if (Math.abs(pct) < 3) line.append('בערך כמו הממוצע');
+        else {
+            const up = pct > 0;
+            line.append(strong(Math.abs(pct) + '% ' + (up ? 'יותר' : 'פחות'), up ? 'deficit' : 'surplus'), ' מהממוצע');
+        }
+        line.hidden = false;
+    }
     let current = null;
     function show(key) {
         const c = inRange(catTrend.categories.find(x => x.key === key) || catTrend.categories[0]);
@@ -453,6 +474,7 @@ if (catTrend && catTrend.categories.length && catCanvas) {
         chart.update();
         // Average, dearest and cheapest month, as under the first chart (Matan, 15.12)
         showStats(stats, costStats(c.values, months, 'ממוצע'));
+        categoryLine(c);
     }
     // Arriving from a category on the month page (`?cat=<id>`, idea 23): it is
     // the selected one. A category with no history here: stay on the first.
