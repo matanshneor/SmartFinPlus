@@ -32,6 +32,9 @@ export type Found = {
   has_receipt?: boolean;
   /** Whose, where attribution is on for its department (`/api/search`, 16.12). */
   owner?: { color: number | 'shared'; name: string } | null;
+  /** "היום", "אתמול", "שני, 8.12" (16.12). */
+  when?: string;
+  workplace?: string | null;
 };
 
 export type Answer = {
@@ -173,6 +176,14 @@ export function rowOf(tx: Found): Row {
     receipt: tx.has_receipt ? 'yes' : null,
     amount: `${tx.type === 'expense' ? '-' : tx.type === 'income' ? '+' : ''}₪${money(tx.amount)}`,
     kind: tx.type,
+    // As the home screen's "recent" (16.12). The project stays a mark on the line under it
+    ...(tx.when !== undefined ? {
+      icon: tx.category_icon || '',
+      name: tx.category_name,
+      when: tx.when,
+      note: tx.workplace || tx.description || '',
+      project_tag: tx.project_name ? `${tx.project_icon || '🎯'} ${tx.project_name}` : null,
+    } : {}),
   };
 }
 

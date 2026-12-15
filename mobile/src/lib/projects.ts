@@ -59,6 +59,11 @@ export type ProjectRow = {
   owner: { color: string | number; name: string } | null;
   receipt: string | null;
   amount: string;
+  /** As on the month's rows (16.12); none from an older server. */
+  icon?: string;
+  name?: string;
+  when?: string;
+  note?: string;
 };
 
 export type ProjectChart = {
@@ -161,6 +166,7 @@ export function projectRow(r: ProjectRow): Row {
     receipt: r.receipt,
     amount: r.amount,
     kind,
+    ...(r.name !== undefined ? { icon: r.icon, name: r.name, when: r.when, note: r.note } : {}),
   };
 }
 

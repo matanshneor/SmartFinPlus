@@ -692,7 +692,9 @@ def test_the_search_screen_sits_outside_main_and_rows_open_for_editing():
         assert tpl.index('{% include "_search_screen.html" %}') > tpl.index("{% block scripts %}"), page
         assert 'id="searchOpen"' in tpl, page
     js = _strip_comments(_read("frontend/static/js/search.js"))
-    assert "li.className = 'cat-tx-row'" in js and "d.id = tx.id" in js
+    # A result is the month's row (Matan, 16.12), with the month's `data-*`
+    assert "getElementById('tplSearchRow')" in js and "d.id = tx.id" in js
+    assert 'class="cat-tx-row tx-face"' in _read("frontend/templates/_search_screen.html")
     assert "window.addEventListener('sf:refreshed'" in js
     css = _read("frontend/static/css/style.css")
     assert "position: fixed; inset: 0; z-index: 95;" in css

@@ -35,11 +35,9 @@
         if (a && screen.contains(a) && a.matches('input')) a.blur();
     }, { passive: true });
 
+    // A result as every list of transactions (Matan, 16.12): the month's row
     function row(tx) {
-        const li = document.createElement('li');
-        li.className = 'cat-tx-row';
-        li.setAttribute('role', 'button');
-        li.tabIndex = 0;
+        const li = document.getElementById('tplSearchRow').content.firstElementChild.cloneNode(true);
         const d = li.dataset;
         d.id = tx.id; d.amount = tx.amount; d.type = tx.type;
         d.categoryId = tx.category_id || ''; d.projectCategoryId = tx.project_category_id || '';
@@ -50,34 +48,15 @@
         d.recurringParentId = tx.recurring_parent_id || '';
         d.projectId = tx.project_id || '';
         d.installments = tx.installments || ''; d.installmentNo = tx.installment_no || '';
-        const date = document.createElement('span');
-        date.className = 'cat-tx-date';
-        date.textContent = tx.date.slice(8, 10) + '.' + tx.date.slice(5, 7);
-        const desc = document.createElement('span');
-        desc.className = 'cat-tx-desc';
-        desc.textContent = (tx.category_icon || '') + ' ' + (tx.description || tx.category_name)
-            + (tx.description ? ' · ' + tx.category_name : '')
-            + (tx.project_name ? ' · ' + (tx.project_icon || '🎯') + ' ' + tx.project_name : '');
-        if (tx.installments && tx.installment_no) {     // on a line of its own, never cut off
-            const tag = document.createElement('span');
-            tag.className = 'installment-tag';
-            tag.textContent = 'תשלום ' + tx.installment_no + ' מתוך ' + tx.installments;
-            desc.append(tag);
-        }
-        // Whose, as on the month's rows (Matan, 16.12): the server sends it
-        // only where attribution is on for the department
-        const owner = tx.owner ? document.createElement('span') : null;
-        if (owner) {
-            owner.className = 'owner-pill owner-pill-sm owner-' + tx.owner.color;
-            owner.textContent = tx.owner.name;
-        }
-        const amt = document.createElement('span');
-        amt.className = 'cat-tx-amount ' + tx.type;
-        amt.textContent = (tx.type === 'expense' ? '-' : tx.type === 'income' ? '+' : '')
-            + '₪' + window.sfMoney(tx.amount);
-        li.append(date, desc);
-        if (owner) li.append(owner);
-        li.append(amt);
+        window.sfTxFace(li, {
+            icon: tx.category_icon, name: tx.category_name, when: tx.when,
+            note: tx.workplace || tx.description,
+            installment: tx.installments && tx.installment_no
+                ? 'תשלום ' + tx.installment_no + ' מתוך ' + tx.installments : null,
+            project_tag: tx.project_name ? (tx.project_icon || '🎯') + ' ' + tx.project_name : null,
+            owner: tx.owner, receipt: tx.has_receipt ? '/receipts/' + tx.id : null,
+            amount: (tx.type === 'expense' ? '-' : tx.type === 'income' ? '+' : '') + '₪' + window.sfMoney(tx.amount),
+        }, tx.type);
         return li;
     }
 
@@ -101,8 +80,10 @@
                 const h = document.createElement('h3');
                 h.className = 'search-month';
                 h.textContent = MONTHS[parseInt(k.slice(5, 7), 10)] + ' ' + k.slice(0, 4);
-                list = document.createElement('ul');
+                list = document.createElement('div');
                 list.className = 'cat-tx-list search-list';
+                list.setAttribute('role', 'group');
+                list.setAttribute('aria-label', h.textContent);
                 results.append(h, list);
             }
             list.appendChild(row(tx));

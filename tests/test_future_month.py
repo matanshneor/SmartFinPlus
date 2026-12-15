@@ -104,13 +104,17 @@ def test_a_future_month_shows_and_counts_what_is_expected(month_page, monkeypatc
     chips = {c["kind"]: c["value"] for c in view["hero"]["chips"]}
     assert chips["expense"] == "₪5,500"
     row, = [r for r in _rows(view) if r["projected"]]
-    # not a transaction yet: nothing to open, and the row keeps its "צפוי" tag
+    # not a transaction yet: nothing to open. Since every row is drawn as the
+    # app draws it (Matan, 16.12), "צפוי" is said to VoiceOver and the row is
+    # dimmed, as in the app, rather than tagged
     assert ["id", "projected-rent-2026-11-15"] not in row["attrs"]
     root = Path(__file__).resolve().parent.parent
-    assert '<span class="projected-tag" data-slot="projected">צפוי</span>' in \
-        (root / "frontend/templates/month_view.html").read_text(encoding="utf-8")
-    assert "if (!r.projected && !r.expected) slot(box, 'projected').remove();" in \
+    assert "if (r.projected) box.classList.add('is-projected');" in \
         (root / "frontend/static/js/month-view.js").read_text(encoding="utf-8")
+    core = (root / "frontend/static/js/core.js").read_text(encoding="utf-8")
+    assert "r.projected ? 'צפוי' : null" in core
+    assert ".cat-tx-row.tx-face.is-projected .tx-details" in \
+        (root / "frontend/static/css/style.css").read_text(encoding="utf-8")
 
 
 def test_a_one_time_future_transaction_shows_in_its_month(month_page):
