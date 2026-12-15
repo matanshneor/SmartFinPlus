@@ -51,25 +51,7 @@ function txRow(r) {
     const box = first('tplTxRow');
     if (r.projected) box.classList.add('is-projected');
     r.attrs.forEach(function (a) { box.setAttribute('data-' + a[0], a[1]); });
-    slot(box, 'day').textContent = r.day;
-    const desc = slot(box, 'desc');
-    desc.textContent = r.text;
-    if (r.installment) desc.append(make('span', 'installment-tag', r.installment));
-    else if (r.recurring) desc.append(' · ', clone('tplRepeatIcon'), ' ' + r.recurring);
-    put(slot(box, 'project'), r.project_tag);
-    // `expected`: still to come this month ("עוד צפוי החודש"), whether a
-    // recurring one not created yet (`projected`) or one already entered
-    if (!r.projected && !r.expected) slot(box, 'projected').remove();
-    const owner = slot(box, 'owner');
-    if (r.owner) {
-        owner.classList.add('owner-' + r.owner.color);
-        owner.textContent = r.owner.name;
-    } else owner.remove();
-    const receipt = slot(box, 'receipt');
-    if (r.receipt) receipt.dataset.href = r.receipt; else receipt.remove();
-    const amount = slot(box, 'amount');
-    amount.classList.add(r.kind);
-    amount.textContent = r.amount;
+    window.sfTxFace(box, r, r.kind);
     return box;
 }
 function rowList(rows, more) {

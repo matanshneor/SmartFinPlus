@@ -96,6 +96,8 @@ test('a result is listed as the site lists it', () => {
   assert.equal(row.installment, null);
   assert.equal(row.receipt, null);
 
+  assert.equal(row.owner, null, 'no owner from the server (an older server, or no attribution): no tag');
+  assert.deepEqual(rowOf(found({ owner: { color: 1, name: 'אור' } })).owner, { color: '1', name: 'אור' });
   assert.equal(rowOf(found({ description: '' })).text, '🛒 סופר', 'no description: the category alone, once');
   assert.equal(rowOf(found({ description: '', category_icon: null })).text, 'סופר');
   assert.equal(

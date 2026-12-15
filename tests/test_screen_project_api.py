@@ -321,13 +321,16 @@ def test_what_the_other_scripts_hold_on_to_is_in_the_fixed_page():
     the show-all button and the styles all find the page by these."""
     for hook in ('id="sfPageProject"', 'id="projectTxList"', 'id="showAllProjectTx"', 'class="project-net"',
                  'class="hero-totals"', 'class="balance-bar-track"', 'class="project-archived-banner"',
-                 'class="project-quiet-banner"', "data-quiet-later", "project-pin-btn", 'class="cat-tx-row"',
+                 'class="project-quiet-banner"', "data-quiet-later", "project-pin-btn", 'class="cat-tx-row tx-face"',
                  'class="legend-item-wrap"', 'class="doughnut-wrap"', "cat-tx-list-standalone", "data-less=",
                  "project-finish", "data-soft-reload"):
         assert hook in _VIEW, f"{hook} is missing from the page that loads its own data"
     for attr in ("dataset.archiveProject", "dataset.pinProject", "dataset.projectQuiet", "dataset.projectId",
-                 "dataset.more", "receipt.dataset.href"):
+                 "dataset.more", "window.sfTxFace("):
         assert attr in _JS, attr
+    # the row's receipt and its face, filled by one helper for every list (16.12)
+    assert "receipt.dataset.href" in (Path(__file__).resolve().parent.parent
+                                      / "frontend/static/js/core.js").read_text(encoding="utf-8")
 
 
 def test_the_script_writes_text_and_never_html_from_the_api():

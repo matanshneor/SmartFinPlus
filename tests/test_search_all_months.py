@@ -110,6 +110,31 @@ def test_the_route_answers_json(monkeypatch):
     assert body["results"][0]["category_name"] == "רכב"
 
 
+def test_each_result_says_whose_where_attribution_is_on(monkeypatch):
+    """Matan (16.12): the search's rows had no owner tag, unlike every other
+    list. Expenses have attribution (the default), savings not."""
+    app.config["TESTING"] = True
+    rows = [dict(_tx("a", "2026-11-12", 90, "דלק"), user_id="u-or", profiles={"name": "אור כהן"}),
+            _tx("b", "2026-11-10", 320, "סופר"),
+            dict(_tx("c", "2026-11-08", 500, "קרן", type_="savings"), user_id="u-or", profiles={"name": "אור כהן"})]
+    monkeypatch.setattr(db, "set_auth_token", lambda t: None)
+    monkeypatch.setattr(db, "get_family", lambda *a, **k: {"id": _FAM})
+    monkeypatch.setattr(app_module, "family_settings", lambda: dict(db.DEFAULT_FAMILY_SETTINGS))
+    monkeypatch.setattr(db, "get_family_members",
+                        lambda fid: [{"id": _ME, "name": "מתן"}, {"id": "u-or", "name": "אור"}])
+    monkeypatch.setattr(db, "get_client", lambda: FakeSupabase(transactions=rows))
+    with app.test_client() as c:
+        with c.session_transaction() as sess:
+            sess["user_id"] = _ME
+            sess["family_id"] = _FAM
+        found = {t["id"]: t for t in c.get("/api/search?q=&from=2026-01-01").get_json()["results"]}
+    assert found["a"]["owner"] == {"color": 1, "name": "אור"}
+    assert found["b"]["owner"] == {"color": "shared", "name": "משותפת"}
+    assert found["c"]["owner"] is None          # no attribution on savings
+    # what the app read before is all still there
+    assert found["a"]["user_id"] == "u-or" and found["a"]["category_name"] == "רכב"
+
+
 # ─── Filters (Matan, 22.11): whose, when, how much ───────────────────────────
 
 def _mine(row, user):

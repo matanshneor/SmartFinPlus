@@ -3075,6 +3075,18 @@ def _month_view(user, year: int, month: int) -> dict:
 
 
 
+def _row_face(tx: dict) -> dict:
+    """A transaction row as the home screen's "recent" draws it (Matan, 16.12:
+    every list of transactions alike): the category's icon and name, and for
+    the line under it when and what was written. The app and the site put the
+    marks (installment, every month, project) after these. Sent beside the
+    row's old `day` and `text`, which app builds before this still read."""
+    return {"icon": tx.get("category_icon") or "📦",
+            "name": tx.get("category_name") or "",
+            "when": day_label(tx.get("date"), clock.today()),
+            "note": tx.get("workplace") or tx.get("description") or ""}
+
+
 def _month_payload(view: dict) -> dict:
     """The month page as data, for the page that draws itself.
 
@@ -3129,7 +3141,7 @@ def _month_payload(view: dict) -> dict:
     def base(tx, text, amount, attrs, projected=False):
         return {"projected": projected, "attrs": attrs, "day": f"{tx['date'][8:10]}.{tx['date'][5:7]}",
                 "text": text, "installment": None, "recurring": None, "project_tag": None,
-                "owner": None, "receipt": None, "amount": amount, "kind": tx["type"]}
+                "owner": None, "receipt": None, "amount": amount, "kind": tx["type"], **_row_face(tx)}
 
     def recurring_mark(tx, row):
         inst = installment(tx)
@@ -3970,7 +3982,7 @@ def _project_detail_payload(view: dict) -> dict:
                      "project_id": tx.get("project_id") or "",
                      "installments": tx.get("installments") or "",
                      "installment_no": tx.get("installment_no") or ""},
-            "day": f"{tx['date'][8:10]}.{tx['date'][5:7]}",
+            "day": f"{tx['date'][8:10]}.{tx['date'][5:7]}", **_row_face(tx),
             "text": text, "installment": None, "recurring": None, "entered_by": entered_by(tx),
             "owner": None,
             "receipt": url_for("view_receipt", tx_id=tx["id"]) if tx.get("has_receipt") else None,
@@ -4236,9 +4248,23 @@ def search_route():
         return jsonify({"results": [], "count": 0, "truncated": False,
                         "totals": {"expense": 0, "income": 0, "savings": 0}})
     q = (request.args.get("q") or "")[:80]
-    return jsonify(db.search_transactions(user["family_id"], user["id"], q,
-                                          settings=family_settings(),
-                                          filters=db.search_filters(request.args)))
+    answer = db.search_transactions(user["family_id"], user["id"], q,
+                                    settings=family_settings(),
+                                    filters=db.search_filters(request.args))
+    # Whose, on each result, as on every other list of transactions (Matan,
+    # 16.12: "why is there no ownership mark in the search?"). `owner` is
+    # added beside the fields the app already reads: builds without it ignore it.
+    show_owner = _ShowOwner(family_settings(), _LazySingleMember())
+    colors = _member_colors(user["family_id"]) if any(
+        show_owner.get(t) for t in ("expense", "income", "savings")) else {}
+    for tx in answer.get("results") or []:
+        tx["when"] = day_label(tx.get("date"), clock.today())
+        tx["owner"] = None
+        if show_owner.get(tx.get("type")):
+            color = colors.get(tx.get("user_id")) if tx.get("user_id") else None
+            tx["owner"] = {"color": color if color is not None else "shared",
+                           "name": (tx.get("user_name") or "") if tx.get("user_id") else "משותפת"}
+    return jsonify(answer)
 
 
 @app.route("/api/descriptions")

@@ -295,14 +295,19 @@
    the row doesn't have; the `data-*` arrive from the server as the template
    wrote them #}
 <template id="tplTxRow">
-    <div class="cat-tx-row" role="button" tabindex="0">
-        <span class="cat-tx-date" data-slot="day"></span>
-        <span class="cat-tx-desc" data-slot="desc"></span>
-        <span class="project-tag" data-slot="project"></span>
-        <span class="projected-tag" data-slot="projected">צפוי</span>
-        <span class="owner-pill owner-pill-sm" data-slot="owner"></span>
-        <span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true" data-slot="receipt">{{ ui_icon("receipt") }}</span>
-        <span class="cat-tx-amount" data-slot="amount"></span>
+    <div class="cat-tx-row tx-face" role="button" tabindex="0">
+        <span class="tx-icon" aria-hidden="true"><span class="tx-emoji" data-slot="icon"></span></span>
+        <span class="tx-details" aria-hidden="true">
+            <span class="tx-name" data-slot="name"></span>
+            <span class="tx-meta" data-slot="meta"></span>
+        </span>
+        <span class="tx-side" aria-hidden="true">
+            <span class="tx-amount-row">
+                <span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true" data-slot="receipt">{{ ui_icon("receipt") }}</span>
+                <span class="tx-amount" data-slot="amount"></span>
+            </span>
+            <span class="owner-pill owner-pill-sm" data-slot="owner"></span>
+        </span>
     </div>
 </template>
 <template id="tplAheadCard">

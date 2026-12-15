@@ -205,22 +205,7 @@ function txRow(r, extra) {
     Object.keys(r.data).forEach(function (k) {
         box.dataset[k.replace(/_([a-z])/g, (m, c) => c.toUpperCase())] = r.data[k];
     });
-    slot(node, 'day').textContent = r.day;
-    const desc = slot(node, 'desc');
-    desc.textContent = r.text;
-    if (r.installment) desc.append(make('span', 'installment-tag', r.installment));
-    else if (r.recurring) desc.append(' · ', clone('tplRepeatIcon'), ' ' + r.recurring);
-    if (r.entered_by) desc.append(' · ', make('span', 'tx-entered-by', r.entered_by));
-    const owner = slot(node, 'owner');
-    if (r.owner) {
-        owner.classList.add('owner-' + r.owner.color);
-        owner.textContent = r.owner.name;
-    } else owner.remove();
-    const receipt = slot(node, 'receipt');
-    if (r.receipt) receipt.dataset.href = r.receipt; else receipt.remove();
-    const amount = slot(node, 'amount');
-    amount.classList.add(r.data.type);
-    amount.textContent = r.amount;
+    window.sfTxFace(box, r, r.data.type);
     return node;
 }
 

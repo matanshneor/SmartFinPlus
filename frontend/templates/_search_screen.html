@@ -51,3 +51,20 @@
     <div class="search-results" id="searchResults"></div>
 </div>
 <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+{# A result row: the month's `tplTxRow` (Matan, 16.12) #}
+<template id="tplSearchRow">
+    <div class="cat-tx-row tx-face" role="button" tabindex="0">
+        <span class="tx-icon" aria-hidden="true"><span class="tx-emoji" data-slot="icon"></span></span>
+        <span class="tx-details" aria-hidden="true">
+            <span class="tx-name" data-slot="name"></span>
+            <span class="tx-meta" data-slot="meta"></span>
+        </span>
+        <span class="tx-side" aria-hidden="true">
+            <span class="tx-amount-row">
+                <span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true" data-slot="receipt">{{ ui_icon("receipt") }}</span>
+                <span class="tx-amount" data-slot="amount"></span>
+            </span>
+            <span class="owner-pill owner-pill-sm" data-slot="owner"></span>
+        </span>
+    </div>
+</template>

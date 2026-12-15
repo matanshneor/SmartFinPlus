@@ -31,14 +31,18 @@
         },
         "day": "20.11",
         "entered_by": null,
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "מלון <b>באתונה</b>",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": "/receipts/t1",
         "recurring": null,
-        "text": "מלון <b>באתונה</b>"
+        "text": "מלון <b>באתונה</b>",
+        "when": "שישי, 20.11"
        },
        {
         "amount": "₪80",
@@ -61,14 +65,18 @@
         },
         "day": "10.11",
         "entered_by": null,
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "עסקה 3",
         "owner": {
          "color": "shared",
          "name": "משותפת"
         },
         "receipt": null,
         "recurring": "כל שבוע",
-        "text": "עסקה 3"
+        "text": "עסקה 3",
+        "when": "שלישי, 10.11"
        },
        {
         "amount": "₪45.25",
@@ -91,14 +99,18 @@
         },
         "day": "30.10",
         "entered_by": null,
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": "חודשי",
-        "text": "אוכל"
+        "text": "אוכל",
+        "when": "שישי, 30.10"
        }
       ]
      },
@@ -130,14 +142,18 @@
         },
         "day": "18.11",
         "entered_by": null,
+        "icon": "✈️",
         "installment": "תשלום 2 מתוך 3",
+        "name": "טיסות",
+        "note": "עסקה 2",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 2"
+        "text": "עסקה 2",
+        "when": "רביעי, 18.11"
        }
       ]
      },
@@ -169,14 +185,18 @@
         },
         "day": "01.10",
         "entered_by": null,
+        "icon": "📦",
         "installment": null,
+        "name": "אחר",
+        "note": "עסקה 6",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 6"
+        "text": "עסקה 6",
+        "when": "חמישי, 1.10"
        }
       ]
      }
@@ -216,14 +236,18 @@
         },
         "day": "05.11",
         "entered_by": null,
+        "icon": "💼",
         "installment": null,
+        "name": "משכורת",
+        "note": "אינטל",
         "owner": {
          "color": 1,
          "name": "אור"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 4 · אינטל"
+        "text": "עסקה 4 · אינטל",
+        "when": "חמישי, 5.11"
        }
       ]
      }
@@ -263,11 +287,15 @@
         },
         "day": "12.09",
         "entered_by": null,
+        "icon": "🐷",
         "installment": null,
+        "name": "קרן",
+        "note": "עסקה 7",
         "owner": null,
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 7"
+        "text": "עסקה 7",
+        "when": "שבת, 12.9"
        }
       ]
      }
@@ -301,14 +329,18 @@
     },
     "day": "20.11",
     "entered_by": null,
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "מלון <b>באתונה</b>",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": "/receipts/t1",
     "recurring": null,
-    "text": "🍽️ מלון <b>באתונה</b>"
+    "text": "🍽️ מלון <b>באתונה</b>",
+    "when": "שישי, 20.11"
    },
    {
     "amount": "-₪300",
@@ -331,14 +363,18 @@
     },
     "day": "18.11",
     "entered_by": null,
+    "icon": "✈️",
     "installment": null,
+    "name": "טיסות",
+    "note": "עסקה 2",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "✈️ עסקה 2"
+    "text": "✈️ עסקה 2",
+    "when": "רביעי, 18.11"
    },
    {
     "amount": "-₪80",
@@ -361,14 +397,18 @@
     },
     "day": "10.11",
     "entered_by": null,
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "עסקה 3",
     "owner": {
      "color": "shared",
      "name": "משותפת"
     },
     "receipt": null,
     "recurring": null,
-    "text": "🍽️ עסקה 3"
+    "text": "🍽️ עסקה 3",
+    "when": "שלישי, 10.11"
    },
    {
     "amount": "+₪5,000",
@@ -391,14 +431,18 @@
     },
     "day": "05.11",
     "entered_by": null,
+    "icon": "💼",
     "installment": null,
+    "name": "משכורת",
+    "note": "אינטל",
     "owner": {
      "color": 1,
      "name": "אור"
     },
     "receipt": null,
     "recurring": null,
-    "text": "💼 עסקה 4"
+    "text": "💼 עסקה 4",
+    "when": "חמישי, 5.11"
    },
    {
     "amount": "-₪45.25",
@@ -421,14 +465,18 @@
     },
     "day": "30.10",
     "entered_by": null,
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "🍽️ אוכל"
+    "text": "🍽️ אוכל",
+    "when": "שישי, 30.10"
    },
    {
     "amount": "-₪60",
@@ -451,14 +499,18 @@
     },
     "day": "01.10",
     "entered_by": null,
+    "icon": "📦",
     "installment": null,
+    "name": "אחר",
+    "note": "עסקה 6",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "📦 עסקה 6"
+    "text": "📦 עסקה 6",
+    "when": "חמישי, 1.10"
    },
    {
     "amount": "₪700",
@@ -481,11 +533,15 @@
     },
     "day": "12.09",
     "entered_by": null,
+    "icon": "🐷",
     "installment": null,
+    "name": "קרן",
+    "note": "עסקה 7",
     "owner": null,
     "receipt": null,
     "recurring": null,
-    "text": "🐷 עסקה 7"
+    "text": "🐷 עסקה 7",
+    "when": "שבת, 12.9"
    }
   ]
  },
@@ -770,14 +826,18 @@
         },
         "day": "20.11",
         "entered_by": null,
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "מלון <b>באתונה</b>",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": "/receipts/t1",
         "recurring": null,
-        "text": "מלון <b>באתונה</b>"
+        "text": "מלון <b>באתונה</b>",
+        "when": "שישי, 20.11"
        },
        {
         "amount": "₪80",
@@ -800,14 +860,18 @@
         },
         "day": "10.11",
         "entered_by": null,
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "עסקה 3",
         "owner": {
          "color": "shared",
          "name": "משותפת"
         },
         "receipt": null,
         "recurring": "כל שבוע",
-        "text": "עסקה 3"
+        "text": "עסקה 3",
+        "when": "שלישי, 10.11"
        },
        {
         "amount": "₪45.25",
@@ -830,14 +894,18 @@
         },
         "day": "30.10",
         "entered_by": "הוזנה ע״י בן משפחה לשעבר",
+        "icon": "🍽️",
         "installment": null,
+        "name": "אוכל",
+        "note": "",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": "חודשי",
-        "text": "אוכל"
+        "text": "אוכל",
+        "when": "שישי, 30.10"
        }
       ]
      },
@@ -869,14 +937,18 @@
         },
         "day": "18.11",
         "entered_by": null,
+        "icon": "✈️",
         "installment": "תשלום 2 מתוך 3",
+        "name": "טיסות",
+        "note": "עסקה 2",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 2"
+        "text": "עסקה 2",
+        "when": "רביעי, 18.11"
        }
       ]
      },
@@ -908,14 +980,18 @@
         },
         "day": "01.10",
         "entered_by": "הוזנה ע״י אור",
+        "icon": "📦",
         "installment": null,
+        "name": "אחר",
+        "note": "עסקה 6",
         "owner": {
          "color": 0,
          "name": "מתן"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 6"
+        "text": "עסקה 6",
+        "when": "חמישי, 1.10"
        }
       ]
      }
@@ -955,14 +1031,18 @@
         },
         "day": "05.11",
         "entered_by": "הוזנה ע״י אור",
+        "icon": "💼",
         "installment": null,
+        "name": "משכורת",
+        "note": "אינטל",
         "owner": {
          "color": 1,
          "name": "אור"
         },
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 4 · אינטל"
+        "text": "עסקה 4 · אינטל",
+        "when": "חמישי, 5.11"
        }
       ]
      }
@@ -1002,11 +1082,15 @@
         },
         "day": "12.09",
         "entered_by": null,
+        "icon": "🐷",
         "installment": null,
+        "name": "קרן",
+        "note": "עסקה 7",
         "owner": null,
         "receipt": null,
         "recurring": null,
-        "text": "עסקה 7"
+        "text": "עסקה 7",
+        "when": "שבת, 12.9"
        }
       ]
      }
@@ -1039,14 +1123,18 @@
     },
     "day": "20.11",
     "entered_by": null,
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "מלון <b>באתונה</b>",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": "/receipts/t1",
     "recurring": null,
-    "text": "🍽️ מלון <b>באתונה</b>"
+    "text": "🍽️ מלון <b>באתונה</b>",
+    "when": "שישי, 20.11"
    },
    {
     "amount": "-₪300",
@@ -1069,14 +1157,18 @@
     },
     "day": "18.11",
     "entered_by": null,
+    "icon": "✈️",
     "installment": null,
+    "name": "טיסות",
+    "note": "עסקה 2",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "✈️ עסקה 2"
+    "text": "✈️ עסקה 2",
+    "when": "רביעי, 18.11"
    },
    {
     "amount": "-₪80",
@@ -1099,14 +1191,18 @@
     },
     "day": "10.11",
     "entered_by": null,
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "עסקה 3",
     "owner": {
      "color": "shared",
      "name": "משותפת"
     },
     "receipt": null,
     "recurring": null,
-    "text": "🍽️ עסקה 3"
+    "text": "🍽️ עסקה 3",
+    "when": "שלישי, 10.11"
    },
    {
     "amount": "+₪5,000",
@@ -1129,14 +1225,18 @@
     },
     "day": "05.11",
     "entered_by": "הוזנה ע״י אור",
+    "icon": "💼",
     "installment": null,
+    "name": "משכורת",
+    "note": "אינטל",
     "owner": {
      "color": 1,
      "name": "אור"
     },
     "receipt": null,
     "recurring": null,
-    "text": "💼 עסקה 4"
+    "text": "💼 עסקה 4",
+    "when": "חמישי, 5.11"
    },
    {
     "amount": "-₪45.25",
@@ -1159,14 +1259,18 @@
     },
     "day": "30.10",
     "entered_by": "הוזנה ע״י בן משפחה לשעבר",
+    "icon": "🍽️",
     "installment": null,
+    "name": "אוכל",
+    "note": "",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "🍽️ אוכל"
+    "text": "🍽️ אוכל",
+    "when": "שישי, 30.10"
    },
    {
     "amount": "-₪60",
@@ -1189,14 +1293,18 @@
     },
     "day": "01.10",
     "entered_by": "הוזנה ע״י אור",
+    "icon": "📦",
     "installment": null,
+    "name": "אחר",
+    "note": "עסקה 6",
     "owner": {
      "color": 0,
      "name": "מתן"
     },
     "receipt": null,
     "recurring": null,
-    "text": "📦 עסקה 6"
+    "text": "📦 עסקה 6",
+    "when": "חמישי, 1.10"
    },
    {
     "amount": "₪700",
@@ -1219,11 +1327,15 @@
     },
     "day": "12.09",
     "entered_by": null,
+    "icon": "🐷",
     "installment": null,
+    "name": "קרן",
+    "note": "עסקה 7",
     "owner": null,
     "receipt": null,
     "recurring": null,
-    "text": "🐷 עסקה 7"
+    "text": "🐷 עסקה 7",
+    "when": "שבת, 12.9"
    }
   ]
  },

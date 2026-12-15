@@ -71,6 +71,7 @@ export function RowLine({ theme, row, first }: { theme: Theme; row: Row; first: 
   const pressable = Boolean(rowId(row));
   // A real transaction is pulled aside for "מחיקה" and "עריכה"; a charge still ahead is not one yet
   const real = pressable && !row.projected && Boolean(attr(row, 'id'));
+  if (row.name !== undefined) return <RowFace theme={theme} row={row} first={first} open={open} pressable={pressable} real={real} />;
   return (
     <SwipeRow
       theme={theme} enabled={real} onEdit={open}
@@ -104,6 +105,64 @@ export function RowLine({ theme, row, first }: { theme: Theme; row: Row; first: 
       <T weight="bold" ltr style={{ fontSize: 15, fontVariant: ['tabular-nums'], color: kindColor(theme, row.kind) }}>
         {row.amount}
       </T>
+    </Pressable>
+    </SwipeRow>
+  );
+}
+
+/**
+ * The small line under a row's name: when, what was written, its marks.
+ * `rowMeta` in `frontend/static/js/core.js` says the same on the site.
+ */
+export function rowMeta(row: Row): string {
+  return [row.when, row.note, row.installment ?? row.recurring, row.project_tag].filter(Boolean).join(' · ');
+}
+
+/**
+ * Every list of transactions as the home screen's "recent" (Matan, 16.12:
+ * "everything A"): the icon in a square, the name, a line under it, and the
+ * amount with whose under it.
+ */
+function RowFace({ theme, row, first, open, pressable, real }: {
+  theme: Theme; row: Row; first: boolean; open: () => void; pressable: boolean; real: boolean;
+}) {
+  const tx = useTx();
+  const meta = rowMeta(row);
+  const owner = row.owner;
+  const label = [row.name, meta, owner?.name, row.amount, row.projected ? 'צפוי' : null, row.receipt ? 'קבלה מצורפת' : null]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <SwipeRow
+      theme={theme} enabled={real} onEdit={open}
+      onRemove={() => tx.remove(txFromAttrs(row.attrs), { receipt: Boolean(row.receipt) })}>
+    <Pressable
+      disabled={!pressable}
+      accessibilityRole={pressable ? 'button' : undefined}
+      accessibilityLabel={label}
+      accessibilityHint={!pressable ? undefined : row.projected ? 'דילוג או עריכת העסקה הקבועה' : 'עריכת העסקה'}
+      onPress={open}
+      style={({ pressed }) => ({
+        flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 11,
+        borderTopWidth: first ? 0 : 1, borderTopColor: theme.border,
+        opacity: row.projected ? 0.72 : pressed ? 0.55 : 1,
+      })}>
+      <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: theme.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <T style={{ fontSize: 19 }}>{row.icon}</T>
+      </View>
+      <View style={{ flex: 1 }}>
+        <T weight="semibold" numberOfLines={1}>{row.name}</T>
+        {meta ? <T numberOfLines={1} style={{ color: theme.textMuted, fontSize: 13 }}>{meta}</T> : null}
+      </View>
+      {row.receipt && !row.projected ? (
+        <ReceiptMark theme={theme} onPress={() => { Keyboard.dismiss(); tx.openReceipt(attr(row, 'id')); }} />
+      ) : null}
+      <View style={{ alignItems: 'flex-end', gap: 3 }}>
+        <T weight="bold" ltr style={{ fontVariant: ['tabular-nums'], color: kindColor(theme, row.kind) }}>
+          {row.amount}
+        </T>
+        {owner ? <OwnerTag theme={theme} owner={owner} /> : null}
+      </View>
     </Pressable>
     </SwipeRow>
   );

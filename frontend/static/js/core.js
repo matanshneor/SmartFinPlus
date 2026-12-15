@@ -62,6 +62,37 @@ window.sfMoney = function (value, withCents) {
     });
 };
 
+/* Every list of transactions as home's "recent" (Matan, 16.12: "everything
+ * A", as in the app): the icon in a square, the name, a line under it with
+ * when, what was written and the marks, and the amount with whose under it.
+ * `box` is a `.cat-tx-row.tx-face` cloned from a `tplTxRow` (its slots:
+ * icon, name, meta, receipt, amount, owner); `r` the row as the server sends
+ * it (`_row_face` in app.py, and `day`/`text` for the aria). `rowMeta` in the
+ * app's `ui/Rows.tsx` says the same. */
+window.sfRowMeta = function (r) {
+    return [r.when, r.note, r.installment || r.recurring, r.project_tag || r.entered_by]
+        .filter(Boolean).join(' · ');
+};
+window.sfTxFace = function (box, r, kind) {
+    const slot = function (name) { return box.querySelector('[data-slot="' + name + '"]'); };
+    slot('icon').textContent = r.icon || '';
+    slot('name').textContent = r.name || '';
+    const meta = window.sfRowMeta(r);
+    if (meta) slot('meta').textContent = meta; else slot('meta').remove();
+    const owner = slot('owner');
+    if (r.owner) {
+        owner.classList.add('owner-' + r.owner.color);
+        owner.textContent = r.owner.name;
+    } else owner.remove();
+    const receipt = slot('receipt');
+    if (r.receipt && !r.projected) receipt.dataset.href = r.receipt; else receipt.remove();
+    const amount = slot('amount');
+    amount.classList.add(kind);
+    amount.textContent = r.amount;
+    box.setAttribute('aria-label', [r.name, meta, r.owner && r.owner.name, r.amount,
+        r.projected ? 'צפוי' : null, r.receipt && !r.projected ? 'קבלה מצורפת' : null].filter(Boolean).join(', '));
+};
+
 /* A message to show after a full page load ("העסקה נוספה").
  *
  * `sessionStorage` throws in a browser that blocks storage (strict private
