@@ -8,7 +8,7 @@
                aria-label="מה לחפש" autocomplete="off" enterkeyhint="search" maxlength="80">
         <button type="button" class="search-close" id="searchClose" aria-label="סגירת החיפוש">✕</button>
     </div>
-    {# Filters (Matan, 22.11): whose, when and how much. Closed until asked for;
+    {# Filters (Matan, 22.11): whose, which department (15.12), when and how much. Closed until asked for;
        the button says how many are on. The members' chips are built by
        search.js. #}
     <div class="search-filter-bar">
@@ -19,6 +19,15 @@
         <div class="search-filter-row" id="searchWhoRow" hidden>
             <span class="search-filter-label" id="searchWhoLabel">של מי</span>
             <div class="search-chips" id="searchWho" role="group" aria-labelledby="searchWhoLabel"></div>
+        </div>
+        <div class="search-filter-row">
+            <span class="search-filter-label" id="searchTypeLabel">מחלקה</span>
+            <div class="search-chips" id="searchType" role="group" aria-labelledby="searchTypeLabel">
+                <button type="button" class="date-chip active" data-type="" aria-pressed="true">הכל</button>
+                <button type="button" class="date-chip" data-type="income" aria-pressed="false">הכנסות</button>
+                <button type="button" class="date-chip" data-type="expense" aria-pressed="false">הוצאות</button>
+                <button type="button" class="date-chip" data-type="savings" aria-pressed="false">חיסכון</button>
+            </div>
         </div>
         <div class="search-filter-row">
             <span class="search-filter-label" id="searchWhenLabel">מתי</span>

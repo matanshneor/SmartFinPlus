@@ -46,12 +46,14 @@ export type When = '' | 'month' | '3m' | 'year';
 export type Filters = {
   /** A family member's id, `shared`, or `''` for everybody. */
   who: string;
+  /** The department (15.12), or `''` for all three. */
+  type: '' | Kind;
   when: When;
   min: string;
   max: string;
 };
 
-export const NO_FILTERS: Filters = { who: '', when: '', min: '', max: '' };
+export const NO_FILTERS: Filters = { who: '', type: '', when: '', min: '', max: '' };
 
 export const SEARCH_TEXT = {
   open: 'חיפוש בכל העסקאות',
@@ -61,6 +63,7 @@ export const SEARCH_TEXT = {
   filter: 'סינון',
   clear: 'ניקוי',
   who: 'של מי',
+  type: 'מחלקה',
   when: 'מתי',
   amount: 'סכום',
   everybody: 'הכל',
@@ -74,6 +77,9 @@ export const SEARCH_TEXT = {
   searching: 'מחפש…',
   none: 'לא נמצאו עסקאות',
 } as const;
+
+/** The chips of "מחלקה" (15.12): "Or's expenses" is "של מי" and this. */
+export const TYPES: ['' | Kind, string][] = [['', 'הכל'], ['income', 'הכנסות'], ['expense', 'הוצאות'], ['savings', 'חיסכון']];
 
 export const WHENS: [When, string][] = [['', 'הכל'], ['month', 'החודש'], ['3m', '3 חודשים'], ['year', 'השנה']];
 
@@ -101,6 +107,7 @@ function since(when: When, now: Date): string | null {
 export function filterParams(filters: Filters, now: Date = new Date()): string[] {
   const params: string[] = [];
   if (filters.who) params.push(`who=${encodeURIComponent(filters.who)}`);
+  if (filters.type) params.push(`type=${filters.type}`);
   const from = since(filters.when, now);
   if (from) params.push(`from=${from}`);
   const amount = (text: string) => text.replace(/,/g, '').trim();

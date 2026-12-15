@@ -228,7 +228,7 @@ def test_who_brought_in_and_who_spent_leads_to_the_months_page():
     assert "html += membersCard(d.members);" in js            # the year's summary: no link
     # The month's page: each "by family member" card is where the link lands
     view = (ROOT / "frontend/static/js/month-view.js").read_text(encoding="utf-8")
-    assert "if (mb.type) card.id = 'members-' + mb.type;" in view
+    assert "block.id = 'members-' + t.type;" in view
     month = (ROOT / "frontend/static/js/month.js").read_text(encoding="utf-8")
     assert "'members-income', 'members-expense', 'members-savings'];" in month
     app_py = (ROOT / "backend/app.py").read_text(encoding="utf-8")

@@ -133,14 +133,12 @@
     <section class="chart-card" id="income-breakdown">
         <h2 class="chart-title">הכנסות</h2>
         <div class="doughnut-wrap">
-            <canvas id="incomeChart" role="img" aria-label="הכנסות לפי בן משפחה"></canvas>
+            <canvas id="incomeChart" role="img" aria-label="הכנסות לפי מקור"></canvas>
             <div class="doughnut-center">
                 <p class="doughnut-total income" data-slot="total"></p>
                 <p class="doughnut-label">נכנס החודש</p>
             </div>
         </div>
-        {# Who each colour of the donut is (Matan, 15.12): names only, the amounts are in the rows #}
-        <ul class="donut-people"></ul>
         <div class="chart-empty">{{ empty_illus("wallet") }}<p>אין הכנסות רשומות החודש</p></div>
         <ul class="legend-list"></ul>
     </section>
@@ -189,11 +187,6 @@
     </li>
 </template>
 
-{# The thin bar under an income row: who brought in how much of it #}
-<template id="tplIncomeSplit">
-    <span class="income-split" role="img"></span>
-</template>
-
 <template id="tplCatBudget">
     <div class="cat-budget">
         <p class="cat-budget-text"></p>
@@ -219,23 +212,26 @@
     </li>
 </template>
 
-<template id="tplMemberCard">
-    <section class="chart-card">
-        <h2 class="chart-title"></h2>
-        <ul class="member-bars"></ul>
+{# "By family member" (Matan, 15.12): one card. The names once, then a bar per
+   type the family attributes, split by person, with the amounts under it.
+   Nothing opens: the transactions are in the cards above, and in the search
+   filtered by person and type. #}
+<template id="tplWhoCard">
+    <section class="chart-card who-card">
+        <h2 class="chart-title">לפי בן משפחה</h2>
+        <ul class="who-people"></ul>
     </section>
 </template>
-<template id="tplMemberRow">
-    <li class="legend-item-wrap">
-        <div class="member-bar">
-            <span class="member-bar-name" data-slot="name"></span>
-            <span class="member-bar-track" aria-hidden="true"><span></span></span>
-            <span class="member-bar-amount" data-slot="amount"></span>
-            <span class="expand-chevron" aria-hidden="true"></span>
+<template id="tplWhoType">
+    <div class="who-type">
+        <div class="who-head">
+            <span class="who-title" data-slot="title"></span>
+            <span class="who-total" data-slot="total"></span>
         </div>
-    </li>
+        <div class="who-bar" role="img"></div>
+        <ul class="who-amounts"></ul>
+    </div>
 </template>
-
 <template id="tplAllCard">
     <section class="chart-card" id="allTx">
         <div class="chart-title-row">

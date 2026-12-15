@@ -31,13 +31,15 @@ test('there is something to ask from two letters, a number, or a filter', () => 
 test('the filters that are on are what the address carries', () => {
   assert.deepEqual(filterParams(NO_FILTERS, now), []);
   assert.deepEqual(filterParams({ ...NO_FILTERS, who: 'u 1&x' }, now), ['who=u%201%26x']);
-  assert.deepEqual(filterParams({ who: 'u1', when: 'month', min: ' 1,200 ', max: '5000' }, now),
+  assert.deepEqual(filterParams({ ...NO_FILTERS, who: 'u1', type: 'expense' }, now), ['who=u1', 'type=expense'],
+    '"Or\'s expenses": whose and which department');
+  assert.deepEqual(filterParams({ ...NO_FILTERS, who: 'u1', when: 'month', min: ' 1,200 ', max: '5000' }, now),
     ['who=u1', 'from=2026-12-01', 'min=1200', 'max=5000']);
   assert.deepEqual(filterParams({ ...NO_FILTERS, min: ' , ' }, now), [], 'a field with no amount in it is off');
   assert.deepEqual(filterParams({ ...NO_FILTERS, min: '50' }, now), ['min=50'], 'each amount by itself');
   assert.deepEqual(filterParams({ ...NO_FILTERS, max: '300' }, now), ['max=300']);
   assert.equal(
-    searchPath('קפה', { who: 'u1', when: 'year', min: '', max: '40' }, now),
+    searchPath('קפה', { ...NO_FILTERS, who: 'u1', when: 'year', max: '40' }, now),
     '/api/search?q=%D7%A7%D7%A4%D7%94&who=u1&from=2026-01-01&max=40',
     'the text and every filter, each a parameter of its own',
   );

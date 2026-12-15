@@ -525,9 +525,8 @@ if (expenseData.length > 0) {
 }
 
 // ── 4. Income: the same ring as expenses (Matan, 30.9). Savings has no chart ──
-// A slice per family member (Matan, 15.12), in the colour of their name tag,
-// from the server. The rows under it are kinds of income and not people, so a
-// slice opens no row.
+// A slice per kind of income (Matan, 15.12), its colour from the server; a
+// slice opens its row, as the expense slices do.
 
 [['incomeChart', SF_VIEW.income || [], 'color']]
 .forEach(function (spec) {
@@ -551,6 +550,7 @@ if (expenseData.length > 0) {
         options: {
             cutout: '70%',
             plugins: { tooltip: { enabled: false } },
+            onClick: (evt, els) => openSlice('income-breakdown', els),
         }
     }));
 });

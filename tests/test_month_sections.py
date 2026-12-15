@@ -221,12 +221,12 @@ def test_the_sections_come_in_matans_order():
     js = (_JS / "month-view.js").read_text(encoding="utf-8")
     fill = js[js.index("function fill(view) {"):]
     order = ["expenseCard(view.expense)", "incomeCard(view.income)", "savingsCard(view.savings)",
-             "parts.push(memberCard(mb))", "parts.push(allCard(view.all))",
+             "parts.push(whoCard(view.who))", "parts.push(allCard(view.all))",
              "parts.push(projectsCard(view.projects))"]
     where = [fill.index(m) for m in order]
     assert where == sorted(where), [m for _, m in sorted(zip(where, order))]
     from tests._screens import month_payload
-    assert month_payload()["members"][0]["title"].endswith("לפי בן משפחה")
+    assert '<h2 class="chart-title">לפי בן משפחה</h2>' in _HTML
     assert '<h2 class="chart-title">כל העסקאות</h2>' in _HTML
     assert '<h2 class="chart-title">פרויקטים החודש</h2>' in _HTML
     top = _HTML[:_HTML.index("{% endblock %}", _HTML.index("{% block hero %}"))]

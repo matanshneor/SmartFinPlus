@@ -100,14 +100,15 @@
         });
     }
 
-    // ── Filters (Matan, 22.11): whose, when, how much ──
+    // ── Filters (Matan, 22.11): whose, which department (15.12), when, how much ──
     const toggle = document.getElementById('searchFilterToggle');
     const panel  = document.getElementById('searchFilters');
     const clear  = document.getElementById('searchFilterClear');
     const whoBox = document.getElementById('searchWho');
+    const typeBox = document.getElementById('searchType');
     const whenBox = document.getElementById('searchWhen');
     const minIn = document.getElementById('searchMin'), maxIn = document.getElementById('searchMax');
-    const state = { who: '', when: '' };
+    const state = { who: '', type: '', when: '' };
     let membersLoaded = false;
 
     function iso(d) {
@@ -117,6 +118,7 @@
     function filterParams() {
         const p = [];
         if (state.who) p.push('who=' + encodeURIComponent(state.who));
+        if (state.type) p.push('type=' + state.type);
         if (state.when) {
             const now = new Date();
             const from = state.when === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1)
@@ -170,6 +172,11 @@
         if (!c) return;
         state.who = c.dataset.who; pick(whoBox, 'data-who', state.who); markFilters(); run();
     });
+    typeBox.addEventListener('click', function (e) {
+        const c = e.target.closest('[data-type]');
+        if (!c) return;
+        state.type = c.dataset.type; pick(typeBox, 'data-type', state.type); markFilters(); run();
+    });
     whenBox.addEventListener('click', function (e) {
         const c = e.target.closest('[data-when]');
         if (!c) return;
@@ -183,8 +190,8 @@
         });
     });
     clear.addEventListener('click', function () {
-        state.who = ''; state.when = '';
-        pick(whoBox, 'data-who', ''); pick(whenBox, 'data-when', '');
+        state.who = ''; state.type = ''; state.when = '';
+        pick(whoBox, 'data-who', ''); pick(typeBox, 'data-type', ''); pick(whenBox, 'data-when', '');
         minIn.value = ''; maxIn.value = '';
         markFilters(); run();
     });

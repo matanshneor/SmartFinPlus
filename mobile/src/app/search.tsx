@@ -18,7 +18,7 @@ import { useAuth } from '../lib/auth';
 import { screens } from '../lib/cache';
 import { tick } from '../lib/haptics';
 import {
-  filterLabel, filterParams, groupsOf, NO_FILTERS, SEARCH_TEXT, searchPath, summaryOf, WHENS, whoChips,
+  filterLabel, filterParams, groupsOf, NO_FILTERS, SEARCH_TEXT, searchPath, summaryOf, TYPES, WHENS, whoChips,
   type Answer, type Filters,
 } from '../lib/search';
 import { formatAmountInput, type Frame } from '../lib/tx';
@@ -181,6 +181,11 @@ export default function SearchScreen() {
                 ))}
               </FilterRow>
             ) : null}
+            <FilterRow theme={theme} label={SEARCH_TEXT.type}>
+              {TYPES.map(([key, label]) => (
+                <Chip key={key} theme={theme} small label={label} on={filters.type === key} onPress={() => choose({ ...filters, type: key })} />
+              ))}
+            </FilterRow>
             <FilterRow theme={theme} label={SEARCH_TEXT.when}>
               {WHENS.map(([key, label]) => (
                 <Chip key={key} theme={theme} small label={label} on={filters.when === key} onPress={() => choose({ ...filters, when: key })} />

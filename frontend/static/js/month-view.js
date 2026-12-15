@@ -182,42 +182,20 @@ function projectRows(list, projects, color) {
 function incomeCard(inc) {
     if (!inc) return first('tplEmptyIncome');
     const card = first('tplIncomeCard');
-    const people = card.querySelector('.donut-people');
     if (inc.chart) {
         slot(card, 'total').textContent = inc.chart.total;
         card.querySelector('.chart-empty').remove();
-        (inc.chart.people || []).forEach(function (p) {
-            const li = make('li');
-            const dot = make('span', 'legend-dot');
-            dot.style.background = p.color;
-            li.append(dot, p.name);
-            people.appendChild(li);
-        });
     } else card.querySelector('.doughnut-wrap').remove();
-    if (!people.children.length) people.remove();
     const list = card.querySelector('.legend-list');
-    // `kinds` and not `sources`: those are the card as the app before 15.12 draws it
+    // A row per kind of income, a slice each, like the expense categories
+    // (Matan, 15.12). `kinds` and not `sources`: those are the card as the app
+    // before then draws it
     inc.kinds.forEach(function (src) {
-        // No dot (Matan, 15.12): a colour is a family member, and a row is a
-        // kind of income. Its split by owner is the bar under it
-        const li = legend({ noDot: true, icon: src.icon, name: src.name, pct: src.pct + '%', amount: src.amount,
+        const li = legend({ dot: src.color, icon: src.icon, name: src.name, pct: src.pct + '%', amount: src.amount,
                             rows: src.rows, chevron: 'tplChevron' });
         // A source always opens, even to an empty list, as on the server-built page
         const head = li.querySelector('.legend-item');
         if (!head.classList.contains('clickable')) expandable(head);
-        if (src.split && src.split.length) {
-            const bar = first('tplIncomeSplit');
-            bar.setAttribute('aria-label', src.split.map(function (o) {
-                return o.name + ' ' + Math.round(o.share * 100) + '%';
-            }).join(', '));
-            src.split.forEach(function (o) {
-                const part = make('span');
-                part.style.flexGrow = o.share;
-                part.style.background = o.color;
-                bar.appendChild(part);
-            });
-            li.appendChild(bar);
-        }
         li.appendChild(rowList(src.rows));
         list.appendChild(li);
     });
@@ -244,25 +222,43 @@ function savingsCard(sav) {
     return card;
 }
 
-function memberCard(mb) {
-    const card = first('tplMemberCard');
-    card.querySelector('.chart-title').textContent = mb.title;
-    // Where the month's summary lands from "who brought in and who spent"
-    if (mb.type) card.id = 'members-' + mb.type;   // `card` is the section itself
-    const list = card.querySelector('.member-bars');
-    mb.rows.forEach(function (r) {
-        const li = first('tplMemberRow'), bar = li.querySelector('.member-bar');
-        slot(bar, 'name').textContent = r.name;
-        const fill = bar.querySelector('.member-bar-track > span');
-        fill.style.width = r.width + '%';
-        fill.style.background = r.color;
-        slot(bar, 'amount').textContent = r.amount;
-        if (r.rows.length) {
-            expandable(bar);
-            bar.querySelector('.expand-chevron').appendChild(clone('tplChevron').firstElementChild.firstElementChild);
-            li.appendChild(rowList(r.rows));
-        }
-        list.appendChild(li);
+// A part narrower than this carries no percentage inside it: it would not fit
+const WHO_LABEL_MIN = 9;
+
+function whoDot(color) {
+    const dot = make('span', 'legend-dot');
+    dot.style.background = color;
+    return dot;
+}
+
+function whoCard(who) {
+    const card = first('tplWhoCard');
+    const people = card.querySelector('.who-people');
+    who.people.forEach(function (p) {
+        const li = make('li');
+        li.append(whoDot(p.color), p.name);
+        people.appendChild(li);
+    });
+    who.types.forEach(function (t) {
+        const block = first('tplWhoType');
+        // Where the month's summary lands from "who brought in and who spent"
+        block.id = 'members-' + t.type;
+        block.classList.add(t.type);
+        slot(block, 'title').textContent = t.title;
+        slot(block, 'total').textContent = t.total;
+        const bar = block.querySelector('.who-bar');
+        bar.setAttribute('aria-label', t.parts.map(function (p) { return p.name + ' ' + p.pct + '%'; }).join(', '));
+        const amounts = block.querySelector('.who-amounts');
+        t.parts.forEach(function (p) {
+            const part = make('span', null, Number(p.pct) >= WHO_LABEL_MIN ? p.pct + '%' : null);
+            part.style.flexGrow = p.pct;
+            part.style.background = p.color;
+            bar.appendChild(part);
+            const li = make('li');
+            li.append(whoDot(p.color), make('span', 'who-amount', p.amount));
+            amounts.appendChild(li);
+        });
+        card.appendChild(block);
     });
     return card;
 }
@@ -392,7 +388,7 @@ function fill(view) {
     const parts = [json('sf-view-data', view.charts), expenseCard(view.expense)];
     if (view.ahead) parts.push(aheadCard(view.ahead));
     parts.push(incomeCard(view.income), savingsCard(view.savings));
-    view.members.forEach(function (mb) { parts.push(memberCard(mb)); });
+    if (view.who) parts.push(whoCard(view.who));
     if (view.all) parts.push(allCard(view.all));
     if (view.projects.length) parts.push(projectsCard(view.projects));
     body.replaceChildren.apply(body, parts);

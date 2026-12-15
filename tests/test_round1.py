@@ -213,7 +213,7 @@ def test_one_member_gets_no_chart():
     from backend import app as app_module
     # The data is gathered in `_month_view`, for both versions of the page
     src = inspect.getsource(app_module._month_view)
-    assert "if len(mb) >= 2:" in src
+    assert 'len(p1["members"] or []) > 1' in src
 
 
 def test_the_sheet_fits_above_the_iphone_keyboard():

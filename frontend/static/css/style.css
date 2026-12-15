@@ -2544,32 +2544,6 @@ a.submit-btn {
 
 .legend-item-wrap .legend-item { border-bottom: none; }
 
-/* The income card (Matan, 15.12): the names under the donut, and under each
-   kind of income a thin bar split by family member */
-.donut-people {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 14px;
-    margin: -6px 0 10px;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
-}
-.donut-people li { display: inline-flex; align-items: center; gap: 6px; }
-.donut-people .legend-dot { width: 8px; height: 8px; }
-
-.income-split {
-    display: flex;
-    gap: 2px;
-    height: 6px;
-    margin: 0 4px 10px;
-    border-radius: 999px;
-    overflow: hidden;
-}
-.income-split > span { flex-basis: 0; min-width: 3px; }
-
 .legend-item.clickable {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -6554,22 +6528,33 @@ body.tx-screen-open { overflow: hidden; }
    it is where reading starts, not a control, so no ring */
 .auth-form-title:focus { outline: none; }
 
-/* "By family member" on the month page: a row per member instead of a bar chart
-   (design pass, 11.11). Name, a bar in their colour, the amount. */
-.member-bars { list-style: none; margin: 6px 0 2px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.member-bar { display: grid; grid-template-columns: 4.75rem 1fr auto 14px; align-items: center; gap: 12px; }
-.member-bar.clickable { cursor: pointer; }
-.member-bars > .legend-item-wrap { border-bottom: none; }
-.member-bars .cat-tx-list { margin-top: 10px; }
-.member-bar-name {
-    font-size: var(--text-md); font-weight: 600; color: var(--color-text);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+/* "By family member" (Matan, 15.12): the names once, then a bar per type split
+   by person. Only the type's total is coloured, by the type */
+.who-people {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; margin: -2px 0 6px; padding: 0; list-style: none;
+    font-size: var(--text-sm); color: var(--color-text-muted);
 }
-.member-bar-track { height: 10px; border-radius: var(--radius-pill); background: rgba(var(--ink-rgb), 0.07); overflow: hidden; }
-.member-bar-track > span { display: block; height: 100%; border-radius: inherit; }
-.member-bar-amount {
-    font-size: var(--text-md); font-weight: 700; color: var(--color-text);
-    font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate;
+.who-people li, .who-amounts li { display: inline-flex; align-items: center; gap: 6px; }
+.who-people .legend-dot, .who-amounts .legend-dot { width: 8px; height: 8px; }
+.who-type { padding: 12px 0; border-top: 1px solid var(--divider-subtle); }
+.who-type:first-of-type { border-top: none; padding-top: 6px; }
+.who-type[id] { scroll-margin-top: calc(104px + env(safe-area-inset-top, 0px)); }
+.who-type.flash { border-radius: var(--radius-sm); animation: breakdown-flash 1.6s ease-out; }
+.who-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.who-title { font-size: var(--text-base); font-weight: 600; color: var(--color-text); }
+.who-total { font-size: var(--text-base); font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.who-type.income .who-total { color: var(--color-income); }
+.who-type.expense .who-total { color: var(--color-expense); }
+.who-type.savings .who-total { color: var(--color-savings); }
+.who-bar { display: flex; gap: 2px; height: 24px; border-radius: var(--radius-sm); overflow: hidden; }
+.who-bar > span {
+    flex-basis: 0; min-width: 4px; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: var(--text-2xs); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.who-amount { direction: ltr; unicode-bidi: isolate; }
+.who-amounts {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 0 0; padding: 0; list-style: none;
+    font-size: var(--text-sm); color: var(--color-text); font-variant-numeric: tabular-nums;
 }
 
 /* "Pinned to home" on the project page: the pin filled in gold (11.11) */

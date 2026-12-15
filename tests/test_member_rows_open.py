@@ -91,9 +91,12 @@ def test_each_member_row_opens_exactly_their_household_expenses(month_page):
     assert "דלק" in ors and "משכורת" not in ors, "income doesn't open under expenses"
     assert "חתונה" in shared and "סופר" not in shared
     assert all(len(_opened_list(rows, n)) == 1 for n in ("מתן", "אור", "משותפת"))
+    # The site draws the one "by family member" card (15.12), which opens
+    # nothing; these rows are for an installed app from before it
     from pathlib import Path
     js = (Path(__file__).resolve().parent.parent / "frontend/static/js/month-view.js").read_text(encoding="utf-8")
-    assert "if (r.rows.length) {\n            expandable(bar);" in js
+    who = js[js.index("function whoCard(who) {"):js.index("function chip(")]
+    assert "expandable(" not in who and "rowList(" not in who
 
 
 def test_the_month_script_opens_member_rows():

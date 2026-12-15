@@ -1732,28 +1732,12 @@
   },
   "income": {
    "chart": {
-    "people": [
-     {
-      "color": "#7048B0",
-      "name": "אור",
-      "pct": "73"
-     },
-     {
-      "color": "#2E67A8",
-      "name": "מתן",
-      "pct": "24"
-     },
-     {
-      "color": "#78716C",
-      "name": "משותפת",
-      "pct": "3"
-     }
-    ],
     "total": "₪12,400"
    },
    "kinds": [
     {
      "amount": "₪12,000",
+     "color": "#15803D",
      "icon": "💼",
      "name": "משכורת",
      "pct": "97",
@@ -1835,22 +1819,11 @@
        "recurring": null,
        "text": "עסקה 4 · אינטל"
       }
-     ],
-     "split": [
-      {
-       "color": "#7048B0",
-       "name": "אור",
-       "share": 0.75
-      },
-      {
-       "color": "#2E67A8",
-       "name": "מתן",
-       "share": 0.25
-      }
      ]
     },
     {
      "amount": "₪400",
+     "color": "#86C9A0",
      "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
@@ -1931,13 +1904,6 @@
        "receipt": null,
        "recurring": null,
        "text": "עסקה 8"
-      }
-     ],
-     "split": [
-      {
-       "color": "#78716C",
-       "name": "משותפת",
-       "share": 1.0
       }
      ]
     }
@@ -4362,28 +4328,12 @@
   },
   "income": {
    "chart": {
-    "people": [
-     {
-      "color": "#7048B0",
-      "name": "אור",
-      "pct": "73"
-     },
-     {
-      "color": "#2E67A8",
-      "name": "מתן",
-      "pct": "24"
-     },
-     {
-      "color": "#78716C",
-      "name": "משותפת",
-      "pct": "3"
-     }
-    ],
     "total": "₪12,400"
    },
    "kinds": [
     {
      "amount": "₪12,000",
+     "color": "#15803D",
      "icon": "💼",
      "name": "משכורת",
      "pct": "97",
@@ -4465,22 +4415,11 @@
        "recurring": null,
        "text": "עסקה 4 · אינטל"
       }
-     ],
-     "split": [
-      {
-       "color": "#7048B0",
-       "name": "אור",
-       "share": 0.75
-      },
-      {
-       "color": "#2E67A8",
-       "name": "מתן",
-       "share": 0.25
-      }
      ]
     },
     {
      "amount": "₪400",
+     "color": "#86C9A0",
      "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
@@ -4561,13 +4500,6 @@
        "receipt": null,
        "recurring": null,
        "text": "עסקה 8"
-      }
-     ],
-     "split": [
-      {
-       "color": "#78716C",
-       "name": "משותפת",
-       "share": 1.0
       }
      ]
     }
@@ -5223,6 +5155,81 @@
     "of_income": "6% מההכנסות החודש",
     "value": "₪700"
    }
+  },
+  "who": {
+   "people": [
+    {
+     "color": "#2E67A8",
+     "name": "מתן"
+    },
+    {
+     "color": "#7048B0",
+     "name": "אור"
+    },
+    {
+     "color": "#78716C",
+     "name": "משותפת"
+    }
+   ],
+   "types": [
+    {
+     "parts": [
+      {
+       "amount": "₪1,546",
+       "color": "#2E67A8",
+       "name": "מתן",
+       "pct": "95"
+      },
+      {
+       "amount": "₪80",
+       "color": "#78716C",
+       "name": "משותפת",
+       "pct": "5"
+      }
+     ],
+     "title": "הוצאות",
+     "total": "₪1,626",
+     "type": "expense"
+    },
+    {
+     "parts": [
+      {
+       "amount": "₪3,000",
+       "color": "#2E67A8",
+       "name": "מתן",
+       "pct": "24"
+      },
+      {
+       "amount": "₪9,000",
+       "color": "#7048B0",
+       "name": "אור",
+       "pct": "73"
+      },
+      {
+       "amount": "₪400",
+       "color": "#78716C",
+       "name": "משותפת",
+       "pct": "3"
+      }
+     ],
+     "title": "הכנסות",
+     "total": "₪12,400",
+     "type": "income"
+    },
+    {
+     "parts": [
+      {
+       "amount": "₪700",
+       "color": "#2E67A8",
+       "name": "מתן",
+       "pct": "100"
+      }
+     ],
+     "title": "חיסכון",
+     "total": "₪700",
+     "type": "savings"
+    }
+   ]
   }
  },
  "past": {
@@ -6783,28 +6790,12 @@
   },
   "income": {
    "chart": {
-    "people": [
-     {
-      "color": "#7048B0",
-      "name": "אור",
-      "pct": "73"
-     },
-     {
-      "color": "#2E67A8",
-      "name": "מתן",
-      "pct": "24"
-     },
-     {
-      "color": "#78716C",
-      "name": "משותפת",
-      "pct": "3"
-     }
-    ],
     "total": "₪12,400"
    },
    "kinds": [
     {
      "amount": "₪12,000",
+     "color": "#15803D",
      "icon": "💼",
      "name": "משכורת",
      "pct": "97",
@@ -6886,22 +6877,11 @@
        "recurring": null,
        "text": "עסקה 4 · אינטל"
       }
-     ],
-     "split": [
-      {
-       "color": "#7048B0",
-       "name": "אור",
-       "share": 0.75
-      },
-      {
-       "color": "#2E67A8",
-       "name": "מתן",
-       "share": 0.25
-      }
      ]
     },
     {
      "amount": "₪400",
+     "color": "#86C9A0",
      "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
@@ -6982,13 +6962,6 @@
        "receipt": null,
        "recurring": null,
        "text": "עסקה 8"
-      }
-     ],
-     "split": [
-      {
-       "color": "#78716C",
-       "name": "משותפת",
-       "share": 1.0
       }
      ]
     }

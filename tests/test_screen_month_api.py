@@ -79,18 +79,26 @@ def _month(is_current=True, empty=False):
         {"name": "בריאות", "icon": "💊", "category_id": "c-health", "total": 0, "pct": 0, "color_idx": 2},
     ]
     sources = [] if empty else [
-        {"label": "משכורת", "icon": "💼", "total": 12000, "pct": 97, "color": "#78716C",
+        {"label": "משכורת", "icon": "💼", "total": 12000, "pct": 97, "color": "#15803D",
          "transactions": [txs[3]], "kind": "משכורת",
          "owners": [{"user_id": _OR, "name": "אור", "total": 9000, "color": "#7048B0"},
                     {"user_id": _ME, "name": "מתן", "total": 3000, "color": "#2E67A8"}]},
-        {"label": "הכנסות נוספות", "icon": "➕", "total": 400, "pct": 3, "color": "#B8B0A2",
+        {"label": "הכנסות נוספות", "icon": "➕", "total": 400, "pct": 3, "color": "#86C9A0",
          "transactions": [txs[7]], "kind": "הכנסות נוספות",
          "owners": [{"user_id": None, "name": "משותפת", "total": 400, "color": "#78716C"}]},
     ]
-    people = [] if empty else [
-        {"user_id": _OR, "name": "אור", "total": 9000, "color": "#7048B0", "pct": 73},
-        {"user_id": _ME, "name": "מתן", "total": 3000, "color": "#2E67A8", "pct": 24},
-        {"user_id": None, "name": "משותפת", "total": 400, "color": "#78716C", "pct": 3}]
+    # The one "by family member" card (15.12): income with a narrow part, and
+    # savings all of one person
+    split = [] if empty else [
+        {"type": "expense", "label": "הוצאות", "total": 1625.75, "parts": [
+            {"user_id": _ME, "name": "מתן", "total": 1545.75, "color": "#2E67A8", "pct": 95},
+            {"user_id": None, "name": "משותפת", "total": 80, "color": "#78716C", "pct": 5}]},
+        {"type": "income", "label": "הכנסות", "total": 12400, "parts": [
+            {"user_id": _ME, "name": "מתן", "total": 3000, "color": "#2E67A8", "pct": 24},
+            {"user_id": _OR, "name": "אור", "total": 9000, "color": "#7048B0", "pct": 73},
+            {"user_id": None, "name": "משותפת", "total": 400, "color": "#78716C", "pct": 3}]},
+        {"type": "savings", "label": "חיסכון", "total": 700, "parts": [
+            {"user_id": _ME, "name": "מתן", "total": 700, "color": "#2E67A8", "pct": 100}]}]
     savings_home = [] if empty else [{"name": "קרן", "icon": "🐷", "total": 700, "share": 100, "color": "#A67C00"}]
     members = [] if empty else [{"type": "expense", "label": "הוצאות", "rows": [
         {"name": "מתן", "user_id": _ME, "expense": 1545.75, "color": "#A67C00", "transactions": [txs[0], txs[1]]},
@@ -102,11 +110,11 @@ def _month(is_current=True, empty=False):
         summary=summary, expense_breakdown=expense,
         income_breakdown=[] if empty else [{"name": "חופשה", "icon": "✈️", "is_project": True, "project_id": "p1",
                                             "total": 100}],
-        income_sources=sources, income_people=people, savings_home=savings_home,
+        income_sources=sources, savings_home=savings_home,
         savings_breakdown=[] if empty else [{"name": "קרן", "icon": "🐷", "total": 700},
                                             {"name": "חיסכון לרכב", "icon": "🚗", "is_project": True,
                                              "project_id": None, "total": 250}],
-        member_breakdowns=members,
+        member_breakdowns=members, member_split=split,
         fixed_split=None if empty else {"fixed": 625.25, "variable": 1500.5},
         month_transactions=txs, tx_cat_chips=chips,
         project_month={"expense": 950, "income": 100, "savings": 0, "transactions": project_txs,
@@ -209,6 +217,24 @@ def test_every_row_reads_and_opens_as_on_the_old_page(client, current):
     want = golden("month", "current" if current else "past", api,
                   ("expense", "income", "savings", "members", "all", "projects"))
     assert rows == _rows_in_order(want)
+
+
+def test_one_card_by_family_member(client):
+    """Matan (15.12): one card. The names once (shared last), then a bar per type
+    the family attributes, income too, split by person with the amounts. A type
+    all of one person is shown too ("100%")."""
+    who = _as_proven(client, "default", "who")["who"]
+    assert [p["name"] for p in who["people"]] == ["מתן", "אור", "משותפת"]
+    assert [(t["type"], t["title"], t["total"]) for t in who["types"]] == [
+        ("expense", "הוצאות", "₪1,626"), ("income", "הכנסות", "₪12,400"), ("savings", "חיסכון", "₪700")]
+    assert [(p["name"], p["pct"], p["amount"]) for p in who["types"][1]["parts"]] == [
+        ("מתן", "24", "₪3,000"), ("אור", "73", "₪9,000"), ("משותפת", "3", "₪400")]
+    assert who["types"][2]["parts"] == [{"name": "מתן", "color": "#2E67A8", "pct": "100", "amount": "₪700"}]
+
+
+def test_no_card_by_family_member_without_attribution(client):
+    client.state["view"] = {**_month(), "member_split": []}
+    assert _api(client)["who"] is None
 
 
 def test_the_marks_a_row_can_carry(client):
@@ -355,7 +381,7 @@ def test_what_month_js_and_the_styles_hold_on_to_is_in_the_fixed_page():
                  'id="month-projects"', 'id="budgetsOpen"', 'id="txScreen"', 'id="txScreenOpen"',
                  'id="txScreenClose"', 'id="txSearch"', 'id="txSearchEmpty"', 'class="all-tx-count"',
                  'id="expenseChart"', 'id="incomeChart"', 'class="month-net"', "kpi-chips kpi-chips-three",
-                 'class="tx-sort-chips"', 'class="zero-toggle"', 'class="member-bars"', "data-add-type=",
+                 'class="tx-sort-chips"', 'class="zero-toggle"', 'class="who-people"', "data-add-type=",
                  "data-soft-reload", 'aria-label="חודש קודם"', 'aria-label="חודש הבא"',
                  'data-sf-cal="subtitle"', 'id="searchOpen"', "_search_screen.html", "projected.js", "month.js"):
         assert hook in _VIEW, hook
