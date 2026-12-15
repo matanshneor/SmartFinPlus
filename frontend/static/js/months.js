@@ -449,7 +449,8 @@ if (catTrend && catTrend.categories.length && catCanvas) {
         const done = finishedOf(months);
         const avg = c.avg || 0;
         if (!line) return;
-        if (done.length < 2 || !(avg > 0)) { line.hidden = true; return; }
+        // Nothing spent before it: "400% more" about a new category says nothing
+        if (done.length < 2 || !(avg > 0) || !done.slice(0, -1).some(i => c.values[i] > 0)) { line.hidden = true; return; }
         const last = done[done.length - 1];
         const pct = Math.round((c.values[last] - avg) / avg * 100);
         const strong = (text, cls) => { const b = document.createElement('b'); b.textContent = text; if (cls) b.className = cls; return b; };
