@@ -64,11 +64,20 @@
             tag.textContent = 'תשלום ' + tx.installment_no + ' מתוך ' + tx.installments;
             desc.append(tag);
         }
+        // Whose, as on the month's rows (Matan, 16.12): the server sends it
+        // only where attribution is on for the department
+        const owner = tx.owner ? document.createElement('span') : null;
+        if (owner) {
+            owner.className = 'owner-pill owner-pill-sm owner-' + tx.owner.color;
+            owner.textContent = tx.owner.name;
+        }
         const amt = document.createElement('span');
         amt.className = 'cat-tx-amount ' + tx.type;
         amt.textContent = (tx.type === 'expense' ? '-' : tx.type === 'income' ? '+' : '')
             + '₪' + window.sfMoney(tx.amount);
-        li.append(date, desc, amt);
+        li.append(date, desc);
+        if (owner) li.append(owner);
+        li.append(amt);
         return li;
     }
 

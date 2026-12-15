@@ -4236,9 +4236,22 @@ def search_route():
         return jsonify({"results": [], "count": 0, "truncated": False,
                         "totals": {"expense": 0, "income": 0, "savings": 0}})
     q = (request.args.get("q") or "")[:80]
-    return jsonify(db.search_transactions(user["family_id"], user["id"], q,
-                                          settings=family_settings(),
-                                          filters=db.search_filters(request.args)))
+    answer = db.search_transactions(user["family_id"], user["id"], q,
+                                    settings=family_settings(),
+                                    filters=db.search_filters(request.args))
+    # Whose, on each result, as on every other list of transactions (Matan,
+    # 16.12: "why is there no ownership mark in the search?"). `owner` is
+    # added beside the fields the app already reads: builds without it ignore it.
+    show_owner = _ShowOwner(family_settings(), _LazySingleMember())
+    colors = _member_colors(user["family_id"]) if any(
+        show_owner.get(t) for t in ("expense", "income", "savings")) else {}
+    for tx in answer.get("results") or []:
+        tx["owner"] = None
+        if show_owner.get(tx.get("type")):
+            color = colors.get(tx.get("user_id")) if tx.get("user_id") else None
+            tx["owner"] = {"color": color if color is not None else "shared",
+                           "name": (tx.get("user_name") or "") if tx.get("user_id") else "משותפת"}
+    return jsonify(answer)
 
 
 @app.route("/api/descriptions")
