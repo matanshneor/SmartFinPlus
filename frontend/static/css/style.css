@@ -6861,8 +6861,8 @@ body.settings-page .main-content { margin-top: 0; }
     color: var(--color-text-soft);
 }
 .range-bar .range-chip.active {
-    background: var(--color-button);
-    color: var(--color-button-text);
+    background: var(--color-button, var(--gradient-gold));
+    color: var(--color-button-text, #fff);
     font-weight: 600;
 }
 /* No range (three months or fewer): the first card rides over the curve itself */
@@ -6895,7 +6895,7 @@ body.settings-page .main-content { margin-top: 0; }
     text-overflow: ellipsis;
     max-width: 100%;
 }
-.cmp-stats .s { font-size: 0.6875rem; }
+.cmp-stats .s { font-size: var(--text-2xs); }
 .cmp-stats b {
     font-size: 1rem;
     color: var(--color-text);
