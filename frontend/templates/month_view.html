@@ -133,12 +133,14 @@
     <section class="chart-card" id="income-breakdown">
         <h2 class="chart-title">הכנסות</h2>
         <div class="doughnut-wrap">
-            <canvas id="incomeChart" role="img" aria-label="הכנסות לפי מקור"></canvas>
+            <canvas id="incomeChart" role="img" aria-label="הכנסות לפי בן משפחה"></canvas>
             <div class="doughnut-center">
                 <p class="doughnut-total income" data-slot="total"></p>
                 <p class="doughnut-label">נכנס החודש</p>
             </div>
         </div>
+        {# Who each colour of the donut is (Matan, 15.12): names only, the amounts are in the rows #}
+        <ul class="donut-people"></ul>
         <div class="chart-empty">{{ empty_illus("wallet") }}<p>אין הכנסות רשומות החודש</p></div>
         <ul class="legend-list"></ul>
     </section>
@@ -185,6 +187,11 @@
             <span class="legend-amount" data-slot="amount"></span>
         </div>
     </li>
+</template>
+
+{# The thin bar under an income row: who brought in how much of it #}
+<template id="tplIncomeSplit">
+    <span class="income-split" role="img"></span>
 </template>
 
 <template id="tplCatBudget">

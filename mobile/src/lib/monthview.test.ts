@@ -69,18 +69,13 @@ test('a category opens inside the expenses, and one that is gone lands on them a
   assert.equal(landing('cat-7', nothing), null);
 });
 
-test('a slice of a chart lands on its row', () => {
-  const source = { color: 2, icon: '💼', name: 'משכורת', pct: '100', amount: '₪9,000', rows: [] };
-  const paid: Month = { ...full, income: { chart: { total: '₪9,000' }, sources: [source], projects: [] } };
+test('a slice of the expense chart lands on its row', () => {
   assert.deepEqual(sliceLanding('expense-breakdown', 0, full), { part: 'expense-breakdown', row: 0 });
   assert.equal(sliceLanding('expense-breakdown', 1, full), null, 'a project has nothing to open here');
   const two: Month = { ...full, expense: { ...full.expense!, items: [category('cat-3'), category('cat-7')] } };
   assert.deepEqual(sliceLanding('expense-breakdown', 1, two), { part: 'expense-breakdown', row: 1 }, 'the second slice, the second row');
   assert.equal(sliceLanding('expense-breakdown', 2, full), null, 'no such row');
   assert.equal(sliceLanding('expense-breakdown', 0, nothing), null);
-  assert.deepEqual(sliceLanding('income-breakdown', 0, paid), { part: 'income-breakdown', row: 0 });
-  assert.equal(sliceLanding('income-breakdown', 1, paid), null);
-  assert.equal(sliceLanding('income-breakdown', 0, full), null, 'a month with no income');
 });
 
 test('"by family member" that is not shown falls back to the type\'s own breakdown', () => {

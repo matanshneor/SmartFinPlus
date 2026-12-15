@@ -182,17 +182,42 @@ function projectRows(list, projects, color) {
 function incomeCard(inc) {
     if (!inc) return first('tplEmptyIncome');
     const card = first('tplIncomeCard');
+    const people = card.querySelector('.donut-people');
     if (inc.chart) {
         slot(card, 'total').textContent = inc.chart.total;
         card.querySelector('.chart-empty').remove();
+        (inc.chart.people || []).forEach(function (p) {
+            const li = make('li');
+            const dot = make('span', 'legend-dot');
+            dot.style.background = p.color;
+            li.append(dot, p.name);
+            people.appendChild(li);
+        });
     } else card.querySelector('.doughnut-wrap').remove();
+    if (!people.children.length) people.remove();
     const list = card.querySelector('.legend-list');
-    inc.sources.forEach(function (src) {
-        const li = legend({ dot: src.color, icon: src.icon, name: src.name, pct: src.pct + '%', amount: src.amount,
+    // `kinds` and not `sources`: those are the card as the app before 15.12 draws it
+    inc.kinds.forEach(function (src) {
+        // No dot (Matan, 15.12): a colour is a family member, and a row is a
+        // kind of income. Its split by owner is the bar under it
+        const li = legend({ noDot: true, icon: src.icon, name: src.name, pct: src.pct + '%', amount: src.amount,
                             rows: src.rows, chevron: 'tplChevron' });
         // A source always opens, even to an empty list, as on the server-built page
         const head = li.querySelector('.legend-item');
         if (!head.classList.contains('clickable')) expandable(head);
+        if (src.split && src.split.length) {
+            const bar = first('tplIncomeSplit');
+            bar.setAttribute('aria-label', src.split.map(function (o) {
+                return o.name + ' ' + Math.round(o.share * 100) + '%';
+            }).join(', '));
+            src.split.forEach(function (o) {
+                const part = make('span');
+                part.style.flexGrow = o.share;
+                part.style.background = o.color;
+                bar.appendChild(part);
+            });
+            li.appendChild(bar);
+        }
         li.appendChild(rowList(src.rows));
         list.appendChild(li);
     });
