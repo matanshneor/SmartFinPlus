@@ -2285,6 +2285,9 @@ def _sync_recurring(family_id):
 # same context: byte for byte the file (`tests/test_two_services.py`).
 
 # name → (template, context). The name is the file: `dist/pages/<name>.html`
+# SmartFin+ in the App Store (approved and released 15.12). `/app` sends here.
+APP_STORE_URL = "https://apps.apple.com/il/app/id6845045408"
+
 STATIC_PAGES = {
     "home":           ("index_view.html",          {"active_page": "dashboard", "view_page": True}),
     "month":          ("month_view.html",          {"active_page": "month", "view_page": True}),
@@ -2301,6 +2304,7 @@ STATIC_PAGES = {
     "reset-password": ("reset_password.html",      {}),
     "privacy":        ("privacy.html",             {}),
     "terms":          ("terms.html",               {}),
+    "app":            ("app_download.html",        {"app_store_url": APP_STORE_URL}),
 }
 
 
@@ -7332,6 +7336,13 @@ def privacy():
 @app.route("/terms")
 def terms():
     return _page("terms")
+
+
+@app.route("/app")
+def app_download():
+    """The link to share for the iPhone app: a preview of our own on WhatsApp,
+    then the App Store (`app_download.html`)."""
+    return _page("app")
 
 
 # WhatsApp, the iPhone and search engines request these at a fixed URL without

@@ -21,7 +21,7 @@ pytestmark = pytest.mark.unit
 _ROOT   = Path(__file__).resolve().parent.parent
 _TPL    = _ROOT / "frontend/templates"
 _JS     = _ROOT / "frontend/static/js"
-_PUBLIC = ["landing.html", "login.html", "privacy.html", "terms.html"]
+_PUBLIC = ["landing.html", "login.html", "privacy.html", "terms.html", "app_download.html"]
 
 
 def _read(name):
@@ -135,3 +135,22 @@ def test_the_code_sits_on_its_own_line():
     msg = _messages()["named"]
 
     assert "K4F2QX" in msg.split("\n"), "the code on its own line"
+
+
+# ─── /app: the link shared for the iPhone app ───────────────────────────────
+
+def test_the_app_link_has_its_own_preview_and_leads_to_the_app_store():
+    """Shared straight from the App Store, WhatsApp shows only the icon, blown
+    up (15.12). /app shows our own picture and sends on to the same page."""
+    import os
+    os.environ.setdefault("SECRET_KEY", "t")
+    from backend.app import app, APP_STORE_URL
+
+    png = _ROOT / "frontend/static/icons/og-app.png"
+    data = png.read_bytes()
+    assert (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) == (1200, 630)
+
+    html = app.test_client().get("/app").get_data(as_text=True)
+    assert "icons/og-app" in html
+    assert f'href="{APP_STORE_URL}"' in html
+    assert APP_STORE_URL.startswith("https://apps.apple.com/") and "id6845045408" in APP_STORE_URL

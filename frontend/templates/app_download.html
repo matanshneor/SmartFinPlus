@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#141007">
+    <meta name="robots" content="index">
+    <title>SmartFin+&lrm; – האפליקציה לאייפון</title>
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/rubik.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    {# On an iPhone or iPad the page goes straight on to the App Store (the
+       button is what the link is for everywhere else). #}
+    <script src="{{ url_for('static', filename='js/app-download.js') }}" defer></script>
+{% set og_title = "SmartFin+\u200e – עכשיו ב-App Store" %}
+{% set og_description = "ניהול תקציב משפחתי. הורדה חינם לאייפון." %}
+    {# The link Matan shares (15.12). Sharing straight from the App Store shows
+       only the icon, blown up and blurred, because that is the image Apple's
+       page gives WhatsApp; this page carries a preview of our own and sends
+       on to the same App Store page. #}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SmartFin+&lrm;">
+    <meta property="og:locale" content="he_IL">
+    <meta property="og:title" content="{{ og_title }}">
+    <meta property="og:description" content="{{ og_description }}">
+    <meta property="og:url" content="{{ public_url }}/app">
+    <meta property="og:image" content="{{ public_url }}{{ url_for('static', filename='icons/og-app.png') }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="SmartFin+&lrm; עכשיו ב-App Store">
+    <meta name="twitter:card" content="summary_large_image">
+</head>
+<body class="legal-body">
+<main class="legal-page app-download">
+    <img class="app-download-icon" src="{{ url_for('static', filename='icons/app-store-icon.png') }}" alt="" width="96" height="96">
+    <h1 class="legal-title">SmartFin+&lrm;</h1>
+    <p class="app-download-lead">תקציב אחד לכל המשפחה. כולם רואים בכל רגע כמה נשאר לחודש.</p>
+    <a class="app-download-button" id="app-store-link" href="{{ app_store_url }}">להורדה ב-<bdi>App Store</bdi></a>
+    <p class="app-download-note">חינם, לאייפון. אין לכם אייפון? <a href="{{ url_for('dashboard') }}">אפשר להשתמש באתר</a>.</p>
+</main>
+</body>
+</html>
