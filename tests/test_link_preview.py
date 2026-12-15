@@ -146,9 +146,13 @@ def test_the_app_link_has_its_own_preview_and_leads_to_the_app_store():
     os.environ.setdefault("SECRET_KEY", "t")
     from backend.app import app, APP_STORE_URL
 
-    png = _ROOT / "frontend/static/icons/og-app.png"
-    data = png.read_bytes()
-    assert (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) == (1200, 630)
+    from PIL import Image
+    jpg = _ROOT / "frontend/static/icons/og-app.jpg"
+    with Image.open(jpg) as im:
+        assert (im.format, im.size) == ("JPEG", (1200, 630))
+    # WhatsApp shows no preview at all for an image much over 300KB: the first
+    # version, a 377KB PNG, came through as a bare link (Matan, 15.12)
+    assert jpg.stat().st_size < 250_000, jpg.stat().st_size
 
     html = app.test_client().get("/app").get_data(as_text=True)
     assert "icons/og-app" in html
