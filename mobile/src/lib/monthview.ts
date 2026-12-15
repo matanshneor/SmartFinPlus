@@ -25,6 +25,16 @@ export type Row = {
   receipt?: string | null;
   amount: string;
   kind: Kind;
+  /**
+   * The row as the home screen's "recent" draws it (16.12): servers before
+   * that send none of these, and the row keeps its old look.
+   */
+  icon?: string;
+  name?: string;
+  /** "היום", "אתמול", "שני, 8.12". */
+  when?: string;
+  /** What was written on it, or the workplace: the start of the line under the name. */
+  note?: string;
 };
 
 type Legend = { color: number | string; icon: string; name: string; pct?: string; amount: string };

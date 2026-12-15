@@ -2691,6 +2691,25 @@ a.submit-btn {
 .cat-tx-amount.income  { color: var(--color-income); }
 .cat-tx-amount.savings { color: var(--color-savings); }
 
+/* A row as home's "recent" (Matan, 16.12: every list of transactions alike,
+   as in the app's `RowFace`): the icon in a 40px square on the page's colour,
+   the name, a line under it, and the amount with whose under it. */
+.cat-tx-row.tx-face.swipe-ready > .swipe-content,
+.cat-tx-row.tx-face {
+    gap: 12px;
+    padding-block: 11px;
+    font-size: var(--text-base);
+}
+.tx-face .tx-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--color-bg); }
+.tx-face .tx-details { display: flex; flex-direction: column; }
+.tx-face .tx-name { color: var(--color-text); }
+.tx-face .tx-meta { font-size: var(--text-sm); }
+.tx-face .tx-side { gap: 3px; }
+.cat-tx-row.tx-face.is-projected .tx-details,
+.cat-tx-row.tx-face.is-projected .tx-side { opacity: 0.72; }
+.month-ahead-card .cat-tx-row.tx-face.is-projected .tx-details,
+.month-ahead-card .cat-tx-row.tx-face.is-projected .tx-side { opacity: 1; }
+
 /* categories with no activity: collapsed */
 .zero-toggle {
     display: flex;
