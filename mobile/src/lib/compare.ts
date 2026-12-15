@@ -43,6 +43,8 @@ export type Compare = {
   trend: TrendMonth[];
   cat_trend: { months: ChartMonth[]; categories: TrendCategory[] } | null;
   members: MemberSeries[] | null;
+  /** Income by family member (added 15.12): `null` when income attribution is off. Absent from an older server. */
+  members_income?: MemberSeries[] | null;
   years: { year: number; open: boolean; months: ArchiveMonth[] }[];
   recap: { year: number; title: string; sub: string };
 };
@@ -64,7 +66,18 @@ export const COMPARE_TEXT = {
   byCategory: 'הוצאות לפי קטגוריה',
   chooseCategory: 'בחירת קטגוריה',
   categoryChart: 'הוצאה בקטגוריה שנבחרה בכל חודש',
-  byMember: 'הוצאות לפי בן משפחה',
+  byMember: 'לפי בן משפחה',
+  left: 'כמה נשאר בכל חודש',
+  leftChart: 'כמה נשאר בכל חודש אחרי הוצאות וחיסכון',
+  memberKinds: 'הוצאות או הכנסות',
+  avgExpense: 'ממוצע הוצאות',
+  avg: 'ממוצע',
+  dearestShort: 'הכי יקר',
+  cheapest: 'הכי זול',
+  best: 'הכי טוב',
+  weakest: 'הכי חלש',
+  perMonth: 'לחודש',
+  memberIncomeChart: 'הכנסות של כל בן משפחה בכל חודש',
   memberChart: 'הוצאות של כל בן משפחה בכל חודש',
   average: 'ממוצע לחודש',
   dearest: 'החודש הכי יקר',
@@ -182,17 +195,95 @@ export function openingCategory(categories: TrendCategory[], asked: string | und
   return asked && categories.some((c) => c.key === asked) ? asked : categories[0].key;
 }
 
-/** The numbers over a category's chart: its average, its dearest month, and this month so far. */
-export function categoryStats(c: InRange): { label: string; value: string }[] {
-  const stats = [
-    { label: COMPARE_TEXT.average, value: c.avg === null ? COMPARE_TEXT.none : shekels(c.avg) },
-    {
-      label: c.maxLabel ? `${COMPARE_TEXT.dearest} - ${c.maxLabel}` : COMPARE_TEXT.dearest,
-      value: c.maxLabel && c.max !== null ? shekels(c.max) : COMPARE_TEXT.none,
-    },
+/**
+ * A number under a chart (Matan, 15.12: "average / highest / lowest"): what
+ * it is, the amount, and under it the month it was in or "לחודש". `tone`
+ * colours the amount: the colour of expenses or of income, or a family
+ * member's own.
+ */
+export type Stat = { label: string; value: string; sub: string; tone?: 'expense' | 'income'; color?: string };
+
+/** The average, highest and lowest of `values` over the months of `months` that are over; `null` when none is. */
+export function spread(values: number[], months: YearMonth[], now: Date = new Date()):
+  { avg: number; high: number; low: number } | null {
+  const done = finished(months, now);
+  if (!done.length) return null;
+  return {
+    avg: done.reduce((sum, i) => sum + values[i], 0) / done.length,
+    high: done.reduce((a, b) => (values[b] > values[a] ? b : a)),
+    low: done.reduce((a, b) => (values[b] < values[a] ? b : a)),
+  };
+}
+
+const monthName = (m: { name?: string; month_name?: string }) => m.name ?? m.month_name ?? '';
+
+/** Average, dearest and cheapest month: under the chart of income, expenses and savings, and a category's. */
+function costStats(values: number[], months: (YearMonth & { name?: string; month_name?: string })[], first: string, now: Date): Stat[] {
+  const s = spread(values, months, now);
+  return [
+    { label: first, value: s ? shekels(s.avg) : COMPARE_TEXT.none, sub: COMPARE_TEXT.perMonth },
+    { label: COMPARE_TEXT.dearestShort, value: s ? shekels(values[s.high]) : COMPARE_TEXT.none, sub: s ? monthName(months[s.high]) : '', tone: 'expense' },
+    { label: COMPARE_TEXT.cheapest, value: s ? shekels(values[s.low]) : COMPARE_TEXT.none, sub: s ? monthName(months[s.low]) : '', tone: 'income' },
   ];
-  if (c.current !== null) stats.push({ label: COMPARE_TEXT.thisMonth, value: shekels(c.current) });
-  return stats;
+}
+
+/** The numbers under the first chart: the expenses' average, and the dearest and cheapest months of the range. */
+export function totalsStats(trend: TrendMonth[], range: number, now: Date = new Date()): Stat[] {
+  const months = trend.slice(-range);
+  return costStats(months.map((m) => m.expense), months, COMPARE_TEXT.avgExpense, now);
+}
+
+/** The numbers under a category's chart: its average, and its dearest and cheapest months. */
+export function categoryStats(c: InRange, now: Date = new Date()): Stat[] {
+  return costStats(c.values, c.months, COMPARE_TEXT.avg, now);
+}
+
+/** What was left of a month: what came in, less what went out and was saved. */
+const leftOf = (m: TrendMonth) => m.income - m.expense - m.savings;
+
+/** "כמה נשאר בכל חודש": a bar a month, under the line in a month of deficit. The last is lighter when it is not over. */
+export function leftGroups(trend: TrendMonth[], range: number, now: Date = new Date()): { groups: Group[]; lighter: number | null } {
+  const months = trend.slice(-range);
+  const today = currentMonth(now);
+  const last = months[months.length - 1];
+  return {
+    groups: months.map((m) => ({
+      label: SHORT_MONTHS[m.month] || m.month_name, year: m.year, month: m.month, values: [leftOf(m)],
+      says: `${m.month_name} ${m.year}: ${scaleLabel(leftOf(m))}`,
+    })),
+    lighter: last && last.year === today.year && last.month === today.month ? months.length - 1 : null,
+  };
+}
+
+/** The numbers under it: the average left, and the best and weakest months. */
+export function leftStats(trend: TrendMonth[], range: number, now: Date = new Date()): Stat[] {
+  const months = trend.slice(-range);
+  const values = months.map(leftOf);
+  const s = spread(values, months, now);
+  const tone = (value: number): Stat['tone'] => (value < 0 ? 'expense' : 'income');
+  return [
+    { label: COMPARE_TEXT.avg, value: s ? scaleLabel(s.avg) : COMPARE_TEXT.none, sub: COMPARE_TEXT.perMonth, tone: s ? tone(s.avg) : undefined },
+    { label: COMPARE_TEXT.best, value: s ? scaleLabel(values[s.high]) : COMPARE_TEXT.none, sub: s ? months[s.high].month_name : '', tone: s ? tone(values[s.high]) : undefined },
+    { label: COMPARE_TEXT.weakest, value: s ? scaleLabel(values[s.low]) : COMPARE_TEXT.none, sub: s ? months[s.low].month_name : '', tone: s ? tone(values[s.low]) : undefined },
+  ];
+}
+
+/** Under the family members' chart: each one's average a month, in their colour. */
+export function memberStats(series: MemberSeries[], allMonths: ChartMonth[], range: number, now: Date = new Date()): Stat[] {
+  const months = allMonths.slice(-range);
+  const off = allMonths.length - months.length;
+  return series.map((member) => {
+    const s = spread(member.values.slice(off), months, now);
+    return { label: member.name, value: s ? shekels(s.avg) : COMPARE_TEXT.none, sub: COMPARE_TEXT.average, color: member.color };
+  });
+}
+
+/** The kinds the family-members card switches between: those whose attribution is on and that have more than nobody. */
+export function memberKinds(view: Pick<Compare, 'members' | 'members_income'>): { kind: 'expense' | 'income'; label: string; series: MemberSeries[] }[] {
+  const kinds: { kind: 'expense' | 'income'; label: string; series: MemberSeries[] }[] = [];
+  if (view.members && view.members.length > 1) kinds.push({ kind: 'expense', label: COMPARE_TEXT.expense, series: view.members });
+  if (view.members_income && view.members_income.length) kinds.push({ kind: 'income', label: COMPARE_TEXT.income, series: view.members_income });
+  return kinds;
 }
 
 /** A category's chart: one bar a month. The last is lighter when it is this month, which is not over. */
@@ -237,19 +328,6 @@ export function memberGroups(series: MemberSeries[], allMonths: ChartMonth[], ra
   }));
 }
 
-/** "ממוצע לחודש: דניאל ₪1,200 · מיכל ₪900", over the months of the range that are over; `''` when none is. */
-export function memberAverages(series: MemberSeries[], allMonths: ChartMonth[], range: number, now: Date = new Date()): string {
-  const months = allMonths.slice(-range);
-  const off = allMonths.length - months.length;
-  const done = finished(months, now);
-  if (!done.length) return '';
-  return `${COMPARE_TEXT.average}: ${series.map((member) => {
-    const avg = done.reduce((sum, i) => sum + (member.values[off + i] ?? 0), 0) / done.length;
-    // A name and its amount stay on one line: the sentence breaks between people
-    return `${member.name}\u00a0${shekels(avg)}`;
-  }).join(' · ')}`;
-}
-
 /**
  * The scale of a chart whose tallest bar is `max`: a round top at or above
  * it, and the lines up to it. Four or five lines, at steps of 1, 2, 2.5 or 5
@@ -268,4 +346,4 @@ export function scaleFor(max: number): { top: number; lines: number[] } {
 }
 
 /** A line of the scale, and the amount over a bar: "₪12,000". */
-export const scaleLabel = (value: number) => `₪${money(Math.round(value))}`;
+export const scaleLabel = (value: number) => `${value < 0 ? '-' : ''}₪${money(Math.abs(Math.round(value)))}`;

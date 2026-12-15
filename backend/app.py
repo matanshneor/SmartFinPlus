@@ -3611,9 +3611,22 @@ def _months_view(user) -> dict:
             idx = mcolors.get(m["user_id"]) if m["user_id"] else None
             m["color"] = _OWNER_HEX.get(idx, _SHARED_HEX) if idx is not None else _SHARED_HEX
         member_series = series if len(series) > 1 else None
+    # Income by family member (Matan, 15.12): the same chart, behind a switch
+    member_income = None
+    if family_id and family_settings()["owner_attribution"].get("income") \
+            and len(db.get_family_members(family_id)) > 1:
+        try:
+            series = db.member_trend(family_id, months_shown, "income")
+        except db.DataUnavailable:
+            series = []
+        mcolors = _member_colors(family_id)
+        for m in series:
+            idx = mcolors.get(m["user_id"]) if m["user_id"] else None
+            m["color"] = _OWNER_HEX.get(idx, _SHARED_HEX) if idx is not None else _SHARED_HEX
+        member_income = series if series else None
     return dict(archive=archive, trend_data=trend, cat_trend=cat_trend,
                 verdict=db.trend_verdict(trend),
-                member_series=member_series,
+                member_series=member_series, member_income=member_income,
                 today_year=now.year, today_month=now.month,
                 # "2026 עד עכשיו" all year, including December; in January
                 # "סיכום 2026" (Matan, 1.11: "the year isn't over yet")
@@ -3670,6 +3683,8 @@ def _months_payload(view: dict) -> dict:
         "trend":      view["trend_data"],
         "cat_trend":  view["cat_trend"],
         "members":    view["member_series"],
+        # Added 15.12; an app from before reads only `members`
+        "members_income": view.get("member_income"),
         # The newest year first, and each year's months in the archive's own order
         "years":      [{"year": y, "open": y >= view["today_year"], "months": years[y]}
                        for y in sorted(years, reverse=True)],
