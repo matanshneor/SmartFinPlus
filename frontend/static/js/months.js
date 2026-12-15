@@ -18,6 +18,55 @@ const trendData = SF_MONTHS_VIEW.trend;
 let RANGE = 6;
 const rangeListeners = [];
 const SHORT_MONTHS = ['', 'ינו׳', 'פבר׳', 'מרץ', 'אפר׳', 'מאי', 'יוני', 'יולי', 'אוג׳', 'ספט׳', 'אוק׳', 'נוב׳', 'דצמ׳'];
+// The app's bar colours (`BAR_COLORS` in theme.ts)
+const INCOME = '#2E8B62', EXPENSE = '#C6513F', SAVINGS = '#B8902F';
+const shekels = v => (v < 0 ? '-' : '') + '₪' + window.sfMoney(Math.abs(Math.round(v)));
+
+/* The numbers under each chart (Matan, 15.12, as in the app's
+ * `lib/compare.ts`): the average, highest and lowest of the months of the
+ * range that are over. The current month isn't, and would pull them down. */
+function finishedOf(ms) {
+    const now = new Date(), ty = now.getFullYear(), tm = now.getMonth() + 1;
+    return ms.map((m, i) => (m.year < ty || (m.year === ty && m.month < tm)) ? i : -1).filter(i => i >= 0);
+}
+function spread(values, ms) {
+    const done = finishedOf(ms);
+    if (!done.length) return null;
+    return {
+        avg: done.reduce((a, i) => a + values[i], 0) / done.length,
+        high: done.reduce((a, b) => values[b] > values[a] ? b : a),
+        low: done.reduce((a, b) => values[b] < values[a] ? b : a),
+    };
+}
+const nameOf = m => m.name || m.month_name || '';
+/** Average, dearest and cheapest month: under the first chart and under a category's. */
+function costStats(values, ms, first) {
+    const s = spread(values, ms);
+    return [
+        { label: first, value: s ? shekels(s.avg) : '—', sub: 'לחודש' },
+        { label: 'הכי יקר', value: s ? shekels(values[s.high]) : '—', sub: s ? nameOf(ms[s.high]) : '', tone: 'expense' },
+        { label: 'הכי זול', value: s ? shekels(values[s.low]) : '—', sub: s ? nameOf(ms[s.low]) : '', tone: 'income' },
+    ];
+}
+/** A row of numbers: what each is, the amount, and the month or "לחודש" under it. Text only. */
+function showStats(el, stats) {
+    if (!el) return;
+    el.replaceChildren.apply(el, stats.map(function (st) {
+        const cell = document.createElement('div');
+        const k = document.createElement('span');
+        k.className = 'k';
+        k.textContent = st.label;
+        const b = document.createElement('b');
+        b.className = 'num' + (st.tone ? ' ' + st.tone : '');
+        if (st.color) b.style.color = st.color;
+        b.textContent = st.value;
+        const sub = document.createElement('span');
+        sub.className = 's';
+        sub.textContent = st.sub || '';
+        cell.append(k, b, sub);
+        return cell;
+    }));
+}
 
 // ── Month comparison ──
 
@@ -41,7 +90,7 @@ if (trendData.length > 0) {
                     {
                         label:           'חיסכון',
                         data:            last6.map(d => d.savings),
-                        backgroundColor: 'rgba(166,124,0,0.9)',
+                        backgroundColor: SAVINGS,
                         borderRadius:    5,
                         categoryPercentage: 0.86,   // wide bars, less space between months
                         barPercentage:      0.92,
@@ -49,7 +98,7 @@ if (trendData.length > 0) {
                     {
                         label:           'הוצאות',
                         data:            last6.map(d => d.expense),
-                        backgroundColor: 'rgba(160,69,69,0.9)',
+                        backgroundColor: EXPENSE,
                         borderRadius:    5,
                         categoryPercentage: 0.86,   // wide bars, less space between months
                         barPercentage:      0.92,
@@ -57,7 +106,7 @@ if (trendData.length > 0) {
                     {
                         label:           'הכנסות',
                         data:            last6.map(d => d.income),
-                        backgroundColor: 'rgba(61,107,84,0.9)',
+                        backgroundColor: INCOME,
                         borderRadius:    5,
                         categoryPercentage: 0.86,   // wide bars, less space between months
                         barPercentage:      0.92,
@@ -111,6 +160,9 @@ if (trendData.length > 0) {
                 }
             }
         });
+        const totalsStats = () => showStats(document.getElementById('totalsStats'),
+            costStats(last6.map(d => d.expense), last6, 'ממוצע הוצאות'));
+        totalsStats();
         rangeListeners.push(function () {
             last6 = trendData.slice(-RANGE);
             compareChart.data.labels = last6.map(d => SHORT_MONTHS[d.month] || d.month_name);
@@ -118,8 +170,92 @@ if (trendData.length > 0) {
             compareChart.data.datasets[1].data = last6.map(d => d.expense);
             compareChart.data.datasets[2].data = last6.map(d => d.income);
             compareChart.update();
+            totalsStats();
         });
     }
+}
+
+// ── What was left of each month (Matan, 15.12) ──
+// Income less expenses and savings: a bar a month, under the line in a month
+// of deficit, the current month lighter. The amount over each bar.
+
+const leftCanvas = document.getElementById('leftChart');
+if (trendData.length > 0 && leftCanvas) {
+    let shown = trendData.slice(-RANGE);
+    const leftOf = d => d.income - d.expense - d.savings;
+    const isNowMonth = d => { const n = new Date(); return d.year === n.getFullYear() && d.month === n.getMonth() + 1; };
+    const colors = () => shown.map(function (d) {
+        const v = leftOf(d), now = isNowMonth(d);
+        return v < 0 ? (now ? 'rgba(198,81,63,0.4)' : EXPENSE) : (now ? 'rgba(46,139,98,0.4)' : INCOME);
+    });
+    const amounts = {
+        id: 'sfLeftAmounts',
+        afterDatasetsDraw: function (chart) {
+            const ctx = chart.ctx, meta = chart.getDatasetMeta(0);
+            ctx.save();
+            ctx.fillStyle = TEXT_MUTED;
+            ctx.font = '600 12px ' + getComputedStyle(document.body).fontFamily;
+            ctx.textAlign = 'center';
+            meta.data.forEach(function (bar, i) {
+                const v = chart.data.datasets[0].data[i];
+                if (v) ctx.fillText(shekels(v), bar.x, v < 0 ? bar.y + 16 : bar.y - 6);
+            });
+            ctx.restore();
+        },
+    };
+    const leftChart = new Chart(leftCanvas, {
+        type: 'bar',
+        data: { labels: shown.map(d => SHORT_MONTHS[d.month] || d.month_name),
+                datasets: [{ label: 'נשאר', data: shown.map(leftOf), backgroundColor: colors(), borderRadius: 5,
+                             categoryPercentage: 0.86, barPercentage: 0.8 }] },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            layout: { padding: { top: 20, bottom: 4 } },
+            onClick: function (evt, _els, chart) {
+                const hit = chart.getElementsAtEventForMode(evt, 'index', { intersect: false }, true);
+                if (!hit.length) return;
+                const d = shown[hit[0].index];
+                window.location.href = '/month?year=' + d.year + '&month=' + d.month;
+            },
+            onHover: function (evt, els) { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
+            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: {
+                x: { reverse: true, grid: { display: false }, ticks: { font: { size: 13 }, maxRotation: 0, autoSkip: false } },
+                y: { display: false, grid: { display: false } },
+            },
+        },
+        plugins: [amounts],
+    });
+    function leftStats() {
+        const values = shown.map(leftOf), s = spread(values, shown);
+        const tone = v => v < 0 ? 'expense' : 'income';
+        showStats(document.getElementById('leftStats'), [
+            { label: 'ממוצע', value: s ? shekels(s.avg) : '—', sub: 'לחודש', tone: s ? tone(s.avg) : '' },
+            { label: 'הכי טוב', value: s ? shekels(values[s.high]) : '—', sub: s ? shown[s.high].month_name : '', tone: s ? tone(values[s.high]) : '' },
+            { label: 'הכי חלש', value: s ? shekels(values[s.low]) : '—', sub: s ? shown[s.low].month_name : '', tone: s ? tone(values[s.low]) : '' },
+        ]);
+    }
+    function scaleLeft() {
+        const values = shown.map(leftOf);
+        const hi = Math.max(0, ...values), lo = Math.min(0, ...values);
+        leftChart.options.scales.y.suggestedMax = hi * 1.12;
+        leftChart.options.scales.y.suggestedMin = lo * 1.12;
+    }
+    scaleLeft();
+    leftChart.update();
+    leftStats();
+    if (document.fonts && document.fonts.load) {
+        document.fonts.load('600 12px Rubik').then(function () { leftChart.draw(); }, function () {});
+    }
+    rangeListeners.push(function () {
+        shown = trendData.slice(-RANGE);
+        leftChart.data.labels = shown.map(d => SHORT_MONTHS[d.month] || d.month_name);
+        leftChart.data.datasets[0].data = shown.map(leftOf);
+        leftChart.data.datasets[0].backgroundColor = colors();
+        scaleLeft();
+        leftChart.update();
+        leftStats();
+    });
 }
 
 // ── By category (Matan, 30.9) ──
@@ -137,7 +273,7 @@ if (catTrend && catTrend.categories.length && catCanvas) {
         const d = new Date(), last = allMonths[allMonths.length - 1];
         return last.year === d.getFullYear() && last.month === d.getMonth() + 1;
     })();
-    const BAR = 'rgba(160,69,69,0.9)', BAR_NOW = 'rgba(160,69,69,0.35)';
+    const BAR = EXPENSE, BAR_NOW = 'rgba(198,81,63,0.4)';
     function barColors() {
         return months.map((m, i) => (isNow && i === months.length - 1) ? BAR_NOW : BAR);
     }
@@ -315,14 +451,8 @@ if (catTrend && catTrend.categories.length && catCanvas) {
         chart.data.datasets[1].data = c.avg == null ? [] : c.values.map(() => c.avg);
         chart.options.scales.y.suggestedMax = Math.max.apply(null, c.values) * 1.12;
         chart.update();
-        const cell = (label, value) => '<div><span>' + label + '</span><b>' + value + '</b></div>';
-        stats.innerHTML =
-            cell('ממוצע לחודש', c.avg == null ? '—' : '<span class="num">' + money(c.avg) + '</span>') +
-            // "החודש הכי יקר - יולי" (Matan, 1.10)
-
-            cell('החודש הכי יקר' + (c.max_label ? ' <span class="nowrap">- ' + c.max_label + '</span>' : ''),
-                 c.max_label ? '<span class="num">' + money(c.max) + '</span>' : '—') +
-            (c.current == null ? '' : cell('החודש', '<span class="num">' + money(c.current) + '</span>'));
+        // Average, dearest and cheapest month, as under the first chart (Matan, 15.12)
+        showStats(stats, costStats(c.values, months, 'ממוצע'));
     }
     // Arriving from a category on the month page (`?cat=<id>`, idea 23): it is
     // the selected one. A category with no history here: stay on the first.
@@ -359,16 +489,19 @@ if (catTrend && catTrend.categories.length && catCanvas) {
 
 
 
-// ── Expenses by family member over the months (Matan, 3.10, idea 15) ──
+// ── By family member over the months (Matan, 3.10, idea 15; income too, 15.12) ──
 // A bar per family member per month, in their fixed colour; the same range as
-// the other charts. Below, a monthly average for each, from the finished months
-// (as in the category chart).
+// the other charts. A switch between their expenses and their income, when
+// both are attributed. Below, each one's monthly average, from the finished
+// months (as in the category chart).
 
-const memberSeries = SF_MONTHS_VIEW.members;
+const memberKinds = [];
+if (SF_MONTHS_VIEW.members && SF_MONTHS_VIEW.members.length > 1) memberKinds.push({ kind: 'expense', series: SF_MONTHS_VIEW.members });
+if (SF_MONTHS_VIEW.members_income && SF_MONTHS_VIEW.members_income.length) memberKinds.push({ kind: 'income', series: SF_MONTHS_VIEW.members_income });
 const memberCanvas = document.getElementById('memberTrendChart');
-if (memberSeries && memberSeries.length > 1 && memberCanvas && SF_MONTHS_VIEW.cat_trend) {
+if (memberKinds.length && memberCanvas && SF_MONTHS_VIEW.cat_trend) {
+    let memberSeries = memberKinds[0].series;
     const allM = SF_MONTHS_VIEW.cat_trend.months;            // the same 12 months that were sent
-    const avgsEl = document.getElementById('memberTrendAvgs');
     const shownMonths = () => allM.slice(-RANGE);
     const off = () => allM.length - shownMonths().length;
     function datasets() {
@@ -381,15 +514,11 @@ if (memberSeries && memberSeries.length > 1 && memberCanvas && SF_MONTHS_VIEW.ca
         }));
     }
     function averages() {
-        const now = new Date(), ty = now.getFullYear(), tm = now.getMonth() + 1;
         const ms = shownMonths();
-        const done = ms.map((m, i) => (m.year < ty || (m.year === ty && m.month < tm)) ? i : -1).filter(i => i >= 0);
-        if (!done.length) { avgsEl.textContent = ''; return; }
-        avgsEl.textContent = 'ממוצע לחודש: ' + memberSeries.map(function (m) {
-            const vals = m.values.slice(off());
-            const avg = done.reduce((a, i) => a + vals[i], 0) / done.length;
-            return m.name + ' ₪' + window.sfMoney(Math.round(avg));
-        }).join(' · ');
+        showStats(document.getElementById('memberStats'), memberSeries.map(function (m) {
+            const st = spread(m.values.slice(off()), ms);
+            return { label: m.name, value: st ? shekels(st.avg) : '—', sub: 'ממוצע לחודש', color: m.color };
+        }));
     }
     const memberChart = new Chart(memberCanvas, {
         type: 'bar',
@@ -419,12 +548,31 @@ if (memberSeries && memberSeries.length > 1 && memberCanvas && SF_MONTHS_VIEW.ca
         },
     });
     averages();
-    rangeListeners.push(function () {
+    function redraw() {
         memberChart.data.labels = shownMonths().map(m => m.label);
         memberChart.data.datasets = datasets();
         memberChart.update();
         averages();
-    });
+    }
+    rangeListeners.push(redraw);
+    // The switch: shown only when both kinds are there
+    const kinds = document.getElementById('memberKinds');
+    if (kinds && memberKinds.length > 1) {
+        kinds.hidden = false;
+        kinds.addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-kind]');
+            if (!btn || btn.getAttribute('aria-pressed') === 'true') return;
+            kinds.querySelectorAll('button[data-kind]').forEach(function (b) {
+                b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+                b.classList.toggle('active', b === btn);
+            });
+            memberSeries = memberKinds.find(k => k.kind === btn.dataset.kind).series;
+            memberCanvas.setAttribute('aria-label', btn.dataset.kind === 'income'
+                ? 'הכנסות של כל בן משפחה בכל חודש' : 'הוצאות של כל בן משפחה בכל חודש');
+            redraw();
+        });
+    }
+    if (memberKinds[0].kind === 'income') memberCanvas.setAttribute('aria-label', 'הכנסות של כל בן משפחה בכל חודש');
 }
 // ── The range buttons ──
 
@@ -489,20 +637,11 @@ const make = (tag, cls, text) => {
 };
 
 function fill(view) {
-    const verdict = view.verdict, line = byId('trendVerdict');
-    if (verdict) {
-        // Says what the number is (Matan, 7.12): "נובמבר: ₪13,928" didn't
-        line.textContent = 'הוצאות ב' + verdict.month_name + ': ';
-        // The comparison on a line of its own: with the opening words the
-        // sentence no longer fits one line, and broke before its last number
-        line.append(make('b', '', '₪' + verdict.expense), document.createElement('br'), verdict.of + ': ₪' + verdict.avg);
-        if (verdict.direction !== 'same') {
-            const up = verdict.direction === 'up';
-            line.append(' · ', make('b', up ? 'deficit' : 'surplus', verdict.pct + '% ' + (up ? 'יותר' : 'פחות')));
-        }
-        line.hidden = false;
-    }
-    holder.querySelector('.range-chips').hidden = view.trend.length <= 3;
+    // No sentences for now (Matan, 15.12): which come back is decided card by card.
+    // The range: at the top, for every chart
+    const ranges = view.trend.length > 3;
+    holder.querySelector('.range-chips').hidden = !ranges;
+    byId('monthsBody').classList.toggle('has-range', ranges);
 
     const cats = view.cat_trend ? view.cat_trend.categories : [];
     if (cats.length) {
@@ -516,7 +655,9 @@ function fill(view) {
         });
         byId('cat-trend').hidden = false;
     }
-    if (view.members) byId('memberTrendCard').hidden = false;
+    if ((view.members && view.members.length > 1) || (view.members_income && view.members_income.length)) {
+        byId('memberTrendCard').hidden = false;
+    }
 
     const archive = byId('monthsArchive');
     const yearTpl = byId('tplYearBlock').content, rowTpl = byId('tplMonthRow').content;

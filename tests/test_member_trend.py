@@ -67,16 +67,16 @@ def test_the_chart_appears_only_when_it_means_something(monkeypatch, attribution
     # The card is in the page, hidden until there are members to show
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
-    assert "if (view.members) byId('memberTrendCard').hidden = false;" in \
+    assert "if ((view.members && view.members.length > 1) || (view.members_income && view.members_income.length)) {" in \
         (root / "frontend/static/js/months.js").read_text(encoding="utf-8")
 
 
 def test_the_chart_follows_the_range_and_its_legend_reads_like_its_bars():
     from pathlib import Path
     js = (Path(__file__).resolve().parent.parent / "frontend/static/js/months.js").read_text(encoding="utf-8")
-    part = js[js.index("const memberSeries = SF_MONTHS_VIEW.members;"):]
+    part = js[js.index("const memberKinds = [];"):]
     part = part[:part.index("// ── The range buttons ──")]
-    assert "rangeListeners.push(function () {" in part, "the range changes this chart too"
+    assert "rangeListeners.push(redraw);" in part, "the range changes this chart too"
     assert "memberSeries.slice().reverse()" in part, "the first in the list: on the right"
     assert "reverse: true," not in part.split("legend:")[1][:120], "the legend in the same order as the bars"
 
