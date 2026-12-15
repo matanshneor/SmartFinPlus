@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  categoryGroups, categoryInRange, categoryStats, leftGroups, leftStats, memberGroups, memberKinds, memberStats, monthSheet,
+  categoryGroups, categoryInRange, categoryLine, categoryStats, leftGroups, leftStats, memberGroups, memberKinds, memberStats, monthSheet,
   openingCategory, rangesShown, scaleFor, scaleLabel, totalsGroups, totalsStats, verdictLine,
   type ChartMonth, type MemberSeries, type TrendCategory, type TrendMonth,
 } from './compare.ts';
@@ -233,4 +233,24 @@ test('an amount on a chart is whole shekels with thousands marked', () => {
   assert.equal(scaleLabel(15000), '₪15,000');
   assert.equal(scaleLabel(450.4), '₪450');
   assert.equal(scaleLabel(0), '₪0');
+});
+
+test('the sentence over a category: the last month that is over against the months before it', () => {
+  // Jul–Nov are over: November against (3100 + 2000 + 2400 + 2600) / 4 = 2525
+  assert.equal(categoryLine(categoryInRange(food, year, 6, now), now)?.[3].text, '3% יותר');
+  const same = { ...food, values: food.values.map((value, i) => (i === 10 ? 2550 : value)) };
+  assert.deepEqual(categoryLine(categoryInRange(same, year, 6, now), now), [
+    { text: 'על ' }, { text: 'סופר', strong: true }, { text: ' הוצאתם בנובמבר ' }, { text: 'בערך כמו הממוצע' },
+  ]);
+  const less = { ...food, values: food.values.map((value, i) => (i === 10 ? 1300 : value)) };
+  assert.deepEqual(categoryLine(categoryInRange(less, year, 6, now), now)?.slice(-2), [
+    { text: '49% פחות', strong: true, tone: 'surplus' }, { text: ' מהממוצע' },
+  ]);
+  const more = { ...food, values: food.values.map((value, i) => (i === 10 ? 4000 : value)) };
+  assert.equal(categoryLine(categoryInRange(more, year, 6, now), now)?.[3].text, '58% יותר');
+  // One month over: nothing to compare it with
+  assert.equal(categoryLine(categoryInRange(food, year.slice(-2), 6, now), now), null);
+  // Nothing spent before: no "∞% more"
+  const fresh = { ...food, values: food.values.map((value, i) => (i < 10 ? 0 : value)) };
+  assert.equal(categoryLine(categoryInRange(fresh, year, 6, now), now), null);
 });
