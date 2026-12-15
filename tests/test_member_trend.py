@@ -79,3 +79,46 @@ def test_the_chart_follows_the_range_and_its_legend_reads_like_its_bars():
     assert "rangeListeners.push(function () {" in part, "the range changes this chart too"
     assert "memberSeries.slice().reverse()" in part, "the first in the list: on the right"
     assert "reverse: true," not in part.split("legend:")[1][:120], "the legend in the same order as the bars"
+
+
+def test_income_by_member_is_its_own_query(monkeypatch):
+    rows = [_tx(5000, "2026-09-01", "m", "מתן", type_="income"), _tx(900, "2026-09-01", "m", "מתן"),
+            _tx(4000, "2026-10-01", "o", "אור", type_="income")]
+    monkeypatch.setattr(db, "get_client", lambda: FakeSupabase(transactions=rows))
+    got = {m["name"]: m["values"] for m in db.member_trend(_FAM, _MONTHS, "income")}
+    assert got == {"מתן": [0, 5000, 0], "אור": [0, 0, 4000]}
+
+
+@pytest.mark.parametrize("attribution,members,shown", [
+    (True, 2, True), (False, 2, False), (True, 1, False)],
+    ids=["shown", "attribution-off", "single-member"])
+def test_income_by_member_is_sent_when_its_attribution_is_on(monkeypatch, attribution, members, shown):
+    """Added 15.12 for the switch between expenses and income; `members` stays as it was."""
+    limiter.reset()
+    app.config["TESTING"] = True
+    settings = dict(db.DEFAULT_FAMILY_SETTINGS)
+    settings["owner_attribution"] = {"expense": False, "income": attribution, "savings": False}
+    monkeypatch.setattr(app_module, "family_settings", lambda: settings)
+    monkeypatch.setattr(app_module, "_sync_recurring", lambda *a: None)
+    monkeypatch.setattr(app_module.db, "get_months_archive",
+                        lambda fid: [{"year": 2026, "month": 9, "income": 1, "expense": 1, "savings": 0}])
+    monkeypatch.setattr(app_module.db, "category_trend", lambda *a, **k: {"months": [], "categories": []})
+    monkeypatch.setattr(app_module.db, "get_categories", lambda *a, **k: [])
+    monkeypatch.setattr(app_module.db, "get_family_members", lambda fid: [{"id": f"u{i}"} for i in range(members)])
+    asked = []
+    monkeypatch.setattr(app_module.db, "member_trend", lambda fid, months, kind="expense": asked.append(kind) or [
+        {"user_id": "u0", "name": "מתן", "values": [7]}])
+    monkeypatch.setattr(app_module, "_member_colors", lambda fid: {"u0": 0})
+    c = app.test_client()
+    with c.session_transaction() as sess:
+        sess["user_id"] = "u0"
+        sess["family_id"] = _FAM
+    view = c.get("/api/screens/months").get_json()
+    assert view["members"] is None
+    if shown:
+        # One person bringing all the income is still shown
+        assert [(m["name"], m["values"]) for m in view["members_income"]] == [("מתן", [7])]
+        assert view["members_income"][0]["color"].startswith("#")
+        assert asked == ["income"]
+    else:
+        assert view["members_income"] is None

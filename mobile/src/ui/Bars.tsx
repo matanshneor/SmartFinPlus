@@ -24,13 +24,15 @@ const sideFor = (lines: number[]) => Math.max(0, ...lines.map((value) => scaleLa
  * across. A touch anywhere on a month's column is a touch on the month.
  */
 export function Bars({
-  theme, groups, colors, height = 220, scale = false, over = false, average = null, lighter = null, label, onPress,
+  theme, groups, colors, below, height = 220, scale = false, over = false, average = null, lighter = null, label, onPress,
 }: {
   theme: Theme;
   /** Oldest first. */
   groups: Group[];
   /** A colour for each bar of a group, in the group's order. */
   colors: string[];
+  /** The colour of a bar under the line, for an amount below zero ("כמה נשאר" in a month of deficit). */
+  below?: string;
   height?: number;
   scale?: boolean;
   over?: boolean;
@@ -43,43 +45,50 @@ export function Bars({
   const [width, setWidth] = useState(0);
   const count = groups.length;
   const tallest = Math.max(0, ...groups.flatMap((group) => group.values));
+  // Below zero only without a scale: the charts with one have no negative amounts
+  const lowest = scale ? 0 : Math.min(0, ...groups.flatMap((group) => group.values));
   // With a scale, up to its round top; without, a little air over the tallest bar
-  const { top, lines } = scale ? scaleFor(tallest) : { top: tallest > 0 ? tallest * 1.12 : 1, lines: [] };
+  const { top, lines } = scale ? scaleFor(tallest) : { top: tallest > 0 ? tallest * 1.12 : lowest < 0 ? 0 : 1, lines: [] };
+  const bottom = lowest * 1.12;
 
   const side = scale ? sideFor(lines) : 0;
   const plotWidth = Math.max(0, width - side);
   // Many months: smaller letters under the bars, and the amount over a bar
   // is written upwards, since side by side the amounts run into each other
   const dense = count > 8;
-  const upright = uprightFor(Math.max(0, ...groups.flatMap((group) => group.values.map((value) => (value > 0 ? scaleLabel(value).length : 0)))));
+  const upright = uprightFor(Math.max(0, ...groups.flatMap((group) => group.values.map((value) => (value ? scaleLabel(value).length : 0)))));
   const head = over ? (dense ? upright + 6 : 22) : 8;
-  const plotHeight = height - NAMES - head;
+  // Room under the lowest bar for its amount
+  const foot = over && lowest < 0 ? (dense ? upright + 6 : 22) : 0;
+  const plotHeight = height - NAMES - head - foot;
   const band = count ? plotWidth / count : 0;
-  const y = (value: number) => head + plotHeight * (1 - Math.min(Math.max(value, 0), top) / top);
+  const y = (value: number) => head + plotHeight * (top - Math.min(Math.max(value, bottom), top)) / (top - bottom);
   /** The right edge of a month's column: the oldest month is at the right. */
   const right = (index: number) => plotWidth - index * band;
 
   const bars: { key: string; d: string; fill: string; opacity: number }[] = [];
-  const amounts: { key: string; x: number; y: number; text: string }[] = [];
+  const amounts: { key: string; x: number; y: number; text: string; under: boolean }[] = [];
   groups.forEach((group, i) => {
     const inner = band * 0.86;
     const slot = group.values.length ? inner / group.values.length : 0;
     const barWidth = slot * (group.values.length > 1 ? 0.92 : 0.8);
     group.values.forEach((value, j) => {
-      if (!(value > 0)) return;
+      if (!value) return;
       const x1 = right(i) - (band - inner) / 2 - j * slot - (slot - barWidth) / 2;
       const x0 = x1 - barWidth;
-      const yTop = y(value);
-      const yBase = head + plotHeight;
-      const r = Math.min(5, barWidth / 2, (yBase - yTop) / 2);
+      const yBase = y(0);
+      const yEnd = y(value);
+      const under = value < 0;
+      const r = Math.min(5, barWidth / 2, Math.abs(yBase - yEnd) / 2);
+      // Round at the far end only: a bar stands on the line, or hangs from it
+      const turn = under ? -r : r;
       bars.push({
         key: `${i}-${j}`,
-        // Round at the top only: a bar stands on the line
-        d: `M${x0},${yBase} L${x0},${yTop + r} Q${x0},${yTop} ${x0 + r},${yTop} L${x1 - r},${yTop} Q${x1},${yTop} ${x1},${yTop + r} L${x1},${yBase} Z`,
-        fill: colors[j % colors.length],
+        d: `M${x0},${yBase} L${x0},${yEnd + turn} Q${x0},${yEnd} ${x0 + r},${yEnd} L${x1 - r},${yEnd} Q${x1},${yEnd} ${x1},${yEnd + turn} L${x1},${yBase} Z`,
+        fill: under && below ? below : colors[j % colors.length],
         opacity: lighter === i ? 0.4 : 1,
       });
-      if (over) amounts.push({ key: `${i}-${j}`, x: right(i) - band, y: yTop, text: scaleLabel(value) });
+      if (over) amounts.push({ key: `${i}-${j}`, x: right(i) - band, y: yEnd, text: scaleLabel(value), under });
     });
   });
 
@@ -101,6 +110,7 @@ export function Bars({
             {lines.map((value) => (
               <Line key={value} x1={0} x2={plotWidth} y1={y(value)} y2={y(value)} stroke={theme.track} strokeWidth={1} />
             ))}
+            {bottom < 0 ? <Line x1={0} x2={plotWidth} y1={y(0)} y2={y(0)} stroke={theme.track} strokeWidth={1} /> : null}
             {bars.map((bar) => <Path key={bar.key} d={bar.d} fill={bar.fill} opacity={bar.opacity} />)}
             {average !== null && average > 0 ? (
               <Line
@@ -127,7 +137,8 @@ export function Bars({
             <View
               key={amount.key} pointerEvents="none"
               style={{
-                position: 'absolute', left: amount.x + band / 2 - upright / 2, top: amount.y - 4 - upright / 2 - 7,
+                position: 'absolute', left: amount.x + band / 2 - upright / 2,
+                top: amount.under ? amount.y + 4 + upright / 2 - 7 : amount.y - 4 - upright / 2 - 7,
                 width: upright, height: 14, justifyContent: 'center', transform: [{ rotate: '-90deg' }],
               }}>
               <T ltr weight="semibold" numberOfLines={1} style={[plate, { fontSize: 10, lineHeight: 14 }]}>{amount.text}</T>
@@ -135,7 +146,7 @@ export function Bars({
           ) : (
             <View
               key={amount.key} pointerEvents="none"
-              style={{ position: 'absolute', left: amount.x - 6, width: band + 12, top: amount.y - 18, alignItems: 'center' }}>
+              style={{ position: 'absolute', left: amount.x - 6, width: band + 12, top: amount.under ? amount.y + 3 : amount.y - 18, alignItems: 'center' }}>
               <T ltr weight="semibold" numberOfLines={1} style={[plate, { alignSelf: 'center', fontSize: 12 }]}>{amount.text}</T>
             </View>
           )))}

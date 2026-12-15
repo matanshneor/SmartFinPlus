@@ -4975,14 +4975,18 @@ def category_trend_from_rows(rows: list, months: list, categories: list, today=N
             "categories": out}
 
 
-def member_trend(family_id: str, months: list) -> list:
+def member_trend(family_id: str, months: list, kind: str = "expense") -> list:
     """"Expenses by family member" over the months, on the comparison page
     (Matan, 3.10, idea 15).
 
     Household expenses only (no projects), like the chart on the month page
     (`member_breakdown_from_rows`): by `user_id`, and without an owner,
     "shared". Returns `[{"user_id", "name", "values": [...]}]`, a value per
-    month in `months`, largest first. Raises DataUnavailable."""
+    month in `months`, largest first. Raises DataUnavailable.
+
+    `kind="income"`: the same for income ("by family member" with a switch
+    between expenses and income, Matan 15.12). Not in `get_months_page`'s
+    rows, so it is its own query."""
     if not months:
         return []
     client = get_client()
@@ -4992,7 +4996,7 @@ def member_trend(family_id: str, months: list) -> list:
     try:
         rows = _fetch_all(lambda: client.table("transactions")
                           .select("id, amount, date, user_id, profiles(name)")
-                          .eq("family_id", family_id).eq("type", "expense").is_("project_id", "null")
+                          .eq("family_id", family_id).eq("type", kind).is_("project_id", "null")
                           .gte("date", f"{y0}-{m0:02d}-01").lt("date", _next_month(y1, m1))
                           .order("id"))
     except Exception as e:
