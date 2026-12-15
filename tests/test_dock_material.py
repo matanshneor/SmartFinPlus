@@ -1,5 +1,5 @@
-"""The bottom navigation bar: a translucent material with blur (Matan, 7.10,
-Apple-style design, item 5).
+"""The bottom navigation bar. Was a translucent material with blur (Matan, 7.10,
+Apple-style design, item 5); since Ivory (15.12) it is the app's solid bar.
 
 At 0.97 without blur the content behind flashed sharply between the labels
 ("+₪14,500" behind "בית"). Whoever asked their phone for less transparency or
@@ -23,27 +23,24 @@ def _block(selector, start=0):
     return _CSS[i:_CSS.index("}", i)]
 
 
-def test_the_dock_is_frosted_glass():
+# Since Ivory (Matan, 15.12: the site exactly like the app) the bar is the
+# app's (`(tabs)/_layout.tsx`): a solid capsule with a thin warm line, no
+# blur. The glass above is gone with it; the solid twin is now the bar itself.
+
+def test_the_dock_is_solid_like_the_app():
     nav = _block(".bottom-nav")
     assert "background: var(--dock-bg);" in nav
-    # each line separately: "backdrop-filter" is also the end of
-    # "-webkit-backdrop-filter"
-    assert re.search(r"^\s+backdrop-filter: blur\(", nav, re.M)
-    assert re.search(r"^\s+-webkit-backdrop-filter: blur\(", nav, re.M)   # Safari needs the prefix
+    assert "border: 1px solid var(--dock-border);" in nav
+    assert "backdrop-filter" not in nav
 
 
-@pytest.mark.parametrize("theme", [":root {", ':root[data-theme="dark"] {'])
-def test_the_glass_is_see_through_and_has_a_solid_twin(theme):
+@pytest.mark.parametrize("theme,dock,line", [
+    (":root {", "#FFFDF8", "rgba(120, 95, 30, 0.12)"),
+    (':root[data-theme="dark"] {', "#211B12", "rgba(244, 239, 228, 0.10)"),
+])
+def test_the_dock_has_the_app_colours(theme, dock, line):
     i = _CSS.index(theme)
     block = _CSS[i:_CSS.index("}", i)]
-    alpha = float(re.search(r"--dock-bg:\s+rgba\([^)]*,\s*([0-9.]+)\)", block).group(1))
-    assert 0.5 <= alpha <= 0.85, "too opaque: no point in the blur; too transparent: the labels can't be read"
-    assert re.search(r"--dock-bg-solid:\s+#[0-9A-Fa-f]{6};", block)
-
-
-def test_less_transparency_or_more_contrast_gets_a_solid_dock():
-    q = _CSS.index("@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {")
-    nav = _block(".bottom-nav", q)
-    assert "background: var(--dock-bg-solid);" in nav
-    assert re.search(r"^\s+backdrop-filter: none;", nav, re.M)
-    assert re.search(r"^\s+-webkit-backdrop-filter: none;", nav, re.M)
+    assert re.search(rf"--dock-bg:\s+{dock};", block)
+    assert re.search(rf"--dock-bg-solid:\s+{dock};", block)
+    assert f"--dock-border:         {line};" in block

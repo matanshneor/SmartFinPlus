@@ -1439,7 +1439,7 @@
     (function () {
         const sheet = modalSheetEl;
         if (!sheet) return;
-        const SCRIM = 0.6;                       // the dark backdrop's opacity, as in `.modal-overlay`
+        const SCRIM = 0.5;                       // the backdrop's opacity, as `--scrim` in `.modal-overlay` (the app's)
         const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let y = 0, anim = null, cleanup = 0, g = null;
 
@@ -1447,7 +1447,7 @@
             y = v;
             sheet.style.transform = 'translateY(' + v + 'px)';
             const p = Math.min(Math.max(v / sheet.offsetHeight, 0), 1);
-            overlay.style.backgroundColor = 'rgba(20, 16, 7, ' + (SCRIM * (1 - p)).toFixed(3) + ')';
+            overlay.style.backgroundColor = 'rgba(8, 6, 3, ' + (SCRIM * (1 - p)).toFixed(3) + ')';
         }
         function clearInline() {
             sheet.style.transition = sheet.style.transform = '';

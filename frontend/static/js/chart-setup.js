@@ -37,11 +37,12 @@ window.sfCharts = (function () {
     // colour disappear
 
     var dark  = document.documentElement.getAttribute('data-theme') === 'dark';
-    var MUTED = dark ? '#A69D8C' : '#78716C';
-    var GRID  = dark ? 'rgba(255,244,214,0.08)' : 'rgba(28,25,23,0.07)';
+    // The app's muted text and divider (`theme.ts`, Ivory, 15.12)
+    var MUTED = dark ? '#A69D8C' : '#786E5D';
+    var GRID  = dark ? 'rgba(255,244,214,0.07)' : 'rgba(34,28,16,0.08)';
     // The card colour: the line separating the donut slices
 
-    var SURFACE = dark ? '#211B12' : '#FFFFFF';
+    var SURFACE = dark ? '#211B12' : '#FFFDF8';
 
     // Chart colours are available to CSS too: some legends are rendered on the
     // server, and the dot next to each category is coloured from these

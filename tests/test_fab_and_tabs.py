@@ -25,13 +25,17 @@ def _rule(selector):
     return body[:body.index("}")]
 
 
-def test_the_plus_is_a_gold_circle_beside_the_bar():
+def test_the_plus_is_a_gold_rounded_square_beside_the_bar():
+    """Ivory (15.12), as the app's: 64 wide, as tall as the bar, corners of 24,
+    in the gold run, 12px from the bar"""
     fab = _rule(".fab")
-    assert "border-radius: 50%;" in fab
+    assert "border-radius: 24px;" in fab
     assert "width: var(--fab-size);" in fab
-    assert "(var(--dock-height) - var(--fab-size)) / 2" in fab      # at the bar's mid-height
+    assert "height: var(--dock-height);" in fab
+    assert "background: var(--gradient-gold-run);" in fab
+    assert "--fab-size: 64px;" in _CSS
     nav = _rule(".bottom-nav")
-    assert "left: calc(var(--dock-side) + var(--fab-size) + 14px);" in nav
+    assert "left: calc(var(--dock-side) + var(--fab-size) + 12px);" in nav
 
 
 def test_pages_without_a_plus_get_the_whole_bar():

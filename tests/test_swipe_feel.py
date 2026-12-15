@@ -69,15 +69,15 @@ def test_the_browser_knows_sideways_belongs_to_the_page():
 _SETTINGS = screen_source("settings")
 
 
-def test_settings_does_not_keep_room_for_a_plus_button_it_does_not_have():
-    """96 pixels at the bottom for a + button that doesn't exist in settings: after a
-    swipe to the bottom the spring stopped there and the "הגדרות" heading stayed off
-    screen. In the browser: measured, the page isn't taller than the screen when
-    everything is closed (also with the installed app's iPhone areas)."""
-    assert "{% block body_class %}no-fab settings-page{% endblock %}" in _SETTINGS
-    rule = _CSS[_CSS.index("body.settings-page .main-content {"):]
+def test_settings_keep_the_room_every_tab_keeps_for_the_bar():
+    """96 pixels at the bottom for a + button that didn't exist in settings (11.10).
+    Since Ivory (15.12) settings have the + as every tab in the app, and the
+    same room under the content as every screen: the bar's, not more."""
+    assert "{% block body_class %}settings-page{% endblock %}" in _SETTINGS
+    assert "body.settings-page .main-content {" not in _CSS
+    rule = _CSS[_CSS.index(".main-content {"):]
     rule = rule[:rule.index("}")]
-    assert "96px" not in rule and "env(safe-area-inset-bottom, 0px)" in rule
+    assert "96px" not in rule and "var(--dock-height) + var(--dock-gap) + env(safe-area-inset-bottom, 0px)" in rule
 
 
 def test_the_add_window_stretches_up_and_springs_back():

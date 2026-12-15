@@ -11,39 +11,39 @@
     const DELAY = 250;
     let timer = null, overlay = null;
 
-    // The shape per page: [how many tiles in the top row, then card heights]
-
+    // The shape per page: how tall its top stands while loading, and how many
+    // cards. The app's loading screen (`ScreenSkeleton`, Ivory, 15.12): an
+    // empty top, 190px on home (`insets.top + 190`) and the short one on the
+    // tabs of a title and a line (`TOP_SHORT`), then three placeholder cards,
+    // each a short bold bar and two lines, the first card a third line.
     const SHAPES = {
-        '/':         { chips: 3, blocks: [110, 64, 64, 64] },
-        '/month':    { chips: 3, blocks: [230, 230, 120] },
-        '/months':   { chips: 0, blocks: [260, 200, 180] },
-        '/projects': { chips: 0, blocks: [72, 72, 72] },
-        '/settings': { chips: 0, blocks: [60, 60, 60, 60, 60, 60] },
+        '/':         { top: 190, cards: 3 },
+        '/month':    { top: 236, cards: 3 },
+        '/months':   { top: 113, cards: 3 },
+        '/projects': { top: 113, cards: 3 },
+        '/settings': { top: 113, cards: 3 },
     };
+
+    function bar(width, height) {
+        return '<span class="sk sk-line" style="width:' + width + ';height:' + (height || 14) + 'px"></span>';
+    }
 
     function build(shape) {
         const el = document.createElement('div');
         el.className = 'skeleton-screen';
         el.setAttribute('aria-hidden', 'true');
         const hero = document.createElement('div');
-        hero.className = 'skeleton-hero';
-        hero.innerHTML = '<span class="sk sk-line" style="width:38%"></span>'
-                       + '<span class="sk sk-line sk-big" style="width:52%"></span>';
+        hero.className = 'skeleton-hero page-hero';
+        hero.style.minHeight = 'calc(' + shape.top + 'px + env(safe-area-inset-top, 0px))';
         el.appendChild(hero);
         const body = document.createElement('div');
         body.className = 'skeleton-body';
-        if (shape.chips) {
-            const row = document.createElement('div');
-            row.className = 'skeleton-chips';
-            for (let i = 0; i < shape.chips; i++) row.appendChild(Object.assign(document.createElement('span'), { className: 'sk sk-card' }));
-            body.appendChild(row);
+        for (let i = 0; i < shape.cards; i++) {
+            const card = document.createElement('span');
+            card.className = 'sk sk-card';
+            card.innerHTML = bar('42%', 18) + bar('100%') + bar('86%') + (i === 0 ? bar('64%') : '');
+            body.appendChild(card);
         }
-        shape.blocks.forEach(function (h) {
-            const b = document.createElement('span');
-            b.className = 'sk sk-card';
-            b.style.height = h + 'px';
-            body.appendChild(b);
-        });
         el.appendChild(body);
         return el;
     }

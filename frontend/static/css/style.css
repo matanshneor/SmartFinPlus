@@ -7,91 +7,133 @@
 /* The font (Rubik) is loaded through <link> in the templates: faster than @import */
 
 :root {
-    /* Hero (dark) */
-    --hero-bg:             #141007;
-    --hero-bg-2:           #241A08;
-    --hero-text:           #FFF8E7;
-    --hero-text-muted:     rgba(255, 244, 214, 0.62);
-    --hero-chip-bg:        rgba(255, 255, 255, 0.07);
-    --hero-chip-border:    rgba(255, 255, 255, 0.13);
+    /* ═══ The palette is the iPhone app's (`mobile/src/theme.ts`), value for
+       value (Matan, 15.12: "the site exactly like the app"). Where the two
+       disagree the app wins; a site variable the app has no name for keeps its
+       place, moved into the same family. Several of the app's text colours sit
+       a little under 4.5:1 on its own surfaces (muted text on the top's gold,
+       gold text on the top): they are the app's, by the owner's decision. ═══ */
 
-    /* Page (light) */
-    --color-bg:            #F7F4ED;
+    /* The top of every screen (Ivory): gold to a soft sage, ending in a curve
+       (`ui/Top.tsx`, `.page-hero`) */
+    --top-1:               #EAD9A8;
+    --top-2:               #F1E7C8;
+    --top-3:               #D5E4CF;
+    /* A round button on the top: a thin outline, no fill (`topOutline`) */
+    --top-outline:         rgba(34, 28, 16, 0.16);
+    /* A ring's own track (`ringTrack`), and a bar's on the top (`heroTrack`) */
+    --ring-track:          rgba(34, 28, 16, 0.08);
+    --hero-track:          rgba(34, 28, 16, 0.08);
+    /* The + and the app's mark: a gold that runs from light to deep (`goldRun`).
+       The app draws it from (0.2, 0) to (0.8, 1) of the block: on a square
+       that is 149deg, from 7.5% to 92.5% */
+    --gold-run-1:          #E6CB7C;
+    --gold-run-2:          #B0872A;
+    --gradient-gold-run:   linear-gradient(149deg, var(--gold-run-1) 7.5%, var(--gold-run-2) 92.5%);
+
+    /* What stands on the top: text in the page's ink, not white any more */
+    --hero-bg:             #F1E7C8;
+    --hero-bg-2:           #F1E7C8;
+    --hero-text:           #221C10;
+    --hero-text-muted:     #786E5D;
+    /* No app name: a box on the top, in the top's own ink */
+    --hero-chip-bg:        rgba(34, 28, 16, 0.05);
+    --hero-chip-border:    rgba(34, 28, 16, 0.10);
+    /* The dark the site's own surfaces keep (the install bar, the landing page,
+       the year's summary): the hero's colours before Ivory */
+    --night-bg:            #141007;
+    --night-bg-2:          #241A08;
+
+    /* Page */
+    --color-bg:            #F7F3EA;
+    /* A sheet's own background (`sheet`) */
     --color-bg-elevated:   #FFFDF8;
-    --color-card:          #FFFFFF;
-    --color-card-hover:    #FBF8F1;
-    --color-input:         #F4F0E7;
+    --color-card:          #FFFDF8;
+    --color-card-hover:    #F9F4E8;
+    /* The track under a segmented control, a chip, a small grey button (`field`) */
+    --color-input:         #F3EEE2;
+    /* A field one types into (`input`, `inputBorder`) */
+    --color-input-bg:      #FFFDF8;
+    --color-input-border:  #8B8580;
+    /* A thin line round a card (`border`) and between parts of one (`divider`) */
+    --color-border:        rgba(120, 95, 30, 0.10);
+    --color-track:         rgba(34, 28, 16, 0.07);
 
     /* Gold */
-    --color-gold:          #A67C00;
-    /* The same gold, darker, for text only.
-       #A67C00 on white gives 3.82:1, below the 4.5 the standard requires for
-       text. It does pass the requirement for non-text content (3:1), so borders,
-       lines and fills keep using it and the visual identity doesn't move.
-       #846300 passes even in the hardest case: text on a translucent gold
-       background over the page background (tags). */
-    --color-gold-text:     #846300;
-    --color-gold-bright:   #D4AF37;
-    --color-gold-dim:      rgba(166, 124, 0, 0.10);
-    --color-gold-border:   rgba(166, 124, 0, 0.28);
-    /* Darkened so white text on it passes: the light end gave 2.75:1, far below
-       the standard, and it is the primary button on sign-in, signup and the
-       wizard. */
-    --gradient-gold:       linear-gradient(150deg, #966F00 0%, #7F5F00 100%);
+    --color-gold:          #B8902F;
+    /* The same gold, darker, for text (`goldText`): 4.96:1 on a card */
+    --color-gold-text:     #8A6A1E;
+    --color-gold-bright:   #D9B95C;
+    --color-gold-dim:      rgba(184, 144, 47, 0.10);
+    --color-gold-border:   rgba(184, 144, 47, 0.30);
+    /* Every main action, and a sheet's save, is one flat gold (`button`,
+       `submit`): white on it is 3.7:1, the app's choice for 17px bold */
+    --color-button:        #A67F24;
+    --color-button-text:   #FFFFFF;
+    --gradient-gold:       linear-gradient(var(--color-button), var(--color-button));
     --gradient-gold-text:  linear-gradient(150deg, #E3BE55 0%, #D4AF37 100%);
 
     /* Text */
-    --color-text:          #1C1917;
-    --color-text-soft:     #44403C;
-    /* `#78716C` was `4.2:1` on the light background, below the 4.5 accessibility
-       threshold (Matan, 13.10) */
-    --color-text-muted:    #6B645F;
+    --color-text:          #221C10;
+    --color-text-soft:     #4A4233;
+    --color-text-muted:    #786E5D;
 
     /* Semantic */
-    --color-income:        #15803D;
-    --color-expense:       #B91C1C;
-    /* Used only for savings amounts, which are text, so the same value as
-       --color-gold-text and not as the brand gold. */
-    --color-savings:       #846300;
-    --color-income-light:  #4ADE80;
-    --color-expense-light: #F87171;
-    --color-savings-light: #E8C96A;
-    --gradient-danger:     linear-gradient(135deg, #DC2626, #B91C1C);
+    --color-income:        #2E8B62;
+    --color-expense:       #C6513F;
+    /* Savings amounts are text: the gold text, as the app's savings column */
+    --color-savings:       #8A6A1E;
+    /* On the top: in light the same as on a card (`incomeLight` …) */
+    --color-income-light:  #2E8B62;
+    --color-expense-light: #C6513F;
+    --color-savings-light: #B8902F;
+    --gradient-danger:     linear-gradient(135deg, #C6513F, #B0402F);
+    /* A soft red and green behind a line (`dangerBg`, `goodBg`) */
+    --color-danger-bg:     rgba(198, 81, 63, 0.09);
+    --color-good-bg:       rgba(46, 139, 98, 0.12);
 
     /* Ink for lines and subtle backgrounds (`rgba(var(--ink-rgb), 0.07)`): flips
        in dark mode */
-    --ink-rgb:             28, 25, 23;
-    /* alerts and warning cards */
-    --alert-warn-bg:       #FDF6E7;
+    --ink-rgb:             34, 28, 16;
+    /* alerts and warning cards (`warnBg` … `alertInk`) */
+    --alert-warn-bg:       #FBF1DA;
     --alert-warn-ink:      #6E5200;
-    --alert-danger-bg:     #FCEDED;
-    --alert-danger-ink:    #8E1A1A;
+    --alert-danger-bg:     #FBEDE8;
+    --alert-danger-ink:    #8C2F20;
     /* The "off" track: #D8D2C4 was 1.5:1, and the switch's state didn't read (3.5) */
     --toggle-off:          #8F8777;
-    /* Translucent + blur (`.bottom-nav`). At 0.97 without blur the content behind
-       flashed sharply between the labels; this way it becomes a soft patch of
-       colour. */
-    --dock-bg:             rgba(255, 253, 248, 0.72);
+    /* The bar at the bottom: solid, as the app's (`dock`, `dockBorder`) */
+    --dock-bg:             #FFFDF8;
     --dock-bg-solid:       #FFFDF8;
+    --dock-border:         rgba(120, 95, 30, 0.12);
+    /* "Shared": the tag of what belongs to no one in particular (`ownerShared`) */
+    --owner-shared-bg:     rgba(28, 25, 23, 0.07);
+    --owner-shared-fg:     #6B645F;
 
-    /* Borders & shadows */
-    --border-subtle:       1px solid rgba(var(--ink-rgb), 0.07);
+    /* Borders & shadows: the app's warm shadow (`#785F1E`) in place of a hard edge */
+    --border-subtle:       1px solid var(--color-border);
     --border-gold:         1px solid var(--color-gold-border);
-    --shadow-card:         0 1px 2px rgba(31, 24, 8, 0.04), 0 4px 14px rgba(31, 24, 8, 0.05);
-    --shadow-lift:         0 8px 28px rgba(31, 24, 8, 0.09), 0 2px 6px rgba(31, 24, 8, 0.05);
-    --shadow-gold:         0 6px 18px rgba(166, 124, 0, 0.28);
-    --shadow-dock:         0 8px 26px rgba(31, 24, 8, 0.10), 0 1px 4px rgba(31, 24, 8, 0.05);
+    --shadow-card:         0 8px 12px rgba(120, 95, 30, 0.06);
+    --shadow-lift:         0 8px 28px rgba(120, 95, 30, 0.10), 0 2px 6px rgba(120, 95, 30, 0.05);
+    --shadow-gold:         0 8px 14px rgba(176, 135, 42, 0.35);
+    --shadow-dock:         0 10px 18px rgba(120, 95, 30, 0.14);
+    --shadow-sheet:        0 -6px 24px rgba(0, 0, 0, 0.18);
     /* Things that float over the page: a small one (bars, toasts) and a big one
        (dialogs, the sign-in card). Landing-page mock-ups keep their own. */
     --shadow-float:        0 8px 26px rgba(20, 16, 7, 0.32);
     --shadow-overlay:      0 22px 54px rgba(20, 16, 7, 0.36);
-    --divider-subtle:      rgba(var(--ink-rgb), 0.06);
+    --divider-subtle:      rgba(34, 28, 16, 0.08);
+    /* What darkens behind a sheet (`rgba(8, 6, 3, 0.5)` in the app) */
+    --scrim:               rgba(8, 6, 3, 0.5);
 
     /* Layout */
     --radius:              14px;
     --radius-sm:           11px;
-    --dock-height:         62px;
-    --dock-gap:            12px;
+    /* A card (`card()` in `ui/kit.tsx`) */
+    --radius-card:         22px;
+    /* The bar at the bottom and the + (`DOCK_HEIGHT`, `DOCK_GAP`, `FAB_SIZE`) */
+    --dock-height:         66px;
+    --dock-gap:            10px;
 
     /* Fonts */
     --font-body:           'Rubik', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -148,18 +190,39 @@
    `data-theme` is set in js/theme.js, in <head>, before painting. */
 :root[data-theme="dark"] {
     color-scheme: dark;
+    /* The app's dark values (`theme.ts`, `dark`) */
+    --top-1:               #241A08;
+    --top-2:               #1A1306;
+    --top-3:               #141007;
+    --top-outline:         rgba(255, 244, 214, 0.22);
+    --ring-track:          rgba(255, 244, 214, 0.10);
+    --hero-track:          rgba(255, 255, 255, 0.12);
+    --gold-run-1:          #C9A53F;
+    --gold-run-2:          #8A6700;
+
     --hero-bg:             #0B0904;
     --hero-bg-2:           #1A1306;
+    --hero-text:           #FFF8E7;
+    --hero-text-muted:     rgba(255, 244, 214, 0.62);
+    --hero-chip-bg:        rgba(255, 255, 255, 0.07);
+    --hero-chip-border:    rgba(255, 255, 255, 0.13);
 
     --color-bg:            #15110A;
     --color-bg-elevated:   #1B160E;
     --color-card:          #211B12;
     --color-card-hover:    #282115;
     --color-input:         #2B2418;
+    --color-input-bg:      #2B2418;
+    --color-input-border:  #7A7264;
+    --color-border:        rgba(244, 239, 228, 0.10);
+    --color-track:         rgba(244, 239, 228, 0.10);
 
+    --color-gold:          #A67C00;
     --color-gold-text:     #E3BE55;
+    --color-gold-bright:   #D4AF37;
     --color-gold-dim:      rgba(212, 175, 55, 0.14);
     --color-gold-border:   rgba(212, 175, 55, 0.35);
+    --color-button:        #8A6700;
 
     --color-text:          #F4EFE4;
     --color-text-soft:     #D9D1C2;
@@ -167,7 +230,13 @@
 
     --color-income:        #4ADE80;
     --color-expense:       #F87171;
-    --color-savings:       #E8C96A;
+    --color-savings:       #E3BE55;
+    --color-income-light:  #4ADE80;
+    --color-expense-light: #F87171;
+    --color-savings-light: #E8C96A;
+    --gradient-danger:     linear-gradient(135deg, #F87171, #DC4E4E);
+    --color-danger-bg:     rgba(248, 113, 113, 0.12);
+    --color-good-bg:       rgba(74, 222, 128, 0.12);
 
     --ink-rgb:             255, 244, 214;
     --alert-warn-bg:       #2E2412;
@@ -175,13 +244,16 @@
     --alert-danger-bg:     #361A18;
     --alert-danger-ink:    #FCA5A5;
     --toggle-off:          #746A57;
-    --dock-bg:             rgba(33, 27, 18, 0.72);
+    --dock-bg:             #211B12;
     --dock-bg-solid:       #211B12;
+    --dock-border:         rgba(244, 239, 228, 0.10);
+    --owner-shared-bg:     rgba(244, 239, 228, 0.08);
+    --owner-shared-fg:     #A69D8C;
 
-    --border-subtle:       1px solid rgba(255, 244, 214, 0.08);
-    --shadow-card:         0 1px 2px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.30);
+    --border-subtle:       1px solid var(--color-border);
+    --shadow-card:         0 8px 12px rgba(0, 0, 0, 0.30);
     --shadow-lift:         0 8px 28px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.30);
-    --shadow-dock:         0 8px 26px rgba(0, 0, 0, 0.50), 0 1px 4px rgba(0, 0, 0, 0.30);
+    --shadow-dock:         0 10px 18px rgba(0, 0, 0, 0.50);
     --divider-subtle:      rgba(255, 244, 214, 0.07);
 }
 /* "Whose" tags: the light theme's dark shades aren't readable on a dark card */
@@ -268,23 +340,49 @@ button {
 
 ul { list-style: none; }
 
-/* ─── Page hero (dark band) ───────────────────────────────────── */
-
+/* ─── The top of every screen (Ivory) ─────────────────────────────
+   The app's top (`mobile/src/ui/Top.tsx`, Matan 15.12: the site exactly like
+   the app): a surface that runs from gold to a soft sage, corner to corner,
+   and ends in a curve that dips 20px at its middle. The app draws a quadratic
+   curve from 20px above the bottom at both edges, through the bottom at the
+   middle; the mask below draws the same curve, stretched to any width (a
+   stretched quadratic curve is still the same curve), so the content of the
+   top is cut by nothing but that edge. `to bottom right` is the app's
+   gradient from corner (0, 0) to corner (1, 1).
+   The title starts 14px under the clock (`insets.top + 14`), and the sides are
+   20px. How tall it stands is one height per group of tabs (`TOP_TALL`,
+   `TOP_SHORT`): `body.top-tall` on home and the month, `.top-short` on compare
+   and projects; settings and the inner screens stand as tall as what is in
+   them. `body.no-nav` (a screen that is one task, with no bar): an inner screen's header, 16px at the sides, with its
+   back button (`project-new.tsx`, `import.tsx`). */
 .page-hero {
-    background:
-        radial-gradient(ellipse 110% 80% at 85% -20%, rgba(212, 175, 55, 0.11), transparent 55%),
-        linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 70%);
+    --top-curve: 20px;
+    background: linear-gradient(to bottom right, var(--top-1) 0%, var(--top-2) 48%, var(--top-3) 100%);
     color: var(--hero-text);
-    /* 28px under the clock, not 14: iOS 26 blurs a band a little taller than
-       the safe area, and the greeting sat inside it (Matan's iPhone, 11.11) */
-    padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 46px;
-    border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 20px var(--top-curve);
     position: relative;
+    -webkit-mask:
+        linear-gradient(#000, #000) top / 100% calc(100% - var(--top-curve) + 1px) no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% var(--top-curve) no-repeat;
+    mask:
+        linear-gradient(#000, #000) top / 100% calc(100% - var(--top-curve) + 1px) no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% var(--top-curve) no-repeat;
 }
-/* In dark mode the background under the strip is as dark as it, and only the
-   line remains, crossing the first card in the middle and looking like a
-   scratch (Matan, 12.10). In light mode it is the border between dark and cream. */
-:root[data-theme="dark"] .page-hero { border-bottom-color: transparent; }
+body.top-tall .page-hero  { min-height: calc(236px + env(safe-area-inset-top, 0px)); }
+body.top-short .page-hero { min-height: calc(113px + env(safe-area-inset-top, 0px)); }
+body.no-nav .page-hero { padding-inline: 16px; }
+/* An inner screen's header (`project-new.tsx`, `project/[id].tsx`): the back
+   button, and beside it the title and its line, 12px apart (10 on a
+   project's page), the title 4px lower than the button's top. The templates
+   still carry the old 10px margin inline, hence `!important`. */
+.hero-top > div:has(> a.stats-nav-btn:first-child) {
+    flex: 1; min-width: 0;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-items: start;
+}
+body.no-nav .hero-top > div:has(> a.stats-nav-btn:first-child) { column-gap: 12px; }
+.hero-top > div:has(> a.stats-nav-btn:first-child) > a.stats-nav-btn { grid-row: 1 / span 2; margin-inline-end: 0 !important; }
+.hero-top > div:has(> a.stats-nav-btn:first-child) > .hero-title { padding-top: 4px; }
+.hero-top > div:has(> a.stats-nav-btn:first-child) > .hero-subtitle { grid-column: 2; }
 
 .hero-inner {
     max-width: 560px;
@@ -293,12 +391,14 @@ ul { list-style: none; }
     z-index: 1;
 }
 
-/* Main content floats over the hero */
+/* The content starts under the top, as in the app. A screen whose first card
+   rides over the curve (compare: `marginTop: -40`) sets `--top-overlap` on
+   `body` or `.main-content`. */
 .main-content {
     position: relative;
     z-index: 2;
     max-width: 560px;
-    margin: -30px auto 0;
+    margin: calc(-1 * var(--top-overlap, 0px)) auto 0;
     /* Room for the bar only: the + sits on its own row and not over the content
    (Matan, 11.10) */
     padding: 0 16px calc(var(--dock-height) + var(--dock-gap) + env(safe-area-inset-bottom, 0px) + 24px);
@@ -318,14 +418,30 @@ ul { list-style: none; }
 /* Level with the middle of the greeting and the title, not the greeting's top
    edge, so it sits clear of the blur under the clock too (Matan, 11.11) */
 .hero-top > .hero-actions { align-self: center; }
-.hero-icon-btn {
+/* A round button on the top (`SearchButton`, `HeroButton` in the app): 42px, a
+   thin outline and no fill, its line icon in the top's ink at 20px. The
+   month's arrows and a project's buttons (`.stats-nav-btn`) are the same
+   button. `aria-pressed="true"`: a button that is on, filled gold (the pin). */
+.hero-icon-btn,
+.stats-nav-btn {
+    position: relative;
+    flex: none;
     width: 42px; height: 42px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: #F4EFE4;
+    display: inline-grid; place-items: center;
+    background: transparent;
+    border: 1px solid var(--top-outline);
+    color: var(--hero-text);
+    text-decoration: none;
+    line-height: 1;
+    transition: opacity var(--dur-quick);
 }
-.hero-icon-btn svg { width: 20px; height: 20px; }
+.hero-icon-btn svg,
+.stats-nav-btn svg { width: 20px; height: 20px; stroke-width: 2; }
+.hero-icon-btn:active,
+.stats-nav-btn:active { opacity: 0.6; }
+/* A 48px touch round the 42px circle (`hitSlop={6}`) */
+.hero-icon-btn::before,
+.stats-nav-btn::before { content: ""; position: absolute; inset: -4px; }
 
 .greeting {
     color: var(--hero-text-muted);
@@ -333,13 +449,16 @@ ul { list-style: none; }
     font-weight: 400;
 }
 
+/* A screen's title on the top: 21px, weight 500 (`weight="medium"`) */
 .month-title,
 .hero-title {
-    font-size: var(--text-xl);
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    font-size: 1.3125rem;
+    font-weight: 500;
+    line-height: 1.3;
     color: var(--hero-text);
 }
+/* An inner screen's title is a point smaller (`project-new.tsx`) */
+body.no-nav .hero-title { font-size: var(--text-lg); }
 
 .hero-badge {
     display: inline-block;
@@ -359,6 +478,9 @@ ul { list-style: none; }
     font-size: var(--text-md);
     margin-top: 2px;
 }
+/* What gold stands on the top reads in the gold text, not the bright gold the
+   dark band needed (the month's "back to this month", a current month chip) */
+.page-hero { --color-gold-bright: var(--color-gold-text); --hero-gold: var(--color-gold-text); --hero-gold-border: var(--color-gold-border); }
 
 /* A secondary explanation line at the top of a page, e.g. "not included in the
    month's balance" on projects (Matan, 3.10) */
@@ -440,9 +562,9 @@ ul { list-style: none; }
 .hero-balance .hero-sub { margin-top: 0; }
 .hero-balance .hero-bar { margin-top: 10px; }
 
-/* Progress bar on dark hero */
+/* A bar on the top: its track in the top's ink (`heroTrack`) */
 .page-hero .balance-bar-track {
-    background: rgba(255, 255, 255, 0.12);
+    background: var(--hero-track);
 }
 
 .page-hero .balance-bar-legend {
@@ -455,28 +577,6 @@ ul { list-style: none; }
     gap: 8px;
 }
 
-.stats-nav-btn {
-    position: relative;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--hero-chip-bg);
-    border: 1px solid var(--hero-chip-border);
-    color: var(--color-gold-bright);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--text-lg);
-    text-decoration: none;
-    line-height: 1;
-    transition: background 0.2s;
-}
-
-.stats-nav-btn:active {
-    background: rgba(255, 255, 255, 0.16);
-}
-
-.stats-nav-btn svg { width: 17px; height: 17px; }
 
 /* KPI chips inside hero */
 /* ════ Magnetic month strip (top of the month page) ════
@@ -671,100 +771,80 @@ ul { list-style: none; }
 
 /* ─── Floating navigation dock ────────────────────────────────── */
 
-/* The bar and the + are one centred group (Matan, 11.10): the + sits to the
-   left of the bar, on the same row, and doesn't float over the content, where it
-   looked as if it belonged to what was above it ("for the whole month").
+/* The app's bar (`mobile/src/app/(tabs)/_layout.tsx`, Matan 15.12): a solid
+   capsule 66px tall, 16px from both edges and 10px above the bottom, and the
+   + beside it at the row's end (to the left), 12px away: a gold rounded square
+   64px wide and as tall as the bar. On a wide screen the group keeps the
+   content's 560px, centred, as the site arranged it.
    `--dock-w`: the group's width; `--dock-side`: the margin on each side. */
 :root {
-    --fab-size: 52px;
-    --dock-w: min(calc(100vw - 2 * var(--dock-gap)), 560px);
+    --fab-size: 64px;
+    --dock-w: min(calc(100vw - 32px), 560px);
     --dock-side: calc((100vw - var(--dock-w)) / 2);
 }
 .bottom-nav {
     position: fixed;
     bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px));
-    left: calc(var(--dock-side) + var(--fab-size) + 14px);
+    left: calc(var(--dock-side) + var(--fab-size) + 12px);
     right: var(--dock-side);
     z-index: var(--z-dock);
     height: var(--dock-height);
     display: flex;
-    justify-content: space-around;
     align-items: center;
     background: var(--dock-bg);
-    /* A translucent material, Apple-style (Matan, 7.10, item 5): the content
-       scrolls under it blurred, and the bar looks like it floats over the page
-       rather than a strip taking up space */
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(var(--ink-rgb), 0.08);
-    /* A capsule: round ends like the + next to it (Matan, 11.10) */
-    border-radius: calc(var(--dock-height) / 2);
+    border: 1px solid var(--dock-border);
+    border-radius: 24px;
     box-shadow: var(--shadow-dock);
-    padding: 0 12px;
+    padding: 0 6px;
 }
 
-/* Whoever asked their phone for reduced transparency, or high contrast: an
-   opaque bar as before */
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .bottom-nav {
-        background: var(--dock-bg-solid);
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-    }
-}
-
+/* Each place: its icon (22px, a 1.9 line) in a 24px row, and its name at 11px
+   under it, 3px apart. The place one is on is marked by its gold colour only
+   (Ivory): no pill behind the icon. */
 .nav-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    justify-content: center;
+    gap: 3px;
     flex: 1;
-    padding: 6px 0;
+    min-width: 0;
+    height: var(--dock-height);
     text-decoration: none;
     color: var(--color-text-muted);
-    transition: color var(--dur-medium);
     -webkit-tap-highlight-color: transparent;
 }
 
 .nav-item .nav-icon {
-    width: 40px;
-    height: 26px;
+    height: 24px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-pill);          /* like the bar and the + (Matan, 11.10) */
-    transition: background 0.3s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s, transform 120ms ease-out;
+    transition: transform 120ms ease-out;
 }
 
-/* Press feedback: the button responds the moment it is touched, not only when
-   the page changes (Matan, 7.10, motion round, item 6). Subtle on purpose: these
-   are tapped dozens of times a day. In the bar only the icon shrinks: the whole
-   button is a quarter of the width, and it looked like a jump. */
+/* Pressed, the icon shrinks a little (`scale: 0.94`) */
 .nav-item:active .nav-icon { transform: scale(0.94); }
 
 .nav-item .nav-icon svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.9;
 }
 
 .nav-item .nav-label {
-    font-size: var(--text-xs);
+    font-size: 0.6875rem;
     font-weight: 500;
-    transition: color var(--dur-medium);
+    line-height: 1.2;
+    white-space: nowrap;
 }
-.nav-item { min-width: 0; }
 
 /* The dock on a narrow screen with large text (design pass, 11.11): at 320px and
    "extra large" the five labels touched each other and "הגדרות" ran under the +.
    The labels go back to about their normal size there; the icons carry them. */
 @media (max-width: 380px) {
-    /* Each item as wide as its own label, not a fifth of the bar: "פרויקטים" is
-       twice "בית". The icon pill narrows a little to make room. */
-    .bottom-nav { padding: 0 4px; }
     .nav-item { flex: 1 1 auto; }
-    .nav-item .nav-icon { width: 34px; }
     /* Not on the type scale on purpose: these are fitted to the width of the bar */
-    .nav-item .nav-label { font-size: 0.7rem; }
     html[data-text-size="large"] .nav-item .nav-label  { font-size: 0.62rem; }
     html[data-text-size="xlarge"] .nav-item .nav-label { font-size: 0.56rem; }
 }
@@ -777,11 +857,6 @@ ul { list-style: none; }
 }
 
 .nav-item.active {
-    color: var(--color-gold-text);
-}
-
-.nav-item.active .nav-icon {
-    background: var(--color-gold-dim);
     color: var(--color-gold-text);
 }
 
@@ -983,7 +1058,7 @@ a.kpi-chip:active { transform: scale(0.97); }
 }
 
 .section-header h2 {
-    font-size: var(--text-base);
+    font-size: 1.125rem;
     font-weight: 700;
 }
 
@@ -1122,7 +1197,7 @@ a.kpi-chip:active { transform: scale(0.97); }
 .owner-5 { background: rgba(115, 88, 67, 0.12); color: #735843; }  /* taupe brown */
 .owner-6 { background: rgba(75, 79, 168, 0.12);  color: #4B4FA8; }  /* indigo */
 .owner-7 { background: rgba(47, 115, 133, 0.12); color: #2F7385; }  /* petrol blue */
-.owner-shared { background: rgba(var(--ink-rgb), 0.07); color: var(--color-text-muted); }
+.owner-shared { background: var(--owner-shared-bg); color: var(--owner-shared-fg); }
 
 /* The sheet gets focus on open on a phone (instead of the amount): no outline
    around it */
@@ -1230,7 +1305,7 @@ a.kpi-chip:active { transform: scale(0.97); }
     max-width: 528px; margin: 0 auto;
     display: flex; align-items: center; gap: 12px; padding: 10px 12px;
     border-radius: var(--radius-lg); border: 1px solid rgba(212, 175, 55, 0.35);
-    background: linear-gradient(160deg, var(--hero-bg-2), var(--hero-bg)); color: #FFF8E7;
+    background: linear-gradient(160deg, var(--night-bg-2), var(--night-bg)); color: #FFF8E7;
     box-shadow: var(--shadow-float);
 }
 .install-bar[hidden] { display: none; }
@@ -1352,24 +1427,24 @@ a.alert-card:active { transform: scale(0.98); }
 
 /* ─── FAB ─────────────────────────────────────────────────────── */
 
-/* A gold circle to the left of the bar, at its mid-height (Matan, 11.10).
-   Until then a gold square floating over the content: "too crude", and it
-   looked like it belonged to what was above it. */
+/* The + beside the bar (`(tabs)/_layout.tsx`): a rounded square in the gold run,
+   64 by 66, corners of 24 like the bar's, a white + of 23px with a 2.5 line,
+   and a warm gold shadow. Pressed, it shrinks a little. */
 .fab {
     position: fixed;
-    bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px) + (var(--dock-height) - var(--fab-size)) / 2);
-    left: calc(var(--dock-side) + 5px);
+    bottom: calc(var(--dock-gap) + env(safe-area-inset-bottom, 0px));
+    left: var(--dock-side);
     width: var(--fab-size);
-    height: var(--fab-size);
-    border-radius: 50%;
-    background: var(--gradient-gold);
+    height: var(--dock-height);
+    border-radius: 24px;
+    background: var(--gradient-gold-run);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 16px rgba(166, 124, 0, 0.30);
+    box-shadow: var(--shadow-gold);
     z-index: var(--z-fab);
-    transition: transform 0.2s;
+    transition: transform 120ms ease-out;
 }
 
 .fab svg {
@@ -1378,7 +1453,7 @@ a.alert-card:active { transform: scale(0.98); }
 }
 
 .fab:active {
-    transform: scale(0.92);
+    transform: scale(0.94);
 }
 
 /* ─── Entrance animations ─────────────────────────────────────── */
@@ -1635,7 +1710,7 @@ body:has(.modal-overlay.open) .toast {
     position: fixed;
     inset: 0;
     z-index: var(--z-sheet);
-    background: rgba(20, 16, 7, 0.6);
+    background: var(--scrim);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -1666,12 +1741,12 @@ body:has(.modal-overlay.open) .toast {
     overflow-y: auto;
     overscroll-behavior: contain;
     background: var(--color-bg-elevated);
-    border-radius: 26px 26px 0 0;
-    padding: 14px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding: 8px 20px calc(28px + env(safe-area-inset-bottom, 0px));
     /* The second shadow continues the sheet's background downwards: when it is
        pulled up (Matan, 11.10) no empty gap opens under it. A shadow and not
        `::after`: the sheet scrolls, and whatever is outside it is clipped. */
-    box-shadow: 0 160px 0 0 var(--color-bg-elevated), 0 -12px 50px rgba(20, 16, 7, 0.25);
+    box-shadow: 0 160px 0 0 var(--color-bg-elevated), var(--shadow-sheet);
     transform: translateY(60px);
     /* Rises and stops smoothly, without overshooting (Matan, 7.10, Apple-style,
        item 4). A bounce is reserved for motion that had the finger's momentum;
@@ -1684,24 +1759,30 @@ body:has(.modal-overlay.open) .toast {
     transform: translateY(0);
 }
 
+/* A sheet's handle (`Sheet` in the app's `ui/overlays.tsx`): 44 by 4, in the
+   field's edge colour at 45%, 8px from the sheet's top. Every bottom sheet
+   has it: the small ones draw it before their card's content (below). */
 .modal-handle {
     width: 44px;
     height: 4px;
-    border-radius: var(--radius-pill);
-    background: rgba(var(--ink-rgb), 0.15);
-    margin: 0 auto 16px;
+    border-radius: 2px;
+    background: var(--color-input-border);
+    opacity: 0.45;
+    margin: 0 auto 10px;
 }
 
+/* A sheet's ✕: 34px round, on the track's grey, a bold ✕ in the soft text */
 .modal-close {
     position: absolute;
     top: 16px;
     inset-inline-end: 16px;
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: var(--color-input);
-    color: var(--color-text-muted);
-    font-size: var(--text-md);
+    background: var(--color-track);
+    color: var(--color-text-soft);
+    font-size: 0.9375rem;
+    font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1720,14 +1801,17 @@ body:has(.modal-overlay.open) .toast {
 }
 
 /* Type toggle */
+/* The segmented control (`Segments` in the app's `tx/fields.tsx`): a grey
+   track 3px round its options, corners of 11; an option 38px tall, corners of
+   8, its name 14px in the soft text */
 .type-toggle {
     display: grid;
     grid-template-columns: 1fr 1fr;
     background: var(--color-input);
-    border: var(--border-subtle);
-    border-radius: var(--radius);
-    padding: 4px;
-    gap: 4px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
 }
 
 .type-toggle-3 {
@@ -1735,11 +1819,12 @@ body:has(.modal-overlay.open) .toast {
 }
 
 .toggle-btn {
-    padding: 9px 0;
-    border-radius: var(--radius-sm);
-    font-size: var(--text-body);
-    font-weight: 600;
-    color: var(--color-text-muted);
+    min-height: 38px;
+    padding: 0 4px;
+    border-radius: var(--radius-xs);
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--color-text-soft);
     transition: all 0.2s, transform 120ms ease-out;
 }
 .toggle-btn:active:not(:disabled) { transform: scale(0.97); }
@@ -1945,10 +2030,16 @@ input[type="number"] {
     margin-bottom: 8px;
 }
 
+/* A chip (`Chip` in the app's `ui/kit.tsx`): grey, 36px tall, 16px at the
+   sides, a 14px name; gold when it is the one chosen */
 .date-chip {
-    padding: 6px 16px;
-    border-radius: var(--radius-pill);
-    font-size: var(--text-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 18px;
+    font-size: var(--text-md);
     font-weight: 600;
     color: var(--color-text-soft);
     background: var(--color-input);
@@ -2095,21 +2186,22 @@ input[type="number"] {
     margin-bottom: 8px;
 }
 
-/* Submit */
+/* Submit: the app's main button (`Button` in `ui/kit.tsx`): flat gold, 54px
+   tall, corners of 16, white 17px bold; pressed, it dims to 80% */
 .submit-btn {
     width: 100%;
-    padding: 14px;
-    border-radius: var(--radius-sm);
-    background: var(--gradient-gold);
-    color: #FFFFFF;
-    font-size: var(--text-base);
+    min-height: 54px;
+    padding: 0 24px;
+    border-radius: 16px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    font-size: 1.0625rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
-    box-shadow: var(--shadow-gold);
+    box-shadow: none;
     transition: transform 0.15s, opacity 0.15s;
 }
 
-.submit-btn:active { transform: scale(0.98); }
+.submit-btn:active { opacity: 0.8; }
 .submit-btn:disabled,
 .submit-btn.is-busy { opacity: 0.6; }
 
@@ -2181,7 +2273,8 @@ label.submit-btn.is-busy { cursor: default; }
 label.submit-btn.is-unchanged,
 #modalOverlay label.submit-btn.is-unchanged,
 :root[data-theme="dark"] #modalOverlay label.submit-btn.is-unchanged {
-    background: var(--color-input); color: var(--color-text-muted); box-shadow: none; cursor: default;
+    /* The app's: the switch's grey, at 55% (`switchOff`, `TxSheet.tsx`) */
+    background: var(--toggle-off); color: var(--color-button-text); opacity: 0.55; box-shadow: none; cursor: default;
 }
 
 /* The real submit control, hidden: exists only so Enter inside a field submits
@@ -2413,19 +2506,28 @@ a.submit-btn {
 .kpi-value.expense { color: var(--color-expense); }
 .kpi-value.savings { color: var(--color-savings); }
 
+/* A card (`card()` in the app's `ui/kit.tsx`, Ivory): the card colour, corners
+   of 22, a thin warm line and a soft warm shadow, 16px inside. `.card` is the
+   same card for any screen that builds a new one; `.chart-card` is the site's
+   old name for it, kept. */
+.card,
 .chart-card {
     background: var(--color-card);
     border: var(--border-subtle);
-    border-radius: var(--radius);
-    padding: 18px 16px;
-    margin-bottom: 16px;
+    border-radius: var(--radius-card);
+    padding: 16px;
+    margin-bottom: 14px;
     box-shadow: var(--shadow-card);
 }
 
-.chart-title {
-    font-size: var(--text-base);
+/* A card's title (`Section` in the app's `month/parts.tsx`): 18px bold, 8px
+   above what follows. `.section-title` is the same title anywhere. */
+.chart-title,
+.section-title {
+    font-size: 1.125rem;
     font-weight: 700;
-    margin-bottom: 16px;
+    line-height: 1.35;
+    margin-bottom: 8px;
 }
 
 .cat-manage-bar .chart-title { margin-bottom: 0; }
@@ -2992,8 +3094,8 @@ li.zero-cat-row { display: none; }
 a.btn-sm { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
 
 .btn-primary {
-    background: var(--gradient-gold);
-    color: #FFFFFF;
+    background: var(--color-button);
+    color: var(--color-button-text);
 }
 
 .btn-ghost {
@@ -3516,10 +3618,10 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     min-height: 100svh;
     background:
         radial-gradient(ellipse 90% 50% at 80% -10%, rgba(212, 175, 55, 0.14), transparent 55%),
-        linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 70%);
+        linear-gradient(160deg, var(--night-bg-2) 0%, var(--night-bg) 70%);
     background-image:
         radial-gradient(ellipse 90% 50% at 80% -10%, rgba(212, 175, 55, 0.14), transparent 55%),
-        linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 70%),
+        linear-gradient(160deg, var(--night-bg-2) 0%, var(--night-bg) 70%),
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='42'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23FFF8E7' fill-opacity='0.05'/%3E%3C/svg%3E");
 }
 
@@ -3648,7 +3750,7 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 .auth-light::before, .lp::before {
     content: ""; position: fixed; top: 0; left: 0; right: 0; z-index: var(--z-sticky);
     height: env(safe-area-inset-top, 0px);
-    background: var(--hero-bg);
+    background: var(--night-bg);
 }
 
 .auth-body.auth-light {
@@ -3695,16 +3797,24 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 
 .auth-head { margin: 18px 0 20px; text-align: center; }
 
-.auth-light .auth-logo-icon {
-    width: 64px;
-    height: 64px;
+/* The app's mark (`Mark` in `ui/Top.tsx`, Ivory): the gold block, corners of
+   28.5% of its side, and on it a line going up in white at 48% of the side.
+   `.app-mark` is the same block anywhere else; `--mark` its side. */
+.auth-light .auth-logo-icon,
+.app-mark {
+    --mark: 64px;
+    width: var(--mark);
+    height: var(--mark);
     margin: 0 auto;
-    border-radius: 18px;
-    background: linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 100%);
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    box-shadow: var(--shadow-lift);
+    border-radius: calc(var(--mark) * 0.285);
+    background: var(--gradient-gold-run);
+    border: 0;
+    box-shadow: none;
+    color: #FFFFFF;
+    display: flex; align-items: center; justify-content: center;
 }
-.auth-light .auth-logo-icon svg { width: 34px; height: 34px; }
+.auth-light .auth-logo-icon svg,
+.app-mark svg { width: calc(var(--mark) * 0.48); height: calc(var(--mark) * 0.48); }
 
 .auth-wordmark {
     margin-top: 12px;
@@ -4122,8 +4232,8 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 .onboarding-add-tile:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 
 /* The sheet of a new category: the icon picker's backdrop, card and motion */
-.onboarding-sheet .onboarding-sheet-card { padding: 10px 22px calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-bg); }
-.onboarding-sheet-grab { display: block; width: 40px; height: 5px; margin: 0 auto 16px; border-radius: 3px; background: rgba(var(--ink-rgb), 0.16); }
+.onboarding-sheet .onboarding-sheet-card { padding: 8px 22px calc(env(safe-area-inset-bottom, 0px) + 22px); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--color-bg-elevated); }
+.onboarding-sheet-grab { display: block; width: 44px; height: 4px; margin: 0 auto 16px; border-radius: 2px; background: var(--color-input-border); opacity: 0.45; }
 .onboarding-sheet-title { margin: 0 0 18px; text-align: center; font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700; }
 .onboarding-sheet .form-label { font-size: var(--text-md); }
 .onboarding-sheet .form-input { min-height: 54px; padding: 14px 16px; border-radius: var(--radius); }
@@ -4620,7 +4730,7 @@ li.transaction-item.swipe-ready > .swipe-content {
 }
 .lp-brand svg {
     width: 34px; height: 34px; padding: 7px; border-radius: 10px;
-    background: var(--hero-bg); color: var(--color-gold-bright);
+    background: var(--night-bg); color: #D4AF37;
 }
 
 /* On a phone the way in for a returning visitor is the second button at the
@@ -4709,7 +4819,7 @@ li.transaction-item.swipe-ready > .swipe-content {
     flex-shrink: 0;
     width: calc(var(--shot-w) + 16px); padding: 8px 8px 0;
     border-radius: 40px 40px 0 0;
-    background: var(--hero-bg);
+    background: var(--night-bg);
     box-shadow: 0 18px 44px rgba(31, 24, 8, 0.22);
 }
 .lp-shot { position: relative; border-radius: 32px 32px 0 0; overflow: hidden; }
@@ -4927,14 +5037,9 @@ body.no-nav .bottom-nav { display: none; }
 body.no-nav .project-save-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
 body.no-nav .install-bar { display: none; }     /* it would sit on the bar of actions */
 body.no-fab .bottom-nav { left: var(--dock-side); }    /* no +: the bar at full width */
-/* Settings have no + button, so no room is needed for it at the bottom (Matan,
-   11.10). The +'s 96 pixels made settings taller than the screen even with
-   everything closed: after scrolling to the bottom the spring stopped there, and
-   the "settings" heading stayed off screen. Spacing from the bar only.
-   (Project editing: also without +, but with a save bar at the bottom.) */
-body.settings-page .main-content {
-    padding-bottom: calc(var(--dock-height) + var(--dock-gap) + env(safe-area-inset-bottom, 0px) + 16px);
-}
+/* Settings had no + and kept less room at the bottom (Matan, 11.10). Since
+   Ivory (15.12) the + is there on every tab, as in the app, and settings keep
+   the same room as every other screen (`.main-content`). */
 /* Sign out and "write to us" at the bottom of the screen (Matan, 13.10): the
    page fills at least the screen's height, and the bottom is pushed down. When a
    box is open and the page is long, simply at the end, as usual.
@@ -4986,7 +5091,7 @@ body.no-nav:has(> .bottom-nav)::after { content: none; }
 .ptr-layer {
     position: fixed; top: 0; left: 0; right: 0; height: 0;
     z-index: 0; overflow: hidden; pointer-events: none;
-    background: var(--hero-bg-2);
+    background: var(--top-1);
 }
 .ptr-spinner {
     position: absolute; left: 50%; width: 24px; height: 24px; margin-left: -12px;
@@ -5098,16 +5203,16 @@ body.search-open { overflow: hidden; }
    transaction sheet (100) and below the confirm (200). */
 .icon-picker {
     position: fixed; inset: 0; z-index: 180;
-    background: rgba(12, 9, 4, 0.45);
+    background: var(--scrim);
     display: flex; align-items: flex-end; justify-content: center;
 }
 .icon-picker[hidden] { display: none; }
 .icon-picker-card {
     width: 100%; max-width: 560px; max-height: 80vh; max-height: 80dvh; overflow-y: auto;
     overscroll-behavior: contain;
-    background: var(--color-card); border-radius: 20px 20px 0 0;
-    padding: 16px 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
-    box-shadow: var(--shadow-lift);
+    background: var(--color-bg-elevated); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    padding: 8px 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    box-shadow: var(--shadow-sheet);
 }
 .icon-picker-title { margin: 0 0 10px; font-weight: 700; font-size: 1rem; }
 .icon-picker-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
@@ -5172,17 +5277,26 @@ input.emoji-input[data-free-typing] { cursor: text; caret-color: auto; }
 .members-title { margin-bottom: 4px; }
 .color-sheet {
     position: fixed; inset: 0; z-index: 180;
-    background: rgba(12, 9, 4, 0.45);
+    background: var(--scrim);
     display: flex; align-items: flex-end; justify-content: center;
 }
 body > .color-sheet { z-index: var(--z-picker); }
 .color-sheet[hidden] { display: none; }
 .color-sheet-card {
-    width: 100%; max-width: 560px; background: var(--color-card);
-    border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lift);
-    padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+    width: 100%; max-width: 560px; background: var(--color-bg-elevated);
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; box-shadow: var(--shadow-sheet);
+    padding: 8px 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
     display: flex; flex-direction: column; gap: 12px;
 }
+/* Their handle, as on the main sheet (`.modal-handle`); the new-category sheet
+   draws its own (`.onboarding-sheet-grab`) */
+.color-sheet-card::before,
+.icon-picker-card:not(.onboarding-sheet-card)::before {
+    content: ""; display: block; flex: none;
+    width: 44px; height: 4px; margin: 0 auto 2px; border-radius: 2px;
+    background: var(--color-input-border); opacity: 0.45;
+}
+.icon-picker-card:not(.onboarding-sheet-card)::before { margin-bottom: 10px; }
 .color-sheet-title { margin: 0; font-weight: 700; font-size: var(--text-base); }
 
 /* The small sheets (icon, colour, budgets, "how to add") rise from the bottom
@@ -5244,27 +5358,33 @@ body > .color-sheet { z-index: var(--z-picker); }
     display: flex; flex-direction: column;
 }
 .skeleton-hero {
-    background: linear-gradient(170deg, var(--hero-bg), var(--hero-bg-2));
     padding: calc(env(safe-area-inset-top, 0px) + 22px) 18px 56px;
     display: flex; flex-direction: column; gap: 12px;
 }
-.skeleton-body { padding: 0 16px; margin-top: -32px; display: flex; flex-direction: column; gap: 12px; }
+/* The app's loading screen (`ScreenSkeleton` under an empty `Top`, Ivory): the
+   top in its colours and curve, 190px tall (`insets.top + 190`), and the cards
+   coming up 40px over its curve. The lines in it are the top's ink. */
+.skeleton-hero.page-hero { min-height: calc(190px + env(safe-area-inset-top, 0px)); padding-bottom: var(--top-curve); }
+.skeleton-body { padding: 16px 16px 0; margin-top: -40px; display: flex; flex-direction: column; gap: 14px; position: relative; }
 .skeleton-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .skeleton-chips .sk-card { height: 84px; }
 .sk { display: block; border-radius: var(--radius); }
-.sk-line { height: 14px; background: rgba(255, 255, 255, 0.10); border-radius: var(--radius-pill); }
+.sk-line { height: 14px; background: var(--color-track); border-radius: var(--radius-pill); }
 .sk-line.sk-big { height: 30px; }
+/* A placeholder card: the card itself, still, and bars in the track's colour
+   (`ScreenSkeleton`); the whole of it breathes between full and 45% */
 .sk-card {
-    background: linear-gradient(100deg, var(--color-card) 30%, var(--color-card-hover) 50%, var(--color-card) 70%);
-    background-size: 300% 100%;
+    background: var(--color-card);
     border: var(--border-subtle);
-    animation: sk-shimmer 1.2s ease-in-out infinite;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    animation: sk-pulse 1.4s ease-in-out infinite;
 }
-@keyframes sk-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes sk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .sk-card { animation: none; } }
 /* The same cards inside a screen still waiting for its data (`core.js`): under
    its hero, not over the page */
-.skeleton-body.view-skeleton { margin-top: 0; padding: 0; }
+.skeleton-body.view-skeleton { margin-top: 0; padding: 16px 0 0; }
 
 /* The budgets sheet on the month page (Matan, 30.9): the same bottom sheet as
    picking a colour */
@@ -5594,7 +5714,7 @@ body.tx-screen-open { overflow: hidden; }
 .tx-screen-bar {
     display: flex; align-items: center; gap: 12px;
     padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px 14px;
-    background: linear-gradient(170deg, var(--hero-bg), var(--hero-bg-2));
+    background: linear-gradient(to bottom right, var(--top-1) 0%, var(--top-2) 48%, var(--top-3) 100%);
     color: var(--hero-text);
 }
 .tx-screen-heading { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -5879,21 +5999,23 @@ body.tx-screen-open { overflow: hidden; }
 #modalOverlay .tx-details .recurring-fields { flex-basis: 100%; margin: 0 0 8px; padding: 0; background: transparent; border: 0; }
 #modalOverlay .recurring-group .field-hint { flex-basis: 100%; }
 
-/* The save button: dark and wide, in every department. In dark mode it
-   blended into the background, so there it is gold */
+/* The save button: gold, as every main action in the Ivory look (`submit` in
+   the app, Matan 7.12 there; the site follows, 15.12). 52px tall, corners of
+   14, white 16px bold, no shadow of its own. */
 #modalOverlay .submit-btn {
-    background: linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 70%);
-    color: var(--hero-text); border-radius: var(--radius); padding-block: 15px;
-    box-shadow: 0 6px 18px rgba(20, 16, 7, 0.28);
+    background: var(--color-button);
+    color: var(--color-button-text); border-radius: var(--radius); padding-block: 0;
+    min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 1rem; letter-spacing: 0.3px;
+    box-shadow: none;
 }
-:root[data-theme="dark"] #modalOverlay .submit-btn { background: var(--gradient-gold); color: #FFFFFF; box-shadow: var(--shadow-gold); }
 /* Save stays in view (design pass, 11.11): with twelve categories and a project
    the sheet is taller than a 390×844 screen, and Save opened below the fold. It
    sticks to the bottom of the sheet instead. The 12px ring in the sheet's colour
    covers the rows scrolling behind it, so nothing peeks around the button. */
 #modalOverlay label.submit-btn {
     position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 2;
-    box-shadow: 0 6px 18px rgba(20, 16, 7, 0.28), 0 0 0 12px var(--color-bg-elevated);
+    box-shadow: 0 0 0 12px var(--color-bg-elevated);
 }
 /* Safari measures that `bottom` from inside the sheet's bottom padding, Chrome
    from its edge. So on iPhone, scrolled all the way down, Save still rose by the
@@ -5926,7 +6048,6 @@ body.tx-screen-open { overflow: hidden; }
    (Matan, 21.11, a screenshot): only 8px separated them. 18px (it collapses
    with the error line's 8px margin above), so the ring ends in the gap. */
 #modalOverlay label.submit-btn { margin-top: 18px; }
-:root[data-theme="dark"] #modalOverlay label.submit-btn { box-shadow: var(--shadow-gold), 0 0 0 12px var(--color-bg-elevated); }
 #modalOverlay label.submit-btn.is-unchanged,
 :root[data-theme="dark"] #modalOverlay label.submit-btn.is-unchanged { box-shadow: 0 0 0 12px var(--color-bg-elevated); }
 
@@ -6203,11 +6324,10 @@ body.tx-screen-open { overflow: hidden; }
     display: flex; align-items: center; justify-content: center; width: 100%; cursor: pointer;
     border: 0; border-radius: var(--radius); padding: 15px 18px;
     font: inherit; font-size: var(--text-title); font-weight: 700;
-    background: linear-gradient(160deg, var(--hero-bg-2) 0%, var(--hero-bg) 70%); color: var(--hero-text);
-    box-shadow: 0 6px 18px rgba(20, 16, 7, 0.28);
+    /* Gold, as every main action in the Ivory look (15.12) */
+    background: var(--color-button); color: var(--color-button-text);
+    box-shadow: none;
 }
-:root[data-theme="dark"] .import-file-btn,
-:root[data-theme="dark"] .import-commit { background: var(--gradient-gold); color: #FFFFFF; box-shadow: var(--shadow-gold); }
 .import-file-btn.is-busy { opacity: 0.7; pointer-events: none; }
 .import-privacy {
     list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
@@ -6348,7 +6468,7 @@ body.tx-screen-open { overflow: hidden; }
 .months-year-card { margin: 16px 0 8px; }
 
 .yr-overlay {
-    position: fixed; inset: 0; z-index: 400; background: rgba(10, 8, 3, 0.55);
+    position: fixed; inset: 0; z-index: 400; background: var(--scrim);
     display: flex; align-items: flex-end; justify-content: center;
     opacity: 0; transition: opacity var(--dur-medium);
 }
@@ -6367,6 +6487,10 @@ body.tx-screen-open { overflow: hidden; }
     position: absolute; top: 14px; inset-inline-start: 14px; z-index: 1;
     width: 36px; height: 36px; border: 0; border-radius: 50%;
     background: rgba(255, 255, 255, 0.12); color: var(--hero-text); font-size: 1rem; cursor: pointer;
+}
+.yr-overlay {
+    --hero-bg: var(--night-bg); --hero-bg-2: var(--night-bg-2);
+    --hero-text: #FFF8E7; --hero-text-muted: rgba(255, 244, 214, 0.62);
 }
 .yr-hero {
     padding: 34px 20px 26px; text-align: center; color: var(--hero-text);
@@ -6558,7 +6682,7 @@ body.tx-screen-open { overflow: hidden; }
 }
 
 /* "Pinned to home" on the project page: the pin filled in gold (11.11) */
-.project-pin-btn[aria-pressed="true"] { background: var(--color-gold-bright); border-color: var(--color-gold-bright); color: var(--hero-bg); }
+.project-pin-btn[aria-pressed="true"] { background: var(--color-button); border-color: var(--color-button); color: #FFFFFF; }
 
 /* Line icons where decorative emoji were (design pass, 11.11) */
 .recap-icon { color: var(--color-gold-text); }
@@ -6575,8 +6699,11 @@ body.tx-screen-open { overflow: hidden; }
    gap beside the +, and a whole row under the bar. The content now melts into
    the page colour before it reaches the bar. Under the bar and the +, over the
    content, and it never takes a tap. Only on pages that have the bar. */
+/* Gone with Ivory (15.12): in the app the content runs on under the bar and
+   beside the +, and nothing fades it. Kept as a rule so the old pages that
+   switch it off still read. */
 body:has(> .bottom-nav)::after {
-    content: '';
+    content: none;
     position: fixed; left: 0; right: 0; bottom: 0;
     height: calc(var(--dock-height) + var(--dock-gap) + env(safe-area-inset-bottom, 0px) + 28px);
     /* Clear for the top 28px, then solid from the bar's top edge down */
@@ -6598,12 +6725,15 @@ body:has(> .bottom-nav)::after {
    commit. */
 html:has(> body > .page-hero) { background: var(--color-bg); }
 body:has(> .page-hero) {
-    background-color: var(--hero-bg-2);
+    /* The top's own first colour, behind the clock (Ivory, 15.12) */
+    background-color: var(--top-1);
     background-image: linear-gradient(var(--color-bg), var(--color-bg));
-    background-position: 0 120px;
+    /* 40px since Ivory (15.12): the top's curve leaves the page's colour in
+       its two lower corners, and the top's colour showed there at 120 */
+    background-position: 0 40px;
     /* The cream ends where the page ends: at full size and 120px down, the last
        120px of the page showed dark under the last card (Matan's iPhone, 11.11) */
-    background-size: 100% calc(100% - 120px);
+    background-size: 100% calc(100% - 40px);
     background-repeat: no-repeat;
 }
 /* Once the dark header has scrolled away, the page's colour is cream again, so
@@ -6758,16 +6888,11 @@ html.small-sheet-typing body > :not(.color-sheet):not(.toast) { visibility: hidd
    and email) is the first card and opens in place, and the groups are thin
    rows in one card with a hairline between them. The other pages keep the dark
    header. */
-body.settings-page:has(> .page-hero) { background-color: var(--color-bg); background-image: none; }
-body.settings-page .page-hero {
-    background: none;
-    border-bottom: 0;
-    color: var(--color-text);
-    padding-bottom: 14px;
-}
-body.settings-page .hero-title { color: var(--color-text); }
-body.settings-page .settings-family-name { color: var(--color-text-muted); }
-body.settings-page .main-content { margin-top: 0; }
+/* Since Ivory (15.12) settings have the top of every screen again, as in the
+   app (`settings.tsx`, `Top`): as tall as the title, which keeps 14px under
+   it, and 12px between the top and the first card. */
+body.settings-page .page-hero { margin-bottom: 12px; }
+body.settings-page .settings-hero-top { margin-bottom: 14px; }
 
 .settings-profile { margin-bottom: 14px; }
 .settings-profile-header { padding: 14px 16px; gap: 14px; }

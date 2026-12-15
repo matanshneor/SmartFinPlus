@@ -148,12 +148,14 @@ def test_no_active_project_no_default(client):
     assert _view(client)["single_id"] is None
 
 
-def test_settings_has_no_plus():
-    """Matan (1.10): settings have no + for adding a transaction."""
+def test_settings_have_the_plus_like_every_tab():
+    """Matan (1.10): settings had no + for adding a transaction. Since Ivory
+    (15.12) the + stands beside the bar on every tab, as in the app
+    (`(tabs)/_layout.tsx`); screens that are one task still drop it."""
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     tpl = screen_source("settings")
-    assert "{% block body_class %}no-fab settings-page{% endblock %}" in tpl
+    assert "{% block body_class %}settings-page{% endblock %}" in tpl
     assert "body.no-fab .fab { display: none; }" in (root / "frontend/static/css/style.css").read_text(encoding="utf-8")
 
 

@@ -189,10 +189,11 @@ def test_recurring_is_a_switch():
     assert "transform: translateX(-20px)" in _rule(".pref-switch input:checked + .pref-slider::before")
 
 
-def test_the_save_button_is_dark_for_every_type():
-    """No red/green by department. `#modalOverlay` beats `.modal-sheet.expense-mode`."""
-    assert "var(--hero-bg)" in _rule("#modalOverlay .submit-btn")
-    assert "var(--gradient-gold)" in _rule(':root[data-theme="dark"] #modalOverlay .submit-btn')
+def test_the_save_button_is_gold_for_every_type():
+    """No red/green by department. `#modalOverlay` beats `.modal-sheet.expense-mode`.
+    Gold in both themes since Ivory (15.12), as the app's (`submit`)."""
+    assert "background: var(--color-button);" in _rule("#modalOverlay .submit-btn")
+    assert ':root[data-theme="dark"] #modalOverlay .submit-btn' not in _CSS
 
 
 def test_the_summary_is_one_card_with_dividers():

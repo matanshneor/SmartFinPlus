@@ -127,8 +127,10 @@ def test_the_icon_takes_the_color_and_size_of_its_text():
 
 # ─── 14 · Dark mode ─────────────────────────────────────────────────────
 
-def test_dark_mode_drops_the_line_under_the_hero():
-    assert ':root[data-theme="dark"] .page-hero { border-bottom-color: transparent; }' in _CSS
+def test_the_top_has_no_line_under_it():
+    """Ivory (15.12): the top ends in its curve, with no line in either theme"""
+    hero = _CSS[_CSS.index(".page-hero {"):]
+    assert "border-bottom" not in hero[:hero.index("}")]
 
 
 def test_reduced_motion_still_focuses_the_amount():

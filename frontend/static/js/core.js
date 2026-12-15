@@ -1614,3 +1614,128 @@ window.sfFrame.then(function (frame) {
     document.addEventListener('focusout', function () { setTimeout(fit, 0); });
     window.sfFitSmallSheet = fit;     // for the browser test
 })();
+
+
+/* ── Every bottom sheet closes when pulled down (Matan, 15.12: as in the app) ──
+ *
+ * The transaction sheet has its own pull (`transactions.js`). The small sheets
+ * (a colour, an icon, a category, budgets, "how to add", the year's summary)
+ * follow the app's (`useSheetMotion` in `mobile/src/ui/overlays.tsx`,
+ * `lib/sheet.ts`): the sheet goes down with the finger, and upwards stretches
+ * a little and resists. Let go further than 110px down, or flung down faster
+ * than 0.9px a millisecond, it closes; otherwise it springs back.
+ *
+ * It closes the way a tap outside closes it: a click on its own backdrop, so
+ * each sheet's own closing (what it saves, where the focus goes) still runs,
+ * and the ✕, a tap outside and Escape stay as they were.
+ *
+ * A pull starts only downwards, and only when what is under the finger is
+ * scrolled to its top: inside a list that can still scroll up, the list
+ * scrolls. With the keyboard up, a pull down puts the keyboard away first. */
+(function () {
+    const SHEETS = [
+        ['.color-sheet', '.color-sheet-card'],
+        ['.icon-picker', '.icon-picker-card'],
+        ['.yr-overlay', '.yr-sheet'],
+    ];
+    const CLOSE_DISTANCE = 110, CLOSE_SPEED = 0.9, STRETCH = 130;
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let g = null;
+
+    function sheetOf(target) {
+        for (let i = 0; i < SHEETS.length; i++) {
+            const card = target.closest && target.closest(SHEETS[i][1]);
+            const box = card && card.parentElement;
+            if (box && box.matches(SHEETS[i][0]) && !box.hidden) return { box: box, card: card };
+        }
+        return null;
+    }
+    // Something between the finger and the sheet still has room to scroll up
+    function scrolled(target, card) {
+        for (let el = target; el && el !== card.parentElement; el = el.parentElement) {
+            if (el.scrollTop > 0) return true;
+        }
+        return false;
+    }
+    // Where the sheet stands for a pull of `dy` (`pulled` in `lib/sheet.ts`)
+    function pulled(dy) {
+        if (dy >= 0) return dy;
+        const over = -dy;
+        return -(over * STRETCH * 0.55) / (STRETCH + 0.55 * over);
+    }
+    function standAt(card, y) { card.style.transform = 'translateY(' + y + 'px)'; }
+    function clear(card) { card.style.transition = card.style.transform = ''; }
+
+    document.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) { g = null; return; }
+        const at = sheetOf(e.target);
+        if (!at) { g = null; return; }
+        if (at.card.sfStopSpring) { at.card.sfStopSpring(); at.card.sfStopSpring = null; }
+        const t = e.touches[0];
+        g = { box: at.box, card: at.card, target: e.target, x0: t.clientX, y0: t.clientY, y: 0, on: false,
+              samples: [{ t: e.timeStamp, p: t.clientY }] };
+    }, { passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+        if (!g) return;
+        const t = e.touches[0];
+        const dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+        if (!g.on) {
+            if (Math.abs(dy) <= 6 || Math.abs(dy) <= Math.abs(dx) * 1.5) return;
+            if (dy < 0 || scrolled(g.target, g.card)) { g = null; return; }
+            const typing = document.activeElement;
+            if (typing && g.card.contains(typing) && typing.matches('input, textarea, select')) {
+                e.preventDefault(); typing.blur(); g = null; return;
+            }
+            g.on = true;
+            g.y0 = t.clientY;
+            g.card.style.transition = 'none';
+        }
+        e.preventDefault();
+        g.y = pulled(t.clientY - g.y0);
+        standAt(g.card, g.y);
+        g.samples.push({ t: e.timeStamp, p: t.clientY });
+        if (g.samples.length > 6) g.samples.shift();
+    }, { passive: false });
+
+    function letGo(e, cancelled) {
+        const d = g;
+        g = null;
+        if (!d || !d.on) return;
+        const v = cancelled ? 0 : window.sfVelocity(d.samples, e.timeStamp) / 1000;   // px a millisecond
+        const card = d.card;
+        if (!cancelled && d.y > 0 && (d.y > CLOSE_DISTANCE || v > CLOSE_SPEED)) {
+            // Away, on from where the finger left it; then the sheet's own close
+            const h = card.offsetHeight;
+            card.style.transition = 'transform ' + (calm ? 140 : 240) + 'ms ' + (v > 0.5 ? 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'cubic-bezier(0.55, 0.085, 0.68, 0.53)');
+            standAt(card, h);
+            d.box.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            setTimeout(function () { clear(card); }, 320);
+            return;
+        }
+        // Back to its place, carrying on at the finger's speed (the app's spring:
+        // stiffness 320, damping 36)
+        if (calm) { clear(card); return; }
+        card.sfStopSpring = window.sfSpring(d.y, 0, d.y > 0 ? v * 1000 : 0, 0.351, 1,
+            function (y) { standAt(card, y); },
+            function () { card.sfStopSpring = null; clear(card); });
+    }
+    document.addEventListener('touchend', function (e) { letGo(e, false); }, { passive: true });
+    document.addEventListener('touchcancel', function (e) { letGo(e, true); }, { passive: true });
+})();
+
+
+/* ── A tap on the tab one is on brings its screen back to the top (Matan,
+ * 15.12: as in the app, `tabTop` in `mobile/src/lib/tabTop.ts`) ──
+ * Before, it loaded the same page again. In the capture phase, ahead of the
+ * tab switching above. A month other than this one stays where it is, as in
+ * the app: the tab only scrolls. */
+document.addEventListener('click', function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest('.bottom-nav a.nav-item.active');
+    if (!a) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+}, true);

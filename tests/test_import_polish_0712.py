@@ -43,14 +43,14 @@ def test_the_explanation_is_short():
     assert "OpenAI" in privacy[2] and "שמות בתי העסק" in privacy[2]
 
 
-def test_the_two_main_buttons_are_wide_and_dark():
+def test_the_two_main_buttons_are_wide_and_gold():
     assert '<label class="import-file-btn" for="importFile">בחירת קובץ</label>' in _TPL
     assert '<button type="button" class="import-commit" id="importCommit" disabled>ייבוא</button>' in _TPL
     rule = _CSS[_CSS.index(".import-file-btn, .import-commit {"):]
     rule = rule[:rule.index("}")]
-    assert "width: 100%;" in rule and "var(--hero-bg-2)" in rule and "color: var(--hero-text);" in rule
-    dark = _CSS[_CSS.index(':root[data-theme="dark"] .import-file-btn,'):]
-    assert "background: var(--gradient-gold);" in dark[:dark.index("}")]
+    # Gold in both themes since Ivory (15.12): every main action is
+    assert "width: 100%;" in rule and "background: var(--color-button);" in rule
+    assert "color: var(--color-button-text);" in rule
     # the shared button-height rule would flatten the padding
     shared = _CSS[_CSS.index(".project-save-cancel,"):]
     shared = shared[:shared.index("}")]
