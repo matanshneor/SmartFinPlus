@@ -79,11 +79,18 @@ def _month(is_current=True, empty=False):
         {"name": "בריאות", "icon": "💊", "category_id": "c-health", "total": 0, "pct": 0, "color_idx": 2},
     ]
     sources = [] if empty else [
-        {"label": "משכורת · אור", "icon": "💼", "total": 12000, "pct": 97, "color": "#2E8B6E",
-         "transactions": [txs[3]], "who": "אור", "kind": "משכורת"},
-        {"label": "הכנסות נוספות", "icon": "💸", "total": 400, "pct": 3, "color": "#9CA3AF",
-         "transactions": [txs[7]], "who": None, "kind": "אחר"},
+        {"label": "משכורת", "icon": "💼", "total": 12000, "pct": 97, "color": "#78716C",
+         "transactions": [txs[3]], "kind": "משכורת",
+         "owners": [{"user_id": _OR, "name": "אור", "total": 9000, "color": "#7048B0"},
+                    {"user_id": _ME, "name": "מתן", "total": 3000, "color": "#2E67A8"}]},
+        {"label": "הכנסות נוספות", "icon": "➕", "total": 400, "pct": 3, "color": "#B8B0A2",
+         "transactions": [txs[7]], "kind": "הכנסות נוספות",
+         "owners": [{"user_id": None, "name": "משותפת", "total": 400, "color": "#78716C"}]},
     ]
+    people = [] if empty else [
+        {"user_id": _OR, "name": "אור", "total": 9000, "color": "#7048B0", "pct": 73},
+        {"user_id": _ME, "name": "מתן", "total": 3000, "color": "#2E67A8", "pct": 24},
+        {"user_id": None, "name": "משותפת", "total": 400, "color": "#78716C", "pct": 3}]
     savings_home = [] if empty else [{"name": "קרן", "icon": "🐷", "total": 700, "share": 100, "color": "#A67C00"}]
     members = [] if empty else [{"type": "expense", "label": "הוצאות", "rows": [
         {"name": "מתן", "user_id": _ME, "expense": 1545.75, "color": "#A67C00", "transactions": [txs[0], txs[1]]},
@@ -95,7 +102,7 @@ def _month(is_current=True, empty=False):
         summary=summary, expense_breakdown=expense,
         income_breakdown=[] if empty else [{"name": "חופשה", "icon": "✈️", "is_project": True, "project_id": "p1",
                                             "total": 100}],
-        income_sources=sources, savings_home=savings_home,
+        income_sources=sources, income_people=people, savings_home=savings_home,
         savings_breakdown=[] if empty else [{"name": "קרן", "icon": "🐷", "total": 700},
                                             {"name": "חיסכון לרכב", "icon": "🚗", "is_project": True,
                                              "project_id": None, "total": 250}],

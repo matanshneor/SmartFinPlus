@@ -1732,8 +1732,216 @@
   },
   "income": {
    "chart": {
+    "people": [
+     {
+      "color": "#7048B0",
+      "name": "אור",
+      "pct": "73"
+     },
+     {
+      "color": "#2E67A8",
+      "name": "מתן",
+      "pct": "24"
+     },
+     {
+      "color": "#78716C",
+      "name": "משותפת",
+      "pct": "3"
+     }
+    ],
     "total": "₪12,400"
    },
+   "kinds": [
+    {
+     "amount": "₪12,000",
+     "icon": "💼",
+     "name": "משכורת",
+     "pct": "97",
+     "rows": [
+      {
+       "amount": "₪12,000",
+       "attrs": [
+        [
+         "id",
+         "t4"
+        ],
+        [
+         "amount",
+         "12000.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-sal"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 4"
+        ],
+        [
+         "date",
+         "2026-11-05"
+        ],
+        [
+         "user-id",
+         "u1"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "05.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "1",
+        "name": "אור"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 4 · אינטל"
+      }
+     ],
+     "split": [
+      {
+       "color": "#7048B0",
+       "name": "אור",
+       "share": 0.75
+      },
+      {
+       "color": "#2E67A8",
+       "name": "מתן",
+       "share": 0.25
+      }
+     ]
+    },
+    {
+     "amount": "₪400",
+     "icon": "➕",
+     "name": "הכנסות נוספות",
+     "pct": "3",
+     "rows": [
+      {
+       "amount": "₪400",
+       "attrs": [
+        [
+         "id",
+         "t8"
+        ],
+        [
+         "amount",
+         "400.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-ref"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 8"
+        ],
+        [
+         "date",
+         "2026-11-02"
+        ],
+        [
+         "user-id",
+         "u0"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "02.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "0",
+        "name": "מתן"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 8"
+      }
+     ],
+     "split": [
+      {
+       "color": "#78716C",
+       "name": "משותפת",
+       "share": 1.0
+      }
+     ]
+    }
+   ],
    "projects": [
     {
      "amount": "₪100",
@@ -1744,11 +1952,11 @@
    ],
    "sources": [
     {
-     "amount": "₪12,000",
-     "color": "#2E8B6E",
+     "amount": "₪9,000",
+     "color": "#7048B0",
      "icon": "💼",
-     "name": "משכורת · אור",
-     "pct": "97",
+     "name": "משכורת אור",
+     "pct": "73",
      "rows": [
       {
        "amount": "₪12,000",
@@ -1830,9 +2038,17 @@
      ]
     },
     {
+     "amount": "₪3,000",
+     "color": "#2E67A8",
+     "icon": "💼",
+     "name": "משכורת מתן",
+     "pct": "24",
+     "rows": []
+    },
+    {
      "amount": "₪400",
-     "color": "#9CA3AF",
-     "icon": "💸",
+     "color": "#B8B0A2",
+     "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
      "rows": [
@@ -4146,8 +4362,216 @@
   },
   "income": {
    "chart": {
+    "people": [
+     {
+      "color": "#7048B0",
+      "name": "אור",
+      "pct": "73"
+     },
+     {
+      "color": "#2E67A8",
+      "name": "מתן",
+      "pct": "24"
+     },
+     {
+      "color": "#78716C",
+      "name": "משותפת",
+      "pct": "3"
+     }
+    ],
     "total": "₪12,400"
    },
+   "kinds": [
+    {
+     "amount": "₪12,000",
+     "icon": "💼",
+     "name": "משכורת",
+     "pct": "97",
+     "rows": [
+      {
+       "amount": "₪12,000",
+       "attrs": [
+        [
+         "id",
+         "t4"
+        ],
+        [
+         "amount",
+         "12000.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-sal"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 4"
+        ],
+        [
+         "date",
+         "2026-11-05"
+        ],
+        [
+         "user-id",
+         "u1"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "05.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "1",
+        "name": "אור"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 4 · אינטל"
+      }
+     ],
+     "split": [
+      {
+       "color": "#7048B0",
+       "name": "אור",
+       "share": 0.75
+      },
+      {
+       "color": "#2E67A8",
+       "name": "מתן",
+       "share": 0.25
+      }
+     ]
+    },
+    {
+     "amount": "₪400",
+     "icon": "➕",
+     "name": "הכנסות נוספות",
+     "pct": "3",
+     "rows": [
+      {
+       "amount": "₪400",
+       "attrs": [
+        [
+         "id",
+         "t8"
+        ],
+        [
+         "amount",
+         "400.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-ref"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 8"
+        ],
+        [
+         "date",
+         "2026-11-02"
+        ],
+        [
+         "user-id",
+         "u0"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "02.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "0",
+        "name": "מתן"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 8"
+      }
+     ],
+     "split": [
+      {
+       "color": "#78716C",
+       "name": "משותפת",
+       "share": 1.0
+      }
+     ]
+    }
+   ],
    "projects": [
     {
      "amount": "₪100",
@@ -4158,11 +4582,11 @@
    ],
    "sources": [
     {
-     "amount": "₪12,000",
-     "color": "#2E8B6E",
+     "amount": "₪9,000",
+     "color": "#7048B0",
      "icon": "💼",
-     "name": "משכורת · אור",
-     "pct": "97",
+     "name": "משכורת אור",
+     "pct": "73",
      "rows": [
       {
        "amount": "₪12,000",
@@ -4244,9 +4668,17 @@
      ]
     },
     {
+     "amount": "₪3,000",
+     "color": "#2E67A8",
+     "icon": "💼",
+     "name": "משכורת מתן",
+     "pct": "24",
+     "rows": []
+    },
+    {
      "amount": "₪400",
-     "color": "#9CA3AF",
-     "icon": "💸",
+     "color": "#B8B0A2",
+     "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
      "rows": [
@@ -6351,8 +6783,216 @@
   },
   "income": {
    "chart": {
+    "people": [
+     {
+      "color": "#7048B0",
+      "name": "אור",
+      "pct": "73"
+     },
+     {
+      "color": "#2E67A8",
+      "name": "מתן",
+      "pct": "24"
+     },
+     {
+      "color": "#78716C",
+      "name": "משותפת",
+      "pct": "3"
+     }
+    ],
     "total": "₪12,400"
    },
+   "kinds": [
+    {
+     "amount": "₪12,000",
+     "icon": "💼",
+     "name": "משכורת",
+     "pct": "97",
+     "rows": [
+      {
+       "amount": "₪12,000",
+       "attrs": [
+        [
+         "id",
+         "t4"
+        ],
+        [
+         "amount",
+         "12000.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-sal"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 4"
+        ],
+        [
+         "date",
+         "2026-11-05"
+        ],
+        [
+         "user-id",
+         "u1"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "05.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "1",
+        "name": "אור"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 4 · אינטל"
+      }
+     ],
+     "split": [
+      {
+       "color": "#7048B0",
+       "name": "אור",
+       "share": 0.75
+      },
+      {
+       "color": "#2E67A8",
+       "name": "מתן",
+       "share": 0.25
+      }
+     ]
+    },
+    {
+     "amount": "₪400",
+     "icon": "➕",
+     "name": "הכנסות נוספות",
+     "pct": "3",
+     "rows": [
+      {
+       "amount": "₪400",
+       "attrs": [
+        [
+         "id",
+         "t8"
+        ],
+        [
+         "amount",
+         "400.0"
+        ],
+        [
+         "type",
+         "income"
+        ],
+        [
+         "category-id",
+         "c-ref"
+        ],
+        [
+         "project-category-id",
+         ""
+        ],
+        [
+         "description",
+         "עסקה 8"
+        ],
+        [
+         "date",
+         "2026-11-02"
+        ],
+        [
+         "user-id",
+         "u0"
+        ],
+        [
+         "is-recurring",
+         "false"
+        ],
+        [
+         "recurring-frequency",
+         ""
+        ],
+        [
+         "recurring-end-date",
+         ""
+        ],
+        [
+         "recurring-parent-id",
+         ""
+        ],
+        [
+         "project-id",
+         ""
+        ],
+        [
+         "installments",
+         ""
+        ],
+        [
+         "installment-no",
+         ""
+        ]
+       ],
+       "day": "02.11",
+       "installment": null,
+       "kind": "income",
+       "owner": {
+        "color": "0",
+        "name": "מתן"
+       },
+       "project_tag": null,
+       "projected": false,
+       "receipt": null,
+       "recurring": null,
+       "text": "עסקה 8"
+      }
+     ],
+     "split": [
+      {
+       "color": "#78716C",
+       "name": "משותפת",
+       "share": 1.0
+      }
+     ]
+    }
+   ],
    "projects": [
     {
      "amount": "₪100",
@@ -6363,11 +7003,11 @@
    ],
    "sources": [
     {
-     "amount": "₪12,000",
-     "color": "#2E8B6E",
+     "amount": "₪9,000",
+     "color": "#7048B0",
      "icon": "💼",
-     "name": "משכורת · אור",
-     "pct": "97",
+     "name": "משכורת אור",
+     "pct": "73",
      "rows": [
       {
        "amount": "₪12,000",
@@ -6449,9 +7089,17 @@
      ]
     },
     {
+     "amount": "₪3,000",
+     "color": "#2E67A8",
+     "icon": "💼",
+     "name": "משכורת מתן",
+     "pct": "24",
+     "rows": []
+    },
+    {
      "amount": "₪400",
-     "color": "#9CA3AF",
-     "icon": "💸",
+     "color": "#B8B0A2",
+     "icon": "➕",
      "name": "הכנסות נוספות",
      "pct": "3",
      "rows": [

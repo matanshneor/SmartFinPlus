@@ -4689,37 +4689,51 @@ _SALARY_WORD = "משכורת"
 
 
 def income_sources(transactions: list) -> list:
-    """"Income: where it came from" on the month page (Matan, 30.9): a row per
-    salary by whoever it is recorded under ("משכורת מתן", "משכורת אור"), and one
-    row "other income" for everything else. Salaries first, largest to
-    smallest; the other income last.
+    """"Income: where it came from" on the month page. Two rows: "salary" (every
+    category with "משכורת" in its name) and "other income" (everything else),
+    each split by whoever it is recorded under (Matan, 15.12: "two categories,
+    and each one has its split by owner"). It used to be a row per salary per
+    person and one grey row for the rest, so the rest was the only income with
+    no owner on the chart.
 
     Takes the month's household transactions (no projects, like
-    `month_transactions`). A salary with no owner (attribution off, or shared)
-    is just "salary", with no name."""
-    salaries, extra = {}, None
+    `month_transactions`). `owners`: a total per family member, largest
+    first, with income nobody is attached to (`user_id` None, "משותפת") last.
+    Salary first, the other income second; a kind with no income is left out."""
+    kinds = {}
     for t in transactions:
         if t.get("type") != "income":
             continue
-        if _SALARY_WORD in (t.get("category_name") or ""):
-            key = t.get("user_id") or ""
-            src = salaries.setdefault(key, {
-                "kind": _SALARY_WORD, "who": t.get("user_name") if t.get("user_id") else "",
-                "icon": t.get("category_icon") or "💼", "total": 0.0, "transactions": []})
-        else:
-            if extra is None:
-                extra = {"kind": "הכנסות נוספות", "who": "", "icon": "➕",
-                         "total": 0.0, "transactions": []}
-            src = extra
-        src["total"] += float(t["amount"])
+        salary = _SALARY_WORD in (t.get("category_name") or "")
+        kind = _SALARY_WORD if salary else "הכנסות נוספות"
+        src = kinds.setdefault(kind, {
+            "kind": kind, "label": kind, "icon": (t.get("category_icon") or "💼") if salary else "➕",
+            "total": 0.0, "transactions": [], "owners": {}})
+        amount = float(t["amount"])
+        src["total"] += amount
         src["transactions"].append(t)
-    out = sorted(salaries.values(), key=lambda s: -s["total"])
-    if extra:
-        out.append(extra)
+        uid = t.get("user_id")
+        owner = src["owners"].setdefault(uid, {
+            "user_id": uid, "name": (t.get("user_name") or "") if uid else "משותפת", "total": 0.0})
+        owner["total"] += amount
+    out = [kinds[k] for k in (_SALARY_WORD, "הכנסות נוספות") if k in kinds]
     for src in out:
         src["total"] = round(src["total"], 2)
-        src["label"] = f'{src["kind"]} {src["who"]}'.strip()
+        owners = [{**o, "total": round(o["total"], 2)} for o in src["owners"].values()]
+        src["owners"] = sorted(owners, key=lambda o: (o["user_id"] is None, -o["total"]))
     return out
+
+
+def income_by_owner(sources: list) -> list:
+    """The month's income per family member, for the income donut: every
+    kind's `owners` added up by `user_id`. Largest first, shared last."""
+    people = {}
+    for src in sources:
+        for o in src["owners"]:
+            p = people.setdefault(o["user_id"], {"user_id": o["user_id"], "name": o["name"], "total": 0.0})
+            p["total"] += o["total"]
+    out = [{**p, "total": round(p["total"], 2)} for p in people.values()]
+    return sorted(out, key=lambda p: (p["user_id"] is None, -p["total"]))
 
 
 def member_breakdown_from_rows(rows: list, type_: str) -> list:

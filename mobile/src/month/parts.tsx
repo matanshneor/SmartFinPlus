@@ -122,10 +122,13 @@ export function Nothing({ theme, text }: { theme: Theme; text: string }) {
  * led here): a new number on every arrival; `flash` rings it.
  */
 export function LegendRow({
-  theme, first, dot, icon, name, pct, amount, rows, under, more, opened = 0, flash = 0, ref,
+  theme, first, dot, icon, name, pct, amount, rows, under, below, more, opened = 0, flash = 0, ref,
 }: {
-  theme: Theme; first: boolean; dot: string; icon: string; name: string; pct: string; amount: string;
+  /** `null`: no dot (an income row, whose colours are in its `below` bar). */
+  theme: Theme; first: boolean; dot: string | null; icon: string; name: string; pct: string; amount: string;
   rows?: Row[]; under?: ReactNode;
+  /** Under the whole row, across its width, above the opened rows. */
+  below?: ReactNode;
   /** A line under the opened rows that leads elsewhere. */
   more?: { label: string; onPress: () => void } | null;
   opened?: number; flash?: number; ref?: Ref<ComponentRef<typeof View>>;
@@ -144,7 +147,7 @@ export function LegendRow({
         accessibilityLabel={`${name}, ${pct}, ${amount}`}
         onPress={() => setOpen(!open)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, minHeight: 48 }}>
-        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} />
+        {dot ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: dot }} /> : null}
         <View style={{ flex: 1 }}>
           <T weight="semibold" numberOfLines={1}>{icon} {name}</T>
           {under}
@@ -153,6 +156,7 @@ export function LegendRow({
         <T weight="bold" ltr style={{ fontVariant: ['tabular-nums'] }}>{amount}</T>
         <View style={{ width: 16 }}>{opens ? <Chevron color={theme.textMuted} open={open} /> : null}</View>
       </Pressable>
+      {below}
       {open && opens ? (
         <View style={{ backgroundColor: theme.bg, borderRadius: 12, paddingHorizontal: 12, marginBottom: 10 }}>
           <Rows theme={theme} rows={rows!} />
@@ -169,6 +173,34 @@ export function LegendRow({
         </View>
       ) : null}
       <FlashRing theme={theme} on={flash} radius={10} />
+    </View>
+  );
+}
+
+/** Who each colour of the income donut is (Matan, 15.12): names only. */
+export function People({ theme, people }: { theme: Theme; people: { name: string; color: string }[] }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 14, rowGap: 4, marginTop: 10 }}>
+      {people.map((p, i) => (
+        <View key={`${p.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: p.color }} />
+          <T style={{ color: theme.textMuted, fontSize: 13 }}>{p.name}</T>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** The thin bar under a kind of income: who brought in how much of it. */
+export function Split({ split }: { split: { name: string; color: string; share: number }[] }) {
+  return (
+    <View
+      accessible accessibilityRole="image"
+      accessibilityLabel={split.map((o) => `${o.name} ${Math.round(o.share * 100)}%`).join(', ')}
+      style={{ flexDirection: 'row', gap: 2, height: 6, borderRadius: 3, overflow: 'hidden', marginBottom: 12 }}>
+      {split.map((o, i) => (
+        <View key={`${o.name}-${i}`} style={{ flexGrow: o.share, flexBasis: 0, minWidth: 3, backgroundColor: o.color }} />
+      ))}
     </View>
   );
 }

@@ -24,7 +24,7 @@ import { SEARCH_TEXT } from '../../lib/search';
 import { shareFile } from '../../lib/share';
 import { usePrefetch, useScreen } from '../../lib/useScreen';
 import {
-  Arrow, EmptyRow, LegendRow, MemberRow, Nothing, Pair, Project, Section, stickyHeight, StickyBar, Zero,
+  Arrow, EmptyRow, LegendRow, MemberRow, Nothing, Pair, People, Project, Section, Split, stickyHeight, StickyBar, Zero,
 } from '../../month/parts';
 import { RecapButton } from '../../recap/entry';
 import { CHART_COLORS, useTheme, type Theme } from '../../theme';
@@ -276,7 +276,7 @@ export default function MonthScreen() {
   /** A row of a part's list: opened and ringed when the landing is on it. */
   const rowAt = (part: string, index: number) => (land && land.part === part && land.row === index ? land.seq : 0);
   /** A touch on a slice: its row opens, in the middle of the screen (the site's `openSlice`). */
-  const slice = (part: 'expense-breakdown' | 'income-breakdown') => (index: number) => {
+  const slice = (part: 'expense-breakdown') => (index: number) => {
     const to = view ? sliceLanding(part, index, view) : null;
     if (!to) return;
     tick();
@@ -493,17 +493,28 @@ export default function MonthScreen() {
                   ref={mark('income-breakdown')} onLayout={top('income-breakdown')} flash={ring('income-breakdown')}>
                   {view.income.chart ? (
                     <View style={{ alignItems: 'center', marginVertical: 8 }}>
+                      {/* A slice per family member (Matan, 15.12); a server from before sends no
+                          `people`, and then the rows are the slices, as they were */}
                       <Donut
-                        label={MONTH_TEXT.incomeChart} track={theme.track} onSlice={slice('income-breakdown')}
-                        slices={view.income.sources.map((src) => ({ value: Number(src.pct) || 0, color: chart(src.color) }))}>
+                        label={MONTH_TEXT.incomeChart} track={theme.track}
+                        slices={(view.income.chart.people ?? view.income.sources).map((p) => ({
+                          value: Number(p.pct) || 0, color: chart(p.color) }))}>
                         <T center weight="bold" ltr style={{ color: theme.income, fontSize: 21, fontVariant: ['tabular-nums'] }}>
                           {view.income.chart.total}
                         </T>
                         <T center style={{ color: theme.textMuted, fontSize: 13 }}>{MONTH_TEXT.incomeWord}</T>
                       </Donut>
+                      {view.income.chart.people?.length ? <People theme={theme} people={view.income.chart.people} /> : null}
                     </View>
                   ) : <Nothing theme={theme} text={MONTH_TEXT.noIncomeChart} />}
-                  {view.income.sources.map((src, i) => (
+                  {view.income.kinds ? view.income.kinds.map((kind, i) => (
+                    <LegendRow
+                      key={`${kind.name}-${i}`} theme={theme} first={i === 0} dot={null} icon={kind.icon}
+                      name={kind.name} pct={`${kind.pct}%`} amount={kind.amount} rows={kind.rows}
+                      below={kind.split.length ? <Split split={kind.split} /> : undefined}
+                      ref={mark(`income-breakdown:${i}`)} opened={rowAt('income-breakdown', i)} flash={rowAt('income-breakdown', i)}
+                    />
+                  )) : view.income.sources.map((src, i) => (
                     <LegendRow
                       key={`${src.name}-${i}`} theme={theme} first={i === 0} dot={chart(src.color)} icon={src.icon}
                       name={src.name} pct={`${src.pct}%`} amount={src.amount} rows={src.rows}

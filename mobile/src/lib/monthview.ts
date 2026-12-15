@@ -57,7 +57,15 @@ export type Month = {
     zero: { label: string; items: { icon: string; name: string }[] } | null;
   };
   income?: {
-    chart: { total: string } | null;
+    /** `people`: a slice per family member (Matan, 15.12). A server from
+     * before then sends none, and its rows are the slices. */
+    chart: { total: string; people?: { name: string; color: string; pct: string }[] } | null;
+    /** The rows: a kind of income each (salary, other income), and `split`,
+     * its thin bar by family member (`share` is 0..1). A server from before
+     * 15.12 sends none, and then `sources` are the rows. */
+    kinds?: { icon: string; name: string; pct: string; amount: string; rows: Row[];
+              split: { name: string; color: string; share: number }[] }[];
+    /** The card as the app drew it before 15.12: a salary per person and the rest. */
     sources: (Legend & { rows: Row[] })[];
     projects: ProjectLine[];
   } | null;
@@ -169,15 +177,13 @@ export function landing(section: string | null | undefined, view: Month): { part
 }
 
 /**
- * Where a touch on a slice of a chart lands: on the row under the chart that
- * the slice stands for (the two come from one list), opened. A project among
- * the expenses has no transactions to open here, and lands nowhere.
+ * Where a touch on a slice of the expense chart lands: on the row under the
+ * chart that the slice stands for (the two come from one list), opened. A
+ * project has no transactions to open here, and lands nowhere. The income
+ * chart has none: its slices are family members, its rows kinds of income.
  */
-export function sliceLanding(part: 'expense-breakdown' | 'income-breakdown', index: number, view: Month): { part: string; row: number } | null {
-  const opens = part === 'expense-breakdown'
-    ? view.expense?.items[index]?.kind === 'category'
-    : Boolean(view.income?.sources[index]);
-  return opens ? { part, row: index } : null;
+export function sliceLanding(part: 'expense-breakdown', index: number, view: Month): { part: string; row: number } | null {
+  return view.expense?.items[index]?.kind === 'category' ? { part, row: index } : null;
 }
 
 /**

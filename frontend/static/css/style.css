@@ -2544,6 +2544,32 @@ a.submit-btn {
 
 .legend-item-wrap .legend-item { border-bottom: none; }
 
+/* The income card (Matan, 15.12): the names under the donut, and under each
+   kind of income a thin bar split by family member */
+.donut-people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    margin: -6px 0 10px;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+}
+.donut-people li { display: inline-flex; align-items: center; gap: 6px; }
+.donut-people .legend-dot { width: 8px; height: 8px; }
+
+.income-split {
+    display: flex;
+    gap: 2px;
+    height: 6px;
+    margin: 0 4px 10px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.income-split > span { flex-basis: 0; min-width: 3px; }
+
 .legend-item.clickable {
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;

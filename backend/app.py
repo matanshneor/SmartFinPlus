@@ -2846,7 +2846,7 @@ def _month_view(user, year: int, month: int) -> dict:
 
     if not family_id:
         return dict(
-            summary=db._empty_summary(), expense_breakdown=[], income_breakdown=[], income_sources=[],
+            summary=db._empty_summary(), expense_breakdown=[], income_breakdown=[], income_sources=[], income_people=[],
             savings_breakdown=[], member_breakdowns=[], month_transactions=[], month_ahead=[],
             member_colors={}, **cal,
             strip_months=[{"year": year, "month": month}], hebrew_months=_HEBREW_MONTHS,
@@ -2986,16 +2986,28 @@ def _month_view(user, year: int, month: int) -> dict:
     _type_labels = {"expense": "הוצאות", "income": "הכנסות", "savings": "חיסכון"}
     mcolors = _member_colors(family_id)
 
-    # The income and savings cards: a donut like expenses (Matan, 30.9). A salary
-    # in the family member's colour (the same colour as their name tag), and
-    # other income in a neutral grey. The percentages sum to exactly 100
-    # (`share_map`).
+    # The income card (Matan, 15.12): the donut is per family member, in the
+    # colour of their name tag, and the rows under it are the kinds of income
+    # (salary, other income), each with a thin bar split the same way. Income
+    # nobody is attached to is "shared", in the shared grey. The percentages
+    # sum to exactly 100 (`share_map`).
+    def owner_hex(uid):
+        idx = mcolors.get(uid) if uid else None
+        return _OWNER_HEX.get(idx, _SHARED_HEX) if idx is not None else _SHARED_HEX
+
     income_sources = db.income_sources(month_transactions)
+    income_people = db.income_by_owner(income_sources)
+    people_pcts = share_map([{"name": p["user_id"] or "", "total": p["total"]} for p in income_people])
+    for p in income_people:
+        p["color"] = owner_hex(p["user_id"])
+        p["pct"] = people_pcts.get(p["user_id"] or "", 0)
     income_pcts = share_map([{"name": s["label"], "total": s["total"]} for s in income_sources])
     for src in income_sources:
-        idx = mcolors.get(src["transactions"][0].get("user_id")) if src["who"] else None
-        src["color"] = _OWNER_HEX.get(idx, _SHARED_HEX) if idx is not None else (
-            _SHARED_HEX if src["kind"] == "משכורת" else _EXTRA_INCOME_HEX)
+        for o in src["owners"]:
+            o["color"] = owner_hex(o["user_id"])
+        # The row's own colour only for an app from before the split: its
+        # donut is still drawn from the rows (salary dark, the rest light)
+        src["color"] = _SHARED_HEX if src["kind"] == "משכורת" else _EXTRA_INCOME_HEX
         src["pct"] = income_pcts.get(src["label"], 0)
     savings_home = [c for c in savings_breakdown if c.get("total", 0) > 0 and not c.get("is_project")]
     savings_pcts = share_map(savings_home)
@@ -3029,6 +3041,7 @@ def _month_view(user, year: int, month: int) -> dict:
         expense_breakdown=expense_breakdown,
         income_breakdown=income_breakdown,
         income_sources=income_sources,
+        income_people=income_people,
         savings_home=savings_home,
         savings_breakdown=savings_breakdown,
         member_breakdowns=member_breakdowns,
@@ -3045,8 +3058,9 @@ def _month_view(user, year: int, month: int) -> dict:
         # Only active categories (total>0), so the colour indexes in the donut
         # match the legend (also filtered to active), and without zero-width slices.
         expense_data=[c for c in expense_breakdown if c.get("total", 0) > 0],
-        income_data=[{"name": s["label"], "total": s["total"], "color": s["color"], "pct": s["pct"]}
-                     for s in income_sources],
+        # The income donut: a slice per family member
+        income_data=[{"name": p["name"], "total": p["total"], "color": p["color"], "pct": p["pct"]}
+                     for p in income_people],
         savings_data=[{"name": c["name"], "total": c["total"], "pct": c["share"], "color": c["color"]}
                       for c in savings_home],
         members_data=member_breakdowns,
@@ -3237,17 +3251,47 @@ def _month_payload(view: dict) -> dict:
                  "href": url_for("project_detail", project_id=c["project_id"]) if c.get("project_id") else None}
                 for c in rows if (c.get("total") or 0) > 0 and c.get("is_project")]
 
-    # ── Income: a salary per person, everything else together ──
+    # ── Income: a donut per family member, a row per kind split by owner ──
     sources = view.get("income_sources") or []
+    people = view.get("income_people") or []
     income_projects = project_items(view.get("income_breakdown") or [], "income")
+
+    def income_rows(txs):
+        return [plain(t, t.get("description") or t.get("category_name"), "income") for t in txs]
+
+    def legacy_sources():
+        """The card as an app from before 15.12 draws it (its donut is its
+        rows, a dot each): a salary row per person, one row for the rest. The
+        app has no update over the air, so an installed one reads `sources`
+        until it is replaced; a new one reads `kinds`."""
+        out = []
+        for src in sources:
+            owners = src.get("owners") or []
+            if src.get("kind") != "משכורת" or not owners:
+                out.append({"label": src["label"], "icon": src["icon"], "total": src["total"],
+                            "color": src["color"], "transactions": src["transactions"]})
+                continue
+            for o in owners:
+                out.append({"label": f'משכורת {o["name"]}' if o["user_id"] else "משכורת", "icon": src["icon"],
+                            "total": o["total"], "color": o["color"],
+                            "transactions": [t for t in src["transactions"] if t.get("user_id") == o["user_id"]]})
+        pcts = share_map([{"name": f"{i}", "total": r["total"]} for i, r in enumerate(out)])
+        return [{"color": r["color"], "icon": r["icon"], "name": r["label"], "pct": j(pcts.get(f"{i}", 0)),
+                 "amount": whole(r["total"]), "rows": income_rows(r["transactions"])} for i, r in enumerate(out)]
+
     income = None
     if sources or income_projects:
         income = {
-            "chart": {"total": whole(sum(src["total"] for src in sources))} if sources else None,
-            "sources": [{"color": src["color"], "icon": src["icon"], "name": src["label"], "pct": j(src["pct"]),
-                         "amount": whole(src["total"]),
-                         "rows": [plain(t, t.get("description") or t.get("category_name"), "income")
-                                  for t in src["transactions"]]} for src in sources],
+            "chart": {"total": whole(sum(src["total"] for src in sources)),
+                      "people": [{"name": p["name"], "color": p["color"], "pct": j(p["pct"])} for p in people]}
+                     if sources else None,
+            "kinds": [{"icon": src["icon"], "name": src["label"], "pct": j(src["pct"]),
+                       "amount": whole(src["total"]),
+                       "split": [{"name": o["name"], "color": o["color"],
+                                  "share": round(o["total"] / src["total"], 4)}
+                                 for o in src.get("owners") or []] if src["total"] else [],
+                       "rows": income_rows(src["transactions"])} for src in sources],
+            "sources": legacy_sources(),
             "projects": income_projects,
         }
 
