@@ -24,7 +24,7 @@
 {% block body_class %}no-fab no-nav{% endblock %}
 
 {% block hero %}
-<div class="hero-top">
+<div class="hero-top project-head">
     <div>
         <a class="stats-nav-btn" id="projectBackLink" aria-label="חזרה לפרויקט" style="margin-inline-end:10px;">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{# Vertex at x=15: the arrow points right. In Hebrew right is "back": the
@@ -55,13 +55,13 @@
    the fourth (deletion) even in a different style, so one settings screen looked
    like four screens pasted together. Now it is one container, and the division
    is done with a dividing line. #}
-<section class="project-settings">
+<section class="project-settings project-form">
 
 <!-- project settings: name, description, target budget, tracked types -->
 <div class="project-settings-block">
     <h2 class="chart-title">פרטי הפרויקט</h2>
 
-    <form class="add-cat-form" id="editProjectForm" novalidate style="margin-top:14px;">
+    <form class="add-cat-form" id="editProjectForm" novalidate>
         <div class="form-group">
             <label class="form-label" for="editProjectName">אייקון ושם</label>
             <div class="add-cat-row">
@@ -76,11 +76,12 @@
         </div>
         <div class="form-group">
             <label class="form-label" for="editProjectBudget" id="editProjectBudgetLabel"></label>
-            <div class="amount-input-wrap">
-                <span class="amount-currency">₪</span>
-                <input class="form-input amount-input" type="number" inputmode="numeric" id="editProjectBudget" min="0" step="1" data-thousands
-                       aria-describedby="budgetTargetHint"
+            {# A plain field and ₪ after it, as in the app #}
+            <div class="project-budget-row">
+                <input class="form-input project-budget-input" type="number" inputmode="numeric" id="editProjectBudget" min="0" step="1" data-thousands
+                       aria-describedby="budgetTargetHint" placeholder="0"
                        value="">
+                <span class="project-currency" aria-hidden="true">₪</span>
             </div>
             {# The field stood without a single word of explanation: two words and a box
                for an amount, without saying whether it is a ceiling, a
@@ -92,15 +93,15 @@
         <div class="form-group">
             <span class="form-label" id="editProjectKindLabel">איזה פרויקט זה?</span>
             <div class="kind-cards" role="radiogroup" aria-labelledby="editProjectKindLabel" id="editProjectKind">
-                <button type="button" class="kind-card" role="radio" data-kind="expense" aria-checked="false">
-                    <span class="kind-card-icon" aria-hidden="true">🧾</span>
-                    <span class="kind-card-name">פרויקט הוצאות</span>
-                    <span class="kind-card-rule">משייכים הוצאות והכנסות</span>
+                <button type="button" class="kind-card" role="radio" data-kind="expense" aria-checked="false"
+                        aria-label="פרויקט הוצאות. להוצאה גדולה שרוצים לעקוב אחריה">
+                    <span class="kind-card-name">הוצאות</span>
+                    <span class="kind-card-text">להוצאה גדולה שרוצים לעקוב אחריה</span>
                 </button>
-                <button type="button" class="kind-card" role="radio" data-kind="savings" aria-checked="false">
-                    <span class="kind-card-icon" aria-hidden="true">🎯</span>
-                    <span class="kind-card-name">פרויקט חיסכון</span>
-                    <span class="kind-card-rule">משייכים רק חיסכון</span>
+                <button type="button" class="kind-card" role="radio" data-kind="savings" aria-checked="false"
+                        aria-label="פרויקט חיסכון. ליעד גדול שחוסכים אליו">
+                    <span class="kind-card-name">חיסכון</span>
+                    <span class="kind-card-text">ליעד גדול שחוסכים אליו</span>
                 </button>
             </div>
             <p class="field-hint" id="editProjectKindLocked" hidden>אי אפשר להחליף בין הוצאות לחיסכון אחרי שיש בפרויקט עסקאות.</p>
@@ -133,15 +134,15 @@
 <!-- ownership: personal / shared -->
 <div class="project-settings-block">
     <h2 class="chart-title">בעלות</h2>
-    <div class="group-row" style="margin-top:14px;">
+    <div class="group-row project-owner-row">
         <div class="group-row-info">
             <p class="group-row-label" id="ownershipLabel"></p>
             <p class="group-row-hint" id="ownershipHint"></p>
         </div>
         {# The change is recorded and sent only on "save changes". The script
            keeps the one button this project has, and removes the other. #}
-        <button type="button" class="btn-sm btn-ghost" id="shareProjectBtn">הפיכה למשותף</button>
-        <button type="button" class="btn-sm btn-ghost" id="unshareProjectBtn" data-others-note="">החזרה לפרויקט אישי</button>
+        <button type="button" class="project-ghost-btn" id="shareProjectBtn">הפיכה למשותף</button>
+        <button type="button" class="project-ghost-btn" id="unshareProjectBtn" data-others-note="">החזרה לפרויקט אישי</button>
     </div>
     <p class="pending-note" id="ownershipPending" hidden></p>
 </div>
@@ -165,8 +166,7 @@
     </h2>
     <div id="projectCatBody" hidden>
 
-    <div class="type-toggle project-cat-tabs" id="projectCatTabs" role="tablist" aria-label="מחלקה"
-         style="margin-top:14px;"></div>
+    <div class="type-toggle project-cat-tabs" id="projectCatTabs" role="tablist" aria-label="מחלקה"></div>
 
     <div id="projectCategoriesArea" class="managing" data-project-id="">
         <ul class="categories-list" id="projectCatList"></ul>
@@ -175,7 +175,7 @@
             <div class="add-cat-row">
                 <input class="form-input emoji-input" type="text" id="newProjectCatIcon" placeholder="🏷" maxlength="2" value="🏷" aria-label="אייקון">
                 <input class="form-input" type="text" id="newProjectCatName" placeholder="שם קטגוריה חדשה" maxlength="30" required aria-label="שם קטגוריה חדשה">
-                <button type="submit" class="btn-sm btn-primary">הוספה</button>
+                <button type="submit" class="project-plain-btn is-primary">הוספה</button>
             </div>
             <p class="form-error" id="addProjectCatError" role="alert"></p>
         </form>
@@ -187,7 +187,7 @@
 
 {# Deleting the project: here, in its settings, since 23.11 (Matan). It opens
    in place and says how many transactions and how much money go with it. #}
-<section class="chart-card project-finish">
+<section class="project-form project-delete-card">
     {# The button used to sit as a ✕ in the project list, one tap away from the
        name and with no context about what is about to be deleted. Here, inside
        the project, you have already seen the amounts and the transactions: it
@@ -198,7 +198,7 @@
             <p class="group-row-label">מחיקת הפרויקט</p>
             <p class="group-row-hint" id="deleteProjectHint"></p>
         </div>
-        <button type="button" class="btn-sm btn-ghost btn-danger-ghost"
+        <button type="button" class="project-ghost-btn is-danger"
                 id="toggleDeleteProjectBtn" aria-expanded="false" aria-controls="deleteProjectForm">מחיקת הפרויקט</button>
     </div>
 
@@ -211,8 +211,8 @@
 
         <p class="form-error" id="deleteProjectError" role="alert"></p>
         <div class="edit-actions">
-            <button class="btn-sm btn-danger" id="confirmDeleteProjectBtn">מחיקת הפרויקט</button>
-            <button class="btn-sm btn-ghost" id="cancelDeleteProjectBtn">ביטול</button>
+            <button class="project-plain-btn is-danger" id="confirmDeleteProjectBtn">מחיקת הפרויקט</button>
+            <button class="project-plain-btn" id="cancelDeleteProjectBtn">ביטול</button>
         </div>
     </div>
     </div>
@@ -230,7 +230,6 @@
 </div>
 </div>
 
-<template id="tplLock">{{ ui_icon('lock') }}</template>
 <template id="tplCatTab"><button type="button" class="toggle-btn" role="tab" aria-selected="false"></button></template>
 
 {% endblock %}

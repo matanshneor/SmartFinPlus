@@ -121,11 +121,15 @@ def test_an_overrun_reads_the_same_either_way():
 def test_a_closed_month_shows_the_sentence_without_a_bar():
     """Matan (13.10): "the line isn't useful and isn't informative": only the
     sentence. In a month that ended the sentence still says how much went out
-    against the budget, so you can look back."""
+    against the budget, so you can look back.
+
+    Since 16.12 the site is the app's month tab, whose `LegendRow` draws a 5px
+    bar under the name and the sentence under the bar: the bar is back, the
+    sentence and its past tense stay."""
     view = _render(_breakdown(spent=1500), is_current=False)
-    tpl = _PAGE[_PAGE.index('<div class="cat-budget">'):]
-    tpl = tpl[:tpl.index("</div>")]
-    assert "cat-budget-track" not in tpl and "cat-budget-fill" not in tpl
+    tpl = _PAGE[_PAGE.index('<span class="cat-budget">'):]
+    tpl = tpl[:tpl.index("</template>")]
+    assert tpl.index('class="cat-budget-bar"') < tpl.index('class="cat-budget-text"')
     assert _budget_text(view) == "₪1,500 מתוך תקציב של ₪2,000"
 
 

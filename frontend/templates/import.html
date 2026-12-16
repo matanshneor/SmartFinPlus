@@ -5,8 +5,9 @@
 {# Importing from the card company (Matan, 31.10): upload the transaction
    statement file, see a suggested category and a mark on what already exists,
    and confirm. Without the floating +: it is "add a transaction", and has no
-   meaning in the middle of an import. #}
-{% block body_class %}no-fab{% endblock %}
+   meaning in the middle of an import. Since Ivory (15.12) no bottom bar either:
+   in the app the import is a screen of its own, left by its back button. #}
+{% block body_class %}no-fab no-nav{% endblock %}
 
 {% block hero %}
 <div class="hero-top">

@@ -30,17 +30,20 @@ settingsHeaders.forEach(function (header) {
         const isOpen = group.classList.toggle('open');
         header.setAttribute('aria-expanded', isOpen);
         if (!isOpen) return;
-        let closedAbove = false;
         settingsHeaders.forEach(function (other) {
             const otherGroup = other.closest('.settings-group');
             if (otherGroup === group || !otherGroup.classList.contains('open')) return;
             otherGroup.classList.remove('open');
             other.setAttribute('aria-expanded', 'false');
-            if (otherGroup.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING) closedAbove = true;
         });
-        // An open box above it closed: the page jumped and the new box escaped upwards.
-
-        if (closedAbove) group.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        // A box that opens comes up to the top of the screen, 16px under it,
+        // with what it holds below it, as the app's `flip` does (Matan, 9.12:
+        // it used to open where it stood, often half below the fold). Once the
+        // layout has settled: a box above it may have closed and moved it.
+        setTimeout(function () {
+            const at = group.getBoundingClientRect().top + window.scrollY - 16;
+            window.scrollTo({ top: Math.max(0, at), behavior: 'smooth' });
+        }, 60);
         // Opens with a slide (motion round, 7.10). Only the opening: the group
         // closing above closes right away, otherwise the scroll to the new one is
         // calculated while the page is still moving
@@ -513,10 +516,11 @@ function pickedIcon() {
     const on = catSheetGrid.querySelector('.onboarding-icon-btn.active');
     return on ? on.dataset.icon : NO_ICON;
 }
-// Editing: "save" waits for a change (Matan, 13.10). Adding: always ready.
+// Editing: "save" waits for a change (Matan, 13.10). Adding waits for a name,
+// as in the app (`sheetCanSave`, Matan, 15.12).
 function syncCatSheetSave() {
-    if (!sheetRow) { catSheetSave.disabled = false; return; }
     const name = catSheetName.value.trim();
+    if (!sheetRow) { catSheetSave.disabled = !name; return; }
     catSheetSave.disabled = !name || (name === sheetRow.dataset.name && pickedIcon() === sheetRow.dataset.icon);
 }
 
@@ -592,6 +596,7 @@ document.addEventListener('click', function (e) {
     const btn = e.target.closest('#categoriesArea .edit-cat-btn');
     if (btn) openCatSheet(btn.closest('.category-row'), btn);
 });
+document.getElementById('catSheetX').addEventListener('click', closeCatSheet);
 catSheet.addEventListener('click', function (e) {
     if (e.target === catSheet) { closeCatSheet(); return; }
     const b = e.target.closest('.onboarding-icon-btn');
@@ -1456,6 +1461,7 @@ attrSwitches.forEach(function (sw) {
         if (cur) cur.focus({ preventScroll: true });
     });
     document.getElementById('memberColorClose').addEventListener('click', close);
+    document.getElementById('memberColorX').addEventListener('click', close);
     sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) close(); });
 
@@ -1544,32 +1550,10 @@ attrSwitches.forEach(function (sw) {
     else window.addEventListener('load', function () { requestAnimationFrame(open); });
 })();
 
-// ── Confirmation before signing out (Matan, 12.10) ──
-// "Sign out" at the bottom of settings signed out with one tap. The form stays
-// POST (protection from another site; see the note in the template); only the
-// submission waits for confirmation.
-
-(function () {
-    const form = document.querySelector('form.logout-form');
-    if (!form) return;
-    let confirmed = false;
-    form.addEventListener('submit', function (e) {
-        if (confirmed) return;
-        e.preventDefault();
-        window.appConfirm({
-            title: 'להתנתק?',
-            message: 'להתנתק מ-SmartFin+\u200e בטלפון הזה?',
-            confirmText: 'התנתקות',
-            cancelText: 'ביטול',
-            danger: false,
-        }).then(function (ok) {
-            if (!ok) return;
-            confirmed = true;
-            form.submit();
-        });
-    });
-})();
-
+// ── Signing out: one tap, as in the app (Matan, 15.12: "the site exactly like
+// the app"). Until then the site asked "להתנתק?" first (12.10); the app's
+// settings sign out at once. The form stays POST (protection from another
+// site; see the note in the template).
 
 // ── "Save" is enabled only when something changed (Matan, 13.10) ──
 // In every edit form in settings: disabled when everything matches the saved
@@ -1780,11 +1764,12 @@ function fillAccount(a, color) {
         if (o.current) btn.classList.add('is-current');
         btn.dataset.member = color.member;
         btn.dataset.color = o.idx;
-        btn.setAttribute('aria-pressed', o.current ? 'true' : 'false');
+        btn.setAttribute('aria-checked', o.current ? 'true' : 'false');
         btn.disabled = o.taken;
-        const swatch = slot(btn, 'swatch');
-        swatch.classList.add('owner-' + o.idx);
-        if (o.current) swatch.appendChild(make('b', '', '✓'));
+        // A card with my name tag in its colour, the chosen one framed in it
+        // (`member-color.tsx`); the swatch beside it went (Matan, 15.12)
+        // (its frame takes the tag's colour from `currentColor`)
+        btn.classList.add('owner-' + o.idx);
         const name = slot(btn, 'name');
         name.classList.add('owner-' + o.idx);
         name.textContent = o.name;

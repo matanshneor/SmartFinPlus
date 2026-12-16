@@ -14,6 +14,9 @@
 
 {% block title %}SmartFin+&lrm; – פרויקט{% endblock %}
 
+{# A screen stacked over the tabs, as the app's (`app/project/[id].tsx`, 16.12):
+   on a phone no tab bar, only the gold + (back is the arrow at the top) #}
+{% block body_class %}stacked-screen{% endblock %}
 {% block soft_reload %} data-soft-reload{% endblock %}
 
 {% block hero %}
@@ -34,16 +37,19 @@
     </div>
 </div>
 
+{# The numbers on the top, as the app draws them (`project/[id].tsx`, Matan
+   15.12): the net in the middle with no box, the totals as plain columns
+   between hairlines, and the bar with its sentence under it #}
 <div class="project-net" id="projectNet" hidden>
-    <p class="kpi-label">עלות / שווי הפרויקט</p>
+    <p class="project-net-label">עלות / שווי הפרויקט</p>
     <p class="project-net-value" id="projectNetValue"></p>
 </div>
-<div class="hero-totals" id="projectTotals" hidden></div>
-<div class="hero-bar" id="projectBar" hidden>
-    <div class="balance-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-        <div class="balance-bar-fill"></div>
+<div class="project-cols" id="projectTotals" hidden></div>
+<div class="project-bar" id="projectBar" hidden>
+    <div class="project-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+        <div class="project-bar-fill"></div>
     </div>
-    <div class="balance-bar-legend"><span></span></div>
+    <p class="project-bar-text"></p>
 </div>
 {% endblock %}
 
@@ -62,9 +68,12 @@
 
 <div id="projectBody" hidden>
 
+{# The mark drawn on its own, as in the app: a ✓ at the start of a sentence
+   lands at its end in a right-to-left line #}
 <div class="project-archived-banner" id="projectArchived" role="status" hidden>
-    <span>✓ הפרויקט הסתיים</span>
-    <button type="button" class="btn-sm btn-ghost" data-archived="false" data-slot="archive">פתיחה מחדש</button>
+    <span class="project-archived-mark" aria-hidden="true">✓</span>
+    <span class="project-archived-text">הפרויקט הסתיים</span>
+    <button type="button" class="project-small-btn" data-archived="false" data-slot="archive">פתיחה מחדש</button>
 </div>
 {# "Project finished?": built from `tplQuiet` only when it is due, since
    "not now" (core.js) shows any banner it finds that wasn't put off #}
@@ -72,37 +81,35 @@
 
 <div id="projectCharts"></div>
 
-<section class="chart-card">
+<section class="chart-card project-tx-card">
     <h2 class="chart-title" id="projectTxTitle"></h2>
     <div role="group" class="cat-tx-list cat-tx-list-standalone" id="projectTxList"></div>
-    <button type="button" class="btn-sm btn-ghost show-all-tx" id="showAllProjectTx" hidden
+    <button type="button" class="project-show-all" id="showAllProjectTx" hidden
             aria-expanded="false" aria-controls="projectTxList" data-less="הצגה מקוצרת"></button>
-    <div class="empty-state" id="projectTxEmpty" hidden>
-        {{ empty_illus("target") }}
-        <p class="empty-text">עדיין אין עסקאות בפרויקט הזה</p>
-        <p class="empty-sub" id="projectTxEmptySub"></p>
+    <div class="project-tx-empty" id="projectTxEmpty" hidden>
+        <p class="project-tx-empty-text">עדיין אין עסקאות בפרויקט הזה</p>
+        <p class="project-tx-empty-sub" id="projectTxEmptySub"></p>
     </div>
 </section>
 
 <section class="chart-card project-finish" id="projectFinish" hidden>
-    <div class="group-row">
-        <div class="group-row-info">
-            <p class="group-row-label">סיום הפרויקט</p>
-            <p class="group-row-hint">יוצא מהרשימה ומטופס ההוספה. העסקאות והסכומים נשמרים, ואפשר להחזיר אותו.</p>
-        </div>
-        <button type="button" class="btn-sm btn-ghost" data-archived="true" data-slot="archive">הפרויקט הסתיים</button>
+    <div class="project-finish-info">
+        <p class="project-finish-label">סיום הפרויקט</p>
+        <p class="project-finish-hint">יוצא מהרשימה ומטופס ההוספה. העסקאות והסכומים נשמרים, ואפשר להחזיר אותו.</p>
     </div>
+    <button type="button" class="project-small-btn" data-archived="true" data-slot="archive">הפרויקט הסתיים</button>
 </section>
 
 </div>
 </div>
 
-<template id="tplPersonalBadge"><span class="hero-badge">אישי</span></template>
+{# "אישי" beside the name, in small muted words (no pill), as in the app #}
+<template id="tplPersonalBadge"><span class="project-personal">אישי</span></template>
 
 <template id="tplKpiChip">
-    <div class="kpi-chip">
-        <p class="kpi-label" data-slot="label"></p>
-        <p class="kpi-value" data-slot="value"></p>
+    <div class="project-col">
+        <p class="project-col-label" data-slot="label"></p>
+        <p class="project-col-value" data-slot="value"></p>
     </div>
 </template>
 
@@ -110,8 +117,8 @@
     <div class="project-quiet-banner" role="status">
         <span data-slot="text"></span>
         <span class="project-quiet-actions">
-            <button type="button" class="btn-sm btn-primary" data-archived="true" data-slot="archive">הסתיים</button>
-            <button type="button" class="btn-sm btn-ghost" data-quiet-later>לא עכשיו</button>
+            <button type="button" class="project-small-btn is-primary" data-archived="true" data-slot="archive">הסתיים</button>
+            <button type="button" class="project-small-btn" data-quiet-later>לא עכשיו</button>
         </span>
     </div>
 </template>

@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{# The top of the screen: its height group (Ivory, `.page-hero` in style.css) #}
+{% block body_class %}top-tall{% endblock %}
 
 {# The home page that loads its own data (the frontend/backend split).
 
@@ -40,19 +42,17 @@
     </div>
     <p class="hero-start-hint">בייבוא: קובץ האקסל או ה-PDF של דף החיוב, וכל החודש נכנס בכמה דקות</p>
 </section>
-<section class="hero-balance" id="homeBalance" aria-label="מאזן החודש" hidden>
-    <p class="hero-label" id="homeBalanceLabel"></p>
-    <p class="hero-amount" id="homeBalanceAmount"></p>
-    <p class="hero-sub" id="homeBalanceSub"></p>
-    <div class="hero-bar" id="homeBar" hidden>
-        <div class="balance-bar-track balance-bar-split" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-            <div class="balance-bar-fill spent"></div>
-            <div class="balance-bar-fill saved"></div>
-        </div>
-        <div class="balance-bar-legend">
-            <span data-slot="spent"><span class="bar-key spent"></span></span>
-            <span data-slot="saved"><span class="bar-key saved"></span></span>
-        </div>
+{# The balance as the app draws it (`Balance` in `(tabs)/index.tsx`, Matan,
+   7.12): "נשאר החודש", the amount in the top's ink, and a bar in three parts,
+   each with its word and share under it. The words are `balanceView` in the
+   app's `lib/home.ts`, built by `home.js` #}
+<section class="hero-balance home-balance" id="homeBalance" aria-label="מאזן החודש" hidden>
+    <p class="home-balance-title" id="homeBalanceLabel"></p>
+    <p class="home-balance-amount" id="homeBalanceAmount"></p>
+    <p class="home-balance-sub" id="homeBalanceSub"></p>
+    <div class="home-bar" id="homeBar" hidden>
+        <div class="home-bar-track" aria-hidden="true"></div>
+        <div class="home-bar-legend"></div>
     </div>
 </section>
 {% endblock %}
@@ -71,63 +71,51 @@
 
 <div id="homeBody" hidden>
 
+{# The month's three totals: plain columns between hairlines, no card and no
+   icons (Ivory, `Stat` in the app's `(tabs)/index.tsx`). A tap opens the month
+   at the type's breakdown #}
 <section class="summary-cards" id="homeCards" aria-label="סיכום חודשי" hidden>
     <a class="summary-card income" href="{{ url_for('month_view') }}#income-breakdown">
-        <div class="card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
-            </svg>
-        </div>
         <p class="card-label">הכנסות</p>
         <p class="card-amount" data-slot="income"></p>
     </a>
-
     <a class="summary-card expense" href="{{ url_for('month_view') }}#expense-breakdown">
-        <div class="card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
-            </svg>
-        </div>
         <p class="card-label">הוצאות</p>
         <p class="card-amount" data-slot="expense"></p>
     </a>
-
     <a class="summary-card savings" href="{{ url_for('month_view') }}#savings-breakdown">
-        <div class="card-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/>
-            </svg>
-        </div>
         <p class="card-label">חיסכון</p>
         <p class="card-amount" data-slot="savings"></p>
     </a>
 </section>
 
-{# The announcements, the alerts, the pinned project, the week and what is due
-   this week: each built from its template below, only when there is one #}
-<div id="homeAnnouncements"></div>
-
-{# A family member who joined since the last visit: filled by `js/whats-new.js` #}
+{# A family member who joined since the last visit: filled by `js/whats-new.js`.
+   First of the announcements, as in the app #}
 <div class="member-joined" id="memberJoined" role="status" hidden>
     <span class="member-joined-text"></span>
-    <button type="button" class="member-joined-close" aria-label="סגירה">✕</button>
+    <button type="button" class="member-joined-close" aria-label="סגירה"><svg class="home-x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
 </div>
 
-<div id="homePinned"></div>
-<div id="homeWeek"></div>
-<div id="homeUpcoming"></div>
+{# The announcements, the alerts, the pinned project, the week and what is due
+   this week: each built from its template below, only when there is one #}
+<div id="homeAnnouncements" class="home-slot"></div>
+<div id="homePinned" class="home-slot"></div>
+<div id="homeWeek" class="home-slot"></div>
+<div id="homeUpcoming" class="home-slot"></div>
 
-<section class="transactions-section" id="homeRecent" hidden>
-    <div class="section-header">
-        <h2>עסקאות אחרונות</h2>
-        <a href="{{ url_for('month_view') }}" class="see-all-link">לכל החודש</a>
+{# The recent transactions: one card, its rows divided by a line, each row the
+   face every list of transactions has (`window.sfTxFace`) #}
+<section class="card home-recent" id="homeRecent" aria-labelledby="homeRecentTitle" hidden>
+    <div class="home-recent-head">
+        <h2 class="home-recent-title" id="homeRecentTitle">עסקאות אחרונות</h2>
+        <a href="{{ url_for('month_view') }}" class="see-all-link">לכל החודש <svg class="home-onward" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
     </div>
-    <ul class="transactions-list" id="homeRecentList" aria-label="רשימת עסקאות אחרונות" hidden></ul>
-    <div class="empty-state" id="homeRecentEmpty" hidden>
-        {{ empty_illus("inbox") }}
-        <p class="empty-text">אין עסקאות עדיין החודש</p>
-        <p class="empty-sub">לחצו על + להוספת העסקה הראשונה</p>
-    </div>
+    <div role="group" class="cat-tx-list cat-tx-list-standalone transactions-list" id="homeRecentList" aria-label="רשימת עסקאות אחרונות"></div>
+</section>
+{# Nothing entered yet this month: a card of its own, two lines #}
+<section class="card home-recent-empty" id="homeRecentEmpty" hidden>
+    <p class="home-recent-empty-title">אין עסקאות עדיין החודש</p>
+    <p class="home-recent-empty-sub">לחצו על + להוספת העסקה הראשונה</p>
 </section>
 
 </div>
@@ -148,7 +136,7 @@
     <ul class="recap-lines" data-slot="lines"></ul>
     <button type="button" class="recap-more">לסיכום החודש המלא</button>
 </section>
-<button type="button" class="alert-dismiss recap-close" aria-label="סגירה">✕</button>
+<button type="button" class="alert-dismiss recap-close" aria-label="סגירה"><svg class="home-x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
 </div>
 </template>
 
@@ -171,9 +159,9 @@
         <span class="year-card-title" data-slot="title"></span>
         <span class="year-card-sub">הסיכום השנתי מוכן — לצפייה</span>
     </span>
-    <span class="year-card-arrow" aria-hidden="true">›</span>
+    <span class="year-card-arrow" aria-hidden="true"><svg class="home-onward home-onward-lg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></span>
 </button>
-<button type="button" class="alert-dismiss recap-close" aria-label="סגירה">✕</button>
+<button type="button" class="alert-dismiss recap-close" aria-label="סגירה"><svg class="home-x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
 </div>
 </template>
 
@@ -183,7 +171,7 @@
     <a class="alert-card">
         <span class="alert-text" data-slot="text"></span>
     </a>
-    <button type="button" class="alert-dismiss" aria-label="הבנתי — להסתיר עד סוף החודש">✕</button>
+    <button type="button" class="alert-dismiss" aria-label="הבנתי — להסתיר עד סוף החודש"><svg class="home-x" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></button>
     </div>
 </template>
 
@@ -195,7 +183,7 @@
         <span class="pinned-project-sub" data-slot="line"></span>
         <span class="project-tile-bar" aria-hidden="true" data-slot="bar"><span></span></span>
     </span>
-    <button type="button" class="project-tile-add" data-slot="add">＋</button>
+    <button type="button" class="project-tile-add" data-slot="add"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
 </div>
 </template>
 
@@ -223,25 +211,23 @@
             </li>
 </template>
 
+{# A recent transaction: the face of every list of transactions (`tplTxRow` on
+   the month page), with the edit sheet's `data-*` set by `home.js` #}
 <template id="tplRecentRow">
-        <li class="transaction-item">
-            <div class="tx-head" role="button" tabindex="0" aria-haspopup="dialog">
-                <div class="tx-icon">
-                    <span class="tx-emoji" data-slot="icon"></span>
-                </div>
-                <div class="tx-details">
-                    <p class="tx-name" data-slot="name"></p>
-                    <p class="tx-meta" data-slot="meta"></p>
-                </div>
-                <div class="tx-side">
-                    <div class="tx-amount-row">
-                    <span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true" data-slot="receipt">{{ ui_icon("receipt") }}</span>
-                    <p class="tx-amount" data-slot="amount"></p>
-                    </div>
-                    <span class="owner-pill" data-slot="owner"></span>
-                </div>
-            </div>
-        </li>
+    <div class="cat-tx-row tx-face" role="button" tabindex="0" aria-haspopup="dialog">
+        <span class="tx-icon" aria-hidden="true"><span class="tx-emoji" data-slot="icon"></span></span>
+        <span class="tx-details" aria-hidden="true">
+            <span class="tx-name" data-slot="name"></span>
+            <span class="tx-meta" data-slot="meta"></span>
+        </span>
+        <span class="tx-side" aria-hidden="true">
+            <span class="tx-amount-row">
+                <span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true" data-slot="receipt">{{ ui_icon("receipt") }}</span>
+                <span class="tx-amount" data-slot="amount"></span>
+            </span>
+            <span class="owner-pill owner-pill-sm" data-slot="owner"></span>
+        </span>
+    </div>
 </template>
 
 {% endblock %}

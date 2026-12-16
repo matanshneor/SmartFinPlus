@@ -318,9 +318,10 @@ def test_nothing_in_the_fixed_page_belongs_to_a_project():
 
 def test_what_the_other_scripts_hold_on_to_is_in_the_fixed_page():
     """`core.js` (pin, finish, "not now"), `transactions.js` (+, editing a row),
-    the show-all button and the styles all find the page by these."""
+    the show-all button and the styles all find the page by these. The
+    totals and the bar are the app's Ivory columns and bar since 15.12."""
     for hook in ('id="sfPageProject"', 'id="projectTxList"', 'id="showAllProjectTx"', 'class="project-net"',
-                 'class="hero-totals"', 'class="balance-bar-track"', 'class="project-archived-banner"',
+                 'class="project-cols"', 'class="project-bar-track"', 'class="project-archived-banner"',
                  'class="project-quiet-banner"', "data-quiet-later", "project-pin-btn", 'class="cat-tx-row tx-face"',
                  'class="legend-item-wrap"', 'class="doughnut-wrap"', "cat-tx-list-standalone", "data-less=",
                  "project-finish", "data-soft-reload"):

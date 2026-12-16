@@ -137,8 +137,9 @@
             // `null`: the current month, which is the default and says so
             default_month: cal.is_current ? null : cal.key,
             subtitle: cal.is_current ? 'החודש הנוכחי' : null,
-            back: cal.is_current ? null : { href: '/month', older: cal.is_future,
-                                            text: cal.is_future ? '→ חזרה לחודש הנוכחי' : 'חזרה לחודש הנוכחי ←' },
+            // The words alone, as the app's month tab says them (16.12): the
+            // way back is told by where the month slides in from
+            back: cal.is_current ? null : { href: '/month', older: cal.is_future, text: 'חזרה לחודש הנוכחי' },
             prev: monthHref(cal.prev),
             next: monthHref(cal.next),
             // "סיכום החודש": only a month that has ended

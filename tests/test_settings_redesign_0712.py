@@ -24,18 +24,16 @@ def _last(selector):
     return _CSS[start:_CSS.index("}", start)]
 
 
-def test_the_page_has_no_dark_header():
-    """The title sits on the page's own colour, in the text colour, so it works
-    in light and in dark. The body must drop the dark layer the other pages
-    paint behind the clock, or a dark band stays above the title."""
+def test_the_page_has_the_top_of_every_screen():
+    """7.12: no dark header, the title on the page's own colour. Since Ivory
+    (15.12) settings have the light top of every screen again, as the app's
+    `settings.tsx` (`Top`): as tall as the title, 14px under it, 12px to the
+    first card. Nothing here takes the top's colour away."""
     hero = _rule("body.settings-page .page-hero")
-    assert "background: none;" in hero and "border-bottom: 0;" in hero
-    assert "color: var(--color-text);" in _rule("body.settings-page .hero-title")
-    body = _rule("body.settings-page:has(> .page-hero)")
-    assert "background-color: var(--color-bg);" in body and "background-image: none;" in body
-    assert "margin-top: 0;" in _last("body.settings-page .main-content"), "the list no longer overlaps a header"
-    # after the rule it overrides, which has the same weight class
-    assert _CSS.index("body.settings-page:has(> .page-hero) {") > _CSS.index("body:has(> .page-hero) {")
+    assert "margin-bottom: 12px;" in hero and "background" not in hero
+    assert "margin-bottom: 14px;" in _rule("body.settings-page .settings-hero-top")
+    assert "body.settings-page:has(> .page-hero) {" not in _CSS
+    assert "body.settings-page .hero-title {" not in _CSS
 
 
 def test_the_account_is_the_first_card_and_opens_in_place():

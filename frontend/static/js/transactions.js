@@ -1439,7 +1439,7 @@
     (function () {
         const sheet = modalSheetEl;
         if (!sheet) return;
-        const SCRIM = 0.6;                       // the dark backdrop's opacity, as in `.modal-overlay`
+        const SCRIM = 0.5;                       // the backdrop's opacity, as `--scrim` in `.modal-overlay` (the app's)
         const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let y = 0, anim = null, cleanup = 0, g = null;
 
@@ -1447,7 +1447,7 @@
             y = v;
             sheet.style.transform = 'translateY(' + v + 'px)';
             const p = Math.min(Math.max(v / sheet.offsetHeight, 0), 1);
-            overlay.style.backgroundColor = 'rgba(20, 16, 7, ' + (SCRIM * (1 - p)).toFixed(3) + ')';
+            overlay.style.backgroundColor = 'rgba(8, 6, 3, ' + (SCRIM * (1 - p)).toFixed(3) + ')';
         }
         function clearInline() {
             sheet.style.transition = sheet.style.transform = '';
@@ -1841,13 +1841,26 @@
     // update, just a fast partial preview.
 
     function buildPlaceholderTxRow(amount) {
-        const li = document.createElement('li');
-        // No data-id: keeps the temporary row non-interactive (not tappable or
-        // swipeable) as long as it hasn't become a real transaction with an id
-        // from the server: prevents an edit/delete attempt on a "pending" that
-        // doesn't exist in the DB
-
-        li.className = 'transaction-item tx-pending';
+        // The row as every list draws one (`sfTxFace`, Matan 16.12: as home's
+        // "recent" and the app's `RowFace`). No data-id: keeps the temporary
+        // row non-interactive (not tappable or swipeable) as long as it hasn't
+        // become a real transaction with an id from the server: prevents an
+        // edit/delete attempt on a "pending" that doesn't exist in the DB
+        const row = document.createElement('div');
+        row.className = 'cat-tx-row tx-face tx-pending';
+        row.innerHTML =
+            '<span class="tx-icon" aria-hidden="true"><span class="tx-emoji" data-slot="icon"></span></span>' +
+            '<span class="tx-details" aria-hidden="true">' +
+                '<span class="tx-name" data-slot="name"></span>' +
+                '<span class="tx-meta" data-slot="meta"></span>' +
+            '</span>' +
+            '<span class="tx-side" aria-hidden="true">' +
+                '<span class="tx-amount-row">' +
+                    '<span class="receipt-badge" data-slot="receipt"></span>' +
+                    '<span class="tx-amount" data-slot="amount"></span>' +
+                '</span>' +
+                '<span class="owner-pill owner-pill-sm" data-slot="owner"></span>' +
+            '</span>';
 
         const activeCatBtn = categoryGrid.querySelector('.cat-btn.active');
         const icon = activeCatBtn ? (activeCatBtn.querySelector('.cat-emoji') || {}).textContent : '';
@@ -1856,25 +1869,13 @@
 
         const sign = currentType === 'expense' ? '-' : (currentType === 'income' ? '+' : '');
         const desc = txDescription.value.trim();
-
-        li.innerHTML =
-            '<div class="tx-head">' +
-                '<div class="tx-icon ' + currentType + '"><span class="tx-emoji">' + escapeHtml(icon || '📦') + '</span></div>' +
-                '<div class="tx-details">' +
-                    '<p class="tx-name"></p>' +
-                    '<p class="tx-meta"></p>' +
-                '</div>' +
-                '<div class="tx-side"><p class="tx-amount ' + currentType + '"></p></div>' +
-            '</div>';
-        li.querySelector('.tx-name').textContent = name;
         // The day inside the row, as in rows from the server (Matan, 30.9)
-
         const day = txDate.value === todayStr() ? 'היום'
                   : txDate.value === dateStr(-1) ? 'אתמול'
                   : (txDate.value || '').slice(8, 10).replace(/^0/, '') + '.' + (txDate.value || '').slice(5, 7).replace(/^0/, '');
-        li.querySelector('.tx-meta').textContent = day + (desc ? ' · ' + desc : '');
-        li.querySelector('.tx-amount').textContent = sign + '₪' + window.sfMoney(amount);
-        return li;
+        window.sfTxFace(row, { icon: icon || '📦', name: name, when: day, note: desc,
+                               amount: sign + '₪' + window.sfMoney(amount) }, currentType);
+        return row;
     }
 
     // Clearing the amount field's error mark the moment it is fixed (accessibility)
@@ -3161,25 +3162,29 @@
         openEditModal(buildTxFromRow(row), row);
     });
 
-    // ── Swipe on a transaction row: right reveals "edit", left reveals "delete" ──
-    // In addition to the ordinary tap, not instead of it. Works everywhere there
-    // is a transaction row (home page, month page, recurring transactions in
-    // settings, project page).
+    // ── Swipe on a transaction row, as the app's (`ui/SwipeRow.tsx`, the site
+    // like the app, 16.12): one direction only, the row pulled away from the
+    // amount's side, and "מחיקה" and "עריכה" coming in with it from the screen's
+    // left edge. In addition to the ordinary tap, not instead of it. Works on
+    // every list of transactions (home, the month, a project, search). A
+    // recurring row in settings isn't pulled: the app's isn't either
+    // (`settings/Recurring.tsx`); its series is stopped from the edit sheet. ──
 
     (function () {
-        const ROW_SELECTOR = '.transaction-item, .cat-tx-row, .recurring-row';
-        const OPEN_X = 76;    // the open lock distance, matching the width of .swipe-action
-        const THRESHOLD = 42; // where the motion is heading (position + momentum); past this it opens
+        const ROW_SELECTOR = '.transaction-item, .cat-tx-row';
+        const OPEN_X = 148;   // the two buttons together (`ACTIONS_WIDTH` in the app's `lib/swipe.ts`)
+        const AHEAD_MS = 140; // how far ahead a released row is taken to be heading (ms of its speed)
         const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let drag = null;
-        let anim = null;    // { content, cancel }: the spring running now, if any
+        let anim = null;    // { row, cancel }: the spring running now, if any
         let openRow = null; // the row currently open (if any), to close it on a tap elsewhere
 
-        // A recurring transaction row in the settings list: there "remove" stops
-        // the series
-
-        function isSettingsSeriesRow(row) {
-            return row.classList.contains('recurring-row');
+        // Past an end the row follows less and less (`dragged` in `lib/swipe.ts`)
+        function resisted(over) { return (over * OPEN_X * 0.55) / (OPEN_X + 0.55 * over); }
+        function dragged(x) {
+            if (x < 0) return -resisted(-x);
+            if (x > OPEN_X) return OPEN_X + resisted(x - OPEN_X);
+            return x;
         }
 
         function ensureSwipeStructure(row) {
@@ -3190,46 +3195,57 @@
             content.className = 'swipe-content';
             while (row.firstChild) content.appendChild(row.firstChild);
 
-            const editAction = document.createElement('div');
-            editAction.className = 'swipe-action swipe-action-edit';
-            editAction.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg> עריכה';
-
+            // Laid out by the screen's edges (`direction: ltr` in the CSS):
+            // "מחיקה" at the edge, "עריכה" beside it. Hidden from the screen
+            // reader while closed; the edit sheet has both.
+            const actions = document.createElement('div');
+            actions.className = 'swipe-actions';
+            actions.setAttribute('aria-hidden', 'true');
             const deleteAction = document.createElement('div');
             deleteAction.className = 'swipe-action swipe-action-delete';
-            // In settings the swipe stops the series (like the ✕ there) and
-            // doesn't delete, so it isn't called "delete" either
+            deleteAction.textContent = 'מחיקה';
+            const editAction = document.createElement('div');
+            editAction.className = 'swipe-action swipe-action-edit';
+            editAction.textContent = 'עריכה';
+            actions.appendChild(deleteAction);
+            actions.appendChild(editAction);
 
-            deleteAction.textContent = isSettingsSeriesRow(row) ? '✕ הסרה' : '✕ מחיקה';
-
-            row.appendChild(editAction);
-            row.appendChild(deleteAction);
+            row.appendChild(actions);
             row.appendChild(content);
+        }
+
+        // The row at `x` from its place: its content, and the buttons with it
+        function place(row, x) {
+            const content = row.querySelector('.swipe-content');
+            const actions = row.querySelector('.swipe-actions');
+            if (content) content.style.transform = x ? 'translateX(' + x + 'px)' : '';
+            if (actions) actions.style.transform = x ? 'translateX(' + (x - OPEN_X) + 'px)' : '';
         }
 
         function stopAnim() {
             if (anim) { anim.cancel(); anim = null; }
         }
 
-        // Reach `to` on a spring continuing at the finger's velocity (`v`, px/s).
-        // Opening after a flick overshoots a touch (it had momentum); closing
-        // stops smoothly.
-
-        function settleTo(content, from, to, v) {
+        // Reach `to` carrying on from the finger's speed (`v`, px/s), and come
+        // to rest without a bounce: the app's spring (stiffness 320, damping 36)
+        function settleTo(row, from, to, v) {
             stopAnim();
-            if (calm) { content.style.transition = ''; content.style.transform = to ? 'translateX(' + to + 'px)' : ''; return; }
-            content.style.transition = 'none';
-            const paint = function (x) { content.style.transform = 'translateX(' + x + 'px)'; };
-            anim = { content: content, cancel: sfSpring(from, to, v, 0.3, to ? 0.85 : 1, paint, function () {
+            const actions = row.querySelector('.swipe-actions');
+            if (actions) {
+                if (to) actions.removeAttribute('aria-hidden'); else actions.setAttribute('aria-hidden', 'true');
+            }
+            if (calm) { place(row, to); return; }
+            anim = { row: row, cancel: sfSpring(from, to, v, 0.351, 1, function (x) { place(row, x); }, function () {
                 anim = null;
-                content.style.transition = '';
-                if (!to) content.style.transform = '';
+                if (!to) place(row, 0);
             }) };
         }
 
         function closeRow(row) {
-            const content = row.querySelector('.swipe-content');
-            if (anim && anim.content === content) stopAnim();
-            if (content) { content.style.transition = ''; content.style.transform = ''; }
+            if (anim && anim.row === row) stopAnim();
+            place(row, 0);
+            const actions = row.querySelector('.swipe-actions');
+            if (actions) actions.setAttribute('aria-hidden', 'true');
             row.classList.remove('swipe-open');
             if (openRow === row) openRow = null;
         }
@@ -3237,10 +3253,10 @@
         // The structure is built **lazily**, on `touchstart` only (below).
         //
         // Before, it was built for every row on load: `ensureSwipeStructure`
-        // moves every child into a new div and adds two panels, and on the month
-        // page every transaction appears two or three times (breakdown by
+        // moves every child into a new div and adds the panels, and on the
+        // month page every transaction appears two or three times (breakdown by
         // category, "all transactions", project breakdown). A month of 150
-        // transactions was ~350 rows × reparent + three element creations,
+        // transactions was ~350 rows × reparent + element creations,
         // synchronously, on page load, and for no reason, because `touchstart`
         // builds what is touched anyway.
 
@@ -3251,13 +3267,11 @@
             if (!row || !row.dataset.id) return;
             ensureSwipeStructure(row);
 
-            if (drag && drag.row !== row) closeRow(drag.row);
+            // One row stands open at a moment
+            if (openRow && openRow !== row) closeRow(openRow);
 
-            // Touching a row that is already open only closes it (as in most
-            // apps): avoids complicated dragging maths from an open state, and
-            // also prevents opening an edit by mistake from the synthetic click
-            // that will follow this touch
-
+            // Touching a row that is open only puts it back (as the app's),
+            // and the click that follows this touch doesn't open the edit
             if (row.classList.contains('swipe-open')) {
                 closeRow(row);
                 justSwiped = true;
@@ -3269,10 +3283,9 @@
             const touch = e.touches[0];
             drag = {
                 row: row,
-                content: row.querySelector('.swipe-content'),
                 startX: touch.clientX,
                 startY: touch.clientY,
-                deltaX: 0,
+                x: 0,
                 dragging: false,
                 samples: [{ t: e.timeStamp, p: touch.clientX }],
             };
@@ -3284,23 +3297,16 @@
             const dx = touch.clientX - drag.startX;
             const dy = touch.clientY - drag.startY;
             if (!drag.dragging) {
-                if (Math.abs(dx) < 8) return;
-                if (Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // vertical scroll: not a swipe
+                if (Math.abs(dx) <= 8) return;
+                // Sideways only: up and down belongs to the list
+                if (Math.abs(dx) <= Math.abs(dy) * 1.5) { drag = null; return; }
                 drag.dragging = true;
                 drag.startX += dx > 0 ? 8 : -8;    // without the 8-pixel jump of the decision
-                // Without the CSS delay: the row moves with the finger, not 0.2
-                // seconds after it
-
-                if (anim && anim.content === drag.content) stopAnim();
-                drag.content.style.transition = 'none';
+                if (anim && anim.row === drag.row) stopAnim();
             }
-            // Up to the button width, one to one; past it, resistance that grows
-            // gradually, instead of a wall at 100 pixels
-
             const raw = touch.clientX - drag.startX;
-            const over = Math.abs(raw) - OPEN_X;
-            drag.deltaX = over <= 0 ? raw : Math.sign(raw) * (OPEN_X + sfRubber(over, drag.row.offsetWidth));
-            drag.content.style.transform = 'translateX(' + drag.deltaX + 'px)';
+            drag.x = dragged(raw);
+            place(drag.row, drag.x);
             drag.samples.push({ t: e.timeStamp, p: touch.clientX });
             if (drag.samples.length > 6) drag.samples.shift();
             // The page doesn't scroll under the row while it is swiped (Matan,
@@ -3312,7 +3318,7 @@
 
         document.addEventListener('touchend', function (e) {
             if (!drag) return;
-            const { row, content, deltaX, dragging, samples } = drag;
+            const { row, x, dragging, samples } = drag;
             if (dragging) {
                 // Prevents opening an edit from the synthetic click the browser
                 // may fire after the touch. Browsers usually don't fire a click
@@ -3321,28 +3327,18 @@
 
                 justSwiped = true;
                 setTimeout(function () { justSwiped = false; }, 400);
-            }
-            // The decision by **where the motion is heading**: a short fast flick
-            // opens, and a long drag that comes back doesn't. The direction is
-            // that of the point it ends up at.
-
-            const v = dragging ? sfVelocity(samples, e.timeStamp) : 0;
-            const aim = deltaX + sfProject(v, 0.99);
-            // A drag to one side and a flick back to the other: changing your
-            // mind: it closes, it doesn't open the other way
-
-            if (dragging && Math.abs(aim) > THRESHOLD && (aim > 0) === (deltaX > 0)) {
-                const openDir = aim > 0 ? 'right' : 'left';
-                content.dataset.openDir = openDir;
-                row.classList.add('swipe-open');
-                openRow = row;
-                settleTo(content, deltaX, openDir === 'right' ? OPEN_X : -OPEN_X, v);
-            } else if (dragging) {
-                row.classList.remove('swipe-open');
-                if (openRow === row) openRow = null;
-                settleTo(content, deltaX, 0, v);
-            } else {
-                closeRow(row);
+                // The decision by **where the motion is heading** (`settlesOpen`):
+                // a short fast flick opens, and a long drag that comes back doesn't
+                const v = sfVelocity(samples, e.timeStamp);
+                if (x + v / 1000 * AHEAD_MS > OPEN_X / 2) {
+                    row.classList.add('swipe-open');
+                    openRow = row;
+                    settleTo(row, x, OPEN_X, v);
+                } else {
+                    row.classList.remove('swipe-open');
+                    if (openRow === row) openRow = null;
+                    settleTo(row, x, 0, v);
+                }
             }
             drag = null;
         });
@@ -3383,19 +3379,25 @@
                 if (document.querySelector('#modalOverlay.open, .confirm-overlay.open, .whats-new')) return;
                 ensureSwipeStructure(row);
                 const content = row.querySelector('.swipe-content');
-                if (!content) return;
+                const actions = row.querySelector('.swipe-actions');
+                if (!content || !actions) return;
                 done = true;
                 if (watcher) watcher.disconnect();
                 try { localStorage.setItem(KEY, '1'); } catch (e) { /* shown anyway */ }
                 let cancelled = false;
-                const cancel = function () { cancelled = true; content.style.transition = ''; content.style.transform = ''; };
+                const both = [content, actions];
+                const cancel = function () {
+                    cancelled = true;
+                    both.forEach(function (el) { el.style.transition = ''; });
+                    place(row, 0);
+                };
                 document.addEventListener('touchstart', cancel, { once: true, passive: true });
-                content.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-                content.style.transform = 'translateX(' + OPEN_X + 'px)';
+                both.forEach(function (el) { el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)'; });
+                place(row, OPEN_X);
                 setTimeout(function () {
                     if (cancelled) return;
-                    content.style.transform = '';
-                    setTimeout(function () { if (!cancelled) content.style.transition = ''; }, 500);
+                    place(row, 0);
+                    setTimeout(function () { if (!cancelled) both.forEach(function (el) { el.style.transition = ''; }); }, 500);
                 }, 1100);
             }
             // The lists sit below the fold: the hint waits for the first row that
@@ -3422,8 +3424,8 @@
             window.addEventListener('sf:refreshed', function () { setTimeout(watch, 300); });
         })();
 
-        // A tap on a revealed panel: the same existing flows (edit/delete), with
-        // no duplicated code
+        // A tap on a revealed button: the row goes back, and then the same
+        // flows as the edit sheet's (edit/delete), with no duplicated code
 
         document.addEventListener('click', function (e) {
             const editBtn = e.target.closest('.swipe-action-edit');
@@ -3436,20 +3438,11 @@
             const delBtn = e.target.closest('.swipe-action-delete');
             if (delBtn) {
                 const row = delBtn.closest(ROW_SELECTOR);
-                // In settings: the same series stop as the ✕ on the same row.
-                // Until now the swipe went to `DELETE /api/transactions` and
-                // deleted the series' first transaction, or all of it, from a row
-                // whose ✕ promises "everything already recorded will stay".
-
-                if (isSettingsSeriesRow(row)) {
-                    stopSeriesFromSettings(row, function () { closeRow(row); });
-                    return;
-                }
+                closeRow(row);
                 const swiped = buildTxFromRow(row);
                 confirmDelete(swiped).then(function (ok) {
-                    if (!ok) { closeRow(row); return; }
+                    if (!ok) return;
                     deleteWithUndo(swiped, row, function (msg) {
-                        closeRow(row);
                         window.showToast(msg, 'error');
                     });
                 });

@@ -51,9 +51,9 @@ def test_no_savings_is_one_row_with_add():
     assert _render([_tx("expense")])["savings"] is None
     assert "if (!sav) return first('tplEmptySavings');" in _JS
     row = _row("tplEmptySavings")
-    # A line icon, not 💰 (design pass, 11.11)
+    # The words alone, as the app's `EmptyRow` (16.12): no icon, no emoji
     assert '<div class="empty-row" id="savings-breakdown">' in row
-    assert "ui_icon('coins')" in row and "אין חיסכון החודש" in row
+    assert "ui_icon(" not in row and "💰" not in row and "אין חיסכון החודש" in row
     assert 'data-add-type="savings"' in row and "+ הוספה" in row
     assert "אין הפרשות לחיסכון החודש" not in row     # not the old empty card
 
@@ -63,7 +63,7 @@ def test_no_income_is_one_row_with_add():
     assert "if (!inc) return first('tplEmptyIncome');" in _JS
     row = _row("tplEmptyIncome")
     assert '<div class="empty-row" id="income-breakdown">' in row
-    assert "ui_icon('wallet')" in row and "אין הכנסות החודש" in row and 'data-add-type="income"' in row
+    assert "ui_icon(" not in row and "אין הכנסות החודש" in row and 'data-add-type="income"' in row
 
 
 def test_a_type_with_data_keeps_its_card():

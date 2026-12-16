@@ -221,8 +221,9 @@ def test_the_name_and_description_survived():
 # ─── Inside the project: the amount and deletion ─────────────────────────────
 
 def test_the_project_page_still_shows_the_totals(project_client):
-    """This is where the amount moved to."""
-    assert 'class="hero-totals"' in screen_page("project_detail")
+    """This is where the amount moved to. Since 15.12 as the app's plain
+    columns on the top (`project/[id].tsx`)."""
+    assert 'class="project-cols"' in screen_page("project_detail")
     chips = project_api(project_client)["hero"]["chips"]
     assert {"label": "סה״כ הוצאות", "value": "₪1,686", "kind": "expense", "countup": 1686} in chips
 
@@ -258,8 +259,9 @@ def test_finishing_stays_on_the_project_page(project_client):
 
 
 def test_a_finished_project_can_still_be_deleted():
-    """In the settings, which a finished project has too."""
-    block = _EDIT[_EDIT.index('class="chart-card project-finish"'):]
+    """In the settings, which a finished project has too. Its own card under
+    the form, as the app's (15.12)."""
+    block = _EDIT[_EDIT.index('class="project-form project-delete-card"'):]
     block = block[:block.index("</section>")]
     assert "project.archived" not in block, "deletion doesn't depend on the project's state"
 
@@ -372,8 +374,10 @@ def test_a_project_that_is_already_gone_deletes_no_files(project, monkeypatch):
 # looked like four screens glued together.
 
 def test_the_management_page_is_one_container():
-    """One card, not four."""
-    assert 'class="project-settings"' in _EDIT
+    """One card, not four. Since 16.12 the card is the app's (`project-edit/[id].tsx`:
+    one `cardStyle` box holding details, ownership and categories), so the
+    container also carries the form card's class."""
+    assert 'class="project-settings project-form"' in _EDIT
     assert 'class="chart-card"' not in _EDIT, \
         "there is still a separate card: the gap between them comes back"
 
@@ -389,7 +393,7 @@ def test_every_section_became_a_block_inside_it():
 def test_the_sections_are_separated_by_a_line_and_not_by_a_gap():
     """"One continuous menu with separations between them": the line is the
     separation."""
-    body = _EDIT[_EDIT.index('class="project-settings"'):]
+    body = _EDIT[_EDIT.index('class="project-settings project-form"'):]
     dividers = body.count('class="group-divider"')
 
     assert dividers == 2, f"{dividers} dividers between 3 parts"
@@ -398,8 +402,10 @@ def test_the_sections_are_separated_by_a_line_and_not_by_a_gap():
 def test_the_container_carries_the_card_styling_now():
     """If the container doesn't carry a background and border, the four parts simply
     float on the background."""
+    # The card is `.project-form` (16.12: the app's card, 18px corners and a thin
+    # edge); `.project-settings` sits on the same element (see above)
     css = (_ROOT / "frontend/static/css/style.css").read_text(encoding="utf-8")
-    rule = css[css.index(".project-settings {"):]
+    rule = css[css.index(".project-form {"):]
     rule = rule[:rule.index("}")]
 
     for prop in ("background", "border", "border-radius"):
@@ -410,8 +416,10 @@ def test_the_dividers_reach_the_edges():
     """A line with margins looks like a line inside a paragraph, not like a border
     between two parts."""
     css = (_ROOT / "frontend/static/css/style.css").read_text(encoding="utf-8")
-
-    assert ".project-settings > .group-divider { margin: 0; }" in css
+    # Since 16.12 the app's `Divider`: 18px above and below, and nothing at the
+    # sides, so it runs the card's whole content width
+    m = re.search(r"^\.project-settings > \.group-divider \{[^}]*\bmargin:\s*(\d+)px 0;", css, re.M)
+    assert m and int(m.group(1)) > 0, "the line has no room around it, or margins at its sides"
 
 
 # ─── The settings screen was crowded, and one field in it didn't explain itself ─
@@ -495,14 +503,17 @@ def test_the_plus_button_itself_still_exists():
 
 
 def test_adding_a_category_is_visibly_a_separate_thing():
-    """Without separation, "הוסף" looks like a button of the last category in the list."""
-    rule = _CSS[_CSS.index("#projectCategoriesArea .add-cat-form"):]
-    rule = rule[:rule.index("}")]
+    """Without separation, "הוסף" looks like a button of the last category in the list.
 
-    import re
-    gap = re.search(r"margin-top\s*:\s*(\d+)", rule)
-    assert gap and int(gap.group(1)) >= 12, "no real gap between the list and the form"
-    assert "border-top" in rule, "only a gap: no line separating the list and the form"
+    Since 16.12 as the app draws it (`project-edit/[id].tsx`): every category is
+    its own filled pill, and the add row is fields and a button under the list,
+    10px under it, not a line. A row of fields can't pass for a category's pill."""
+    body = _EDIT[_EDIT.index('id="projectCategoriesArea"'):]
+    assert body.index("</ul>") < body.index('id="addProjectCatForm"'), "the form is inside the list"
+    gap = re.search(r"^#projectCategoriesArea \{[^}]*\bgap:\s*(\d+)px", _CSS, re.M)
+    assert gap and int(gap.group(1)) >= 10, "no real gap between the list and the form"
+    row = _decl(_CSS, "#projectCategoriesArea .category-row,", "background")
+    assert row and "track" in row, "the categories aren't pills: the form would read as one of them"
 
 
 # ─── And the tabs touched the first row below them ───────────────────────────
@@ -534,9 +545,13 @@ def test_the_settings_screen_got_the_same_fix():
 
 
 def test_the_first_row_gets_its_padding_back():
-    for area in ("#projectCategoriesArea", "#categoriesArea"):
-        pad = _decl(_CSS, f"{area} .category-row:first-child", "padding-top")
-        assert pad and int(pad.replace("px", "")) > 0, f"{area}: {pad}"
+    pad = _decl(_CSS, "#categoriesArea .category-row:first-child", "padding-top")
+    assert pad and int(pad.replace("px", "")) > 0, f"#categoriesArea: {pad}"
+    # In a project, since 16.12, the app's rows: each a pill at least 48 tall
+    # with its words centred in it, so the first one can't touch the tabs
+    # (the area's 10px gap stands between them)
+    height = _decl(_CSS, "#projectCategoriesArea .category-row,", "min-height")
+    assert height and int(height.replace("px", "")) >= 48, f"#projectCategoriesArea: {height}"
 
 
 def test_the_new_rule_actually_wins():
@@ -576,7 +591,10 @@ def test_four_colours_always_in_the_same_order():
 def test_new_project_and_ideas_lead_to_their_own_screen():
     """Not a form that opens inside the list: a new screen."""
     assert 'id="newProjectForm"' not in _LIST and "projects.js" not in _LIST
-    assert _LIST.count("url_for('project_new')") == 2
+    # The button up top and the ideas (the app has no separate "first project"
+    # box since 15.12: the button up top starts an empty one)
+    assert _LIST.count("url_for('project_new')") == 1
+    assert 'id="newProjectBtn" href="{{ url_for(\'project_new\') }}"' in _LIST
     assert "url_for('project_new', icon=icon, name=name)" in _LIST
 
 

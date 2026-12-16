@@ -44,10 +44,15 @@ def test_the_box_holds_only_the_number_on_its_right_side():
 
 
 @pytest.mark.parametrize("template", ["project_new.html", "project_edit_view.html"])
-def test_the_project_forms_write_the_sign_before_the_field(template):
+def test_the_project_forms_write_the_sign_after_the_field(template):
+    """As the app's forms (`project-new.tsx`, `project-edit/[id].tsx`, 15.12): a
+    plain field and the ₪ after it, on its left, outside the box."""
     html = (_ROOT / "frontend/templates" / template).read_text(encoding="utf-8")
-    wrap = html[html.index('<div class="amount-input-wrap">'):]
-    assert wrap.index('<span class="amount-currency">₪</span>') < wrap.index("<input")
+    wrap = html[html.index('<div class="project-budget-row">'):]
+    wrap = wrap[:wrap.index("</div>")]
+    assert wrap.index("<input") < wrap.index('<span class="project-currency" aria-hidden="true">₪</span>')
+    rule = _rule(".project-budget-row")
+    assert "display: flex" in rule and "direction" not in rule      # right to left: after it is on its left
 
 
 def test_the_add_window_keeps_its_narrow_field():

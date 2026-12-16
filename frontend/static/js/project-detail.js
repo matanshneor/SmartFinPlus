@@ -71,18 +71,28 @@ function sfProjectCharts(breakdown) {
             type: 'doughnut',
             data: {
                 labels: items.map(d => d.name),
+                // The app's `Donut`: 168px, a 22px ring, square ends, and a 2px
+                // hair of the card between slices only when there are several
                 datasets: [{
                     data:            items.map(d => d.total),
                     backgroundColor: COLORS.slice(0, items.length),
-                    borderColor:     window.sfCharts.surface,
-                    borderWidth:     2,
-                    borderRadius:    4,
-                    spacing:         2,
-                    hoverOffset:     6,
+                    borderWidth:     0,
+                    spacing:         items.length > 1 ? 2 : 0,
+                    hoverOffset:     0,
                 }]
             },
             options: {
-                cutout: '70%',
+                cutout: 168 / 2 - 22,
+                // A touch on a slice opens its category under the ring, as in the app
+                onClick: function (evt, active) {
+                    if (!active.length) return;
+                    const card = ctx.closest('.chart-card');
+                    const row = card && card.querySelectorAll('.legend-item-wrap')[active[0].index];
+                    const head = row && row.querySelector('.legend-item.clickable');
+                    if (!head) return;
+                    if (head.getAttribute('aria-expanded') !== 'true') head.click();
+                    row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                },
                 plugins: {
                     tooltip: {
                         callbacks: {
@@ -171,10 +181,13 @@ function fillHero(view) {
     net.className = 'project-net' + (hero.net && hero.net.kind ? ' ' + hero.net.kind : '');
     byId('projectNetValue').textContent = hero.net ? hero.net.text : '';
 
+    // Equal columns between hairlines: two half and half, four two by two
     const totals = byId('projectTotals');
     totals.style.gridTemplateColumns = 'repeat(' + hero.columns + ', minmax(0, 1fr))';
-    totals.replaceChildren.apply(totals, hero.chips.map(function (c) {
+    totals.replaceChildren.apply(totals, hero.chips.map(function (c, at) {
         const chip = clone('tplKpiChip');
+        if (at % Math.max(1, hero.columns)) chip.firstElementChild.classList.add('has-line');
+        chip.firstElementChild.setAttribute('aria-label', c.label + ': ' + c.value);
         slot(chip, 'label').textContent = c.label;
         const value = slot(chip, 'value');
         value.textContent = c.value;
@@ -182,18 +195,18 @@ function fillHero(view) {
         if (c.countup != null) value.dataset.countup = c.countup;
         return chip;
     }));
-    totals.hidden = false;
+    totals.hidden = !hero.chips.length;
 
     const bar = byId('projectBar');
     bar.hidden = !hero.bar;
     if (hero.bar) {
-        const track = bar.querySelector('.balance-bar-track');
+        const track = bar.querySelector('.project-bar-track');
         track.setAttribute('aria-valuenow', hero.bar.pct);
         track.setAttribute('aria-label', hero.bar.text);
-        const fill = bar.querySelector('.balance-bar-fill');
-        fill.className = 'balance-bar-fill' + (hero.bar.kind ? ' ' + hero.bar.kind : '');
-        fill.style.width = hero.bar.width + '%';
-        bar.querySelector('.balance-bar-legend span').textContent = hero.bar.text;
+        const fill = bar.querySelector('.project-bar-fill');
+        fill.className = 'project-bar-fill' + (hero.bar.kind ? ' ' + hero.bar.kind : '');
+        fill.style.width = Math.min(100, Math.max(0, hero.bar.width)) + '%';
+        bar.querySelector('.project-bar-text').textContent = hero.bar.text;
     }
 }
 

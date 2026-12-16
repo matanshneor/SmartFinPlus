@@ -119,7 +119,10 @@ def test_the_settings_page_offers_the_colors():
     assert "if (!color) { drop('color'); return; }" in tpl
     assert 'id="memberColorOpen"' in mine
     assert 'id="memberColorSheet"' in tpl and '<span class="owner-pill" data-slot="name"></span>' in tpl
-    assert "swatch.classList.add('owner-' + o.idx);" in tpl
+    # Each colour a card with my name tag in it, the chosen one framed in its
+    # colour, as the app's `member-color.tsx` (16.12; there was a swatch beside it)
+    assert "btn.classList.add('owner-' + o.idx);" in tpl and 'role="radio"' in tpl
+    assert "swatch.classList.add('owner-' + o.idx);" not in tpl
     assert "btn.disabled = o.taken;" in tpl
 
 

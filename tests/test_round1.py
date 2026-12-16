@@ -7,6 +7,7 @@ no single-column "לפי בן משפחה" chart.
 """
 import datetime as dt
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -148,17 +149,24 @@ def test_save_does_not_cover_the_last_row_on_iphone():
 # ─── Password and sign-out ──────────────────────────────────────────────
 
 def test_every_password_page_loads_the_eye():
-    for name in ("login.html", "reset_password.html", "settings_view.html"):
+    for name in ("login.html", "reset_password.html"):
         assert "js/password-eye.js" in _read(_T / name), name
+    # Not in settings since 16.12 (Matan: "the site exactly like the app"): the
+    # app's settings fields (`Field` in `(tabs)/settings.tsx`) have no eye, only
+    # its sign-in does (`login.tsx`)
+    assert "js/password-eye.js" not in re.sub(r"\{#.*?#\}", "", _read(_T / "settings_view.html"), flags=re.S)
     eye = _read(_JS / "password-eye.js")
     assert "input.type = show ? 'text' : 'password';" in eye
     assert "autocomplete" not in eye.split("*/", 1)[1]           # don't touch the password manager
 
 
-def test_logging_out_asks_first():
+def test_logging_out_is_one_tap_as_in_the_app():
+    # It asked "להתנתק?" first from 12.10; the app's settings sign out at once
+    # (`onPress={() => { tick(); signOut(); }}`), and the site follows (16.12).
+    # The form stays POST, so another site can't sign anyone out.
     settings = _read(_JS / "settings.js")
-    block = settings[settings.index("// ── Confirmation before signing out"):]
-    assert "window.appConfirm(" in block and "form.submit();" in block
+    assert "// ── Signing out: one tap, as in the app" in settings
+    assert "form.logout-form" not in settings and "'להתנתק?'" not in settings
     assert 'method="POST" action="{{ url_for(\'logout\') }}"' in screen_source("settings")
 
 
@@ -224,7 +232,8 @@ def test_the_sheet_fits_above_the_iphone_keyboard():
     assert "const covered = window.innerHeight - vv.height > 60;" in tx
     assert "overlay.style.setProperty('--sheet-room', Math.round(vv.height) + 'px');" in tx
     assert "vv.addEventListener('resize', fit);" in tx
-    assert "max-height: calc(var(--sheet-room, 100dvh) * 0.96)" in _CSS
+    # up to 10px under the top of what is visible, as the app's sheet (16.12)
+    assert "max-height: calc(var(--sheet-room, 100dvh) - env(safe-area-inset-top, 0px) - 10px)" in _CSS
 
 
 def test_nothing_peeks_out_under_save():
@@ -239,8 +248,11 @@ def test_nothing_peeks_out_under_save():
 
 
 def test_save_ring_does_not_cut_the_field_above():
-    # the 12px ring cut the project field's bottom edge with only 8px between them
-    assert "#modalOverlay label.submit-btn { margin-top: 18px; }" in _CSS
+    # the 12px ring cut the project field's bottom edge with only 8px between
+    # them. Since 16.12 the ring is the app's footer (11px, and a line at 11):
+    # 25px above Save, the app's 14 + 11, so the ring still ends in the gap
+    assert "#modalOverlay label.submit-btn { margin-top: 25px; }" in _CSS
+    assert "0 0 0 11px var(--color-bg-elevated)" in _CSS
 
 
 def test_week_card_names_an_installment():
@@ -340,7 +352,8 @@ def test_installments_have_their_own_list_and_colours_a_swatch():
     assert "heading('h3', 'recurring-part-title' + (s.part.line ? ' has-line' : '')," in st
     assert 'part = {"title": "עסקאות קבועות", "line": False}' in st
     assert 'out["left"] = f"נשארו ₪{format_money(inst[\'left\'])}"' in st
-    assert "swatch.classList.add('owner-' + o.idx);" in st
+    # The colour picker: each choice is a card in its colour (`member-color.tsx`)
+    assert "btn.classList.add('owner-' + o.idx);" in st
     tx = _read(_JS / "transactions.js")
     assert "' · נשארו ₪' + window.sfMoney(editingInstallment.left)" in tx
 
@@ -387,7 +400,7 @@ def test_third_round_of_22_11_shortcuts_one_budget_place_swipe_hint():
     assert "#allTx, #month-projects { scroll-margin-top: calc(104px + env(safe-area-inset-top, 0px)); }" in _CSS
     tx = _read(_JS / "transactions.js")
     assert "const KEY = 'sf_swipe_hint';" in tx
-    assert "content.style.transform = 'translateX(' + OPEN_X + 'px)';" in tx
+    assert "place(row, OPEN_X);" in tx      # the row and its buttons, together (16.12)
 
 
 def test_the_home_hero_is_shorter():

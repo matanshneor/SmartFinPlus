@@ -33,36 +33,61 @@ const make = (tag, cls, text) => {
     return el;
 };
 
+/* The balance as the app's `balanceView` (`lib/home.ts`, Matan, 7.12): words
+ * a first-time visitor understands. With income: what is left, and a bar in
+ * three parts, each with its word and share. In the red: the overrun, with
+ * no minus sign (the title says it) and no "left" part. With no income yet:
+ * what went out, and no bar. The amount is in the top's ink, red only for an
+ * overrun, and it does not count up: the app shows it as it is. */
+function balanceView(b) {
+    const bar = b.bar, red = !!b.deficit;
+    const view = {
+        title: red ? 'חריגה החודש' : bar ? 'נשאר החודש' : b.label,
+        amount: red ? b.amount.replace(/^-/, '') : b.amount,
+        red: red, parts: null,
+    };
+    if (bar) {
+        const spent = bar.spent != null ? bar.spent : bar.spent_width;
+        const saved = bar.saved != null ? bar.saved : bar.saved_width;
+        const left = Math.max(0, 100 - bar.spent_width - bar.saved_width);
+        view.parts = [
+            { kind: 'spent', width: bar.spent_width, text: 'הוצאות ' + spent + '%' },
+            { kind: 'saved', width: bar.saved_width, text: 'חיסכון ' + saved + '%' },
+        ];
+        if (!red) view.parts.push({ kind: 'left', width: left, text: 'נשאר ' + left + '%' });
+    }
+    return view;
+}
+
 function fillHero(view) {
     byId('homeMonth').textContent = view.month_label;
     byId('homeStart').hidden = !view.new_family;
     const box = byId('homeBalance'), b = view.balance;
     box.hidden = !b;
     if (!b) return;
-    byId('homeBalanceLabel').textContent = b.label;
+    const v = balanceView(b);
+    byId('homeBalanceLabel').textContent = v.title;
     const amount = byId('homeBalanceAmount');
-    amount.className = 'hero-amount' + (b.deficit ? ' deficit' : b.surplus ? ' surplus' : '');
-    amount.dataset.countup = b.countup;
-    if (b.deficit) amount.dataset.prefix = '-'; else delete amount.dataset.prefix;
-    amount.textContent = b.amount;
+    amount.className = 'home-balance-amount' + (v.red ? ' deficit' : '');
+    amount.textContent = v.amount;
     byId('homeBalanceSub').textContent = b.sub;
 
     const bar = byId('homeBar');
-    bar.hidden = !b.bar;
-    if (!b.bar) return;
-    const track = bar.querySelector('.balance-bar-track');
-    track.setAttribute('aria-valuenow', b.bar.spent);
-    track.setAttribute('aria-label', b.bar.aria);
-    const spent = bar.querySelector('.balance-bar-fill.spent');
-    spent.classList.toggle('danger', b.bar.danger);
-    spent.style.width = b.bar.spent_width + '%';
-    bar.querySelector('.balance-bar-fill.saved').style.width = b.bar.saved_width + '%';
-    // The words as a text node beside the key, as in `index.html`: inside a span
-    // of their own the digits shaped a pixel differently
-    ['spent', 'saved'].forEach(function (k) {
-        const legend = slot(bar, k);
-        legend.replaceChildren(legend.querySelector('.bar-key'), ' ' + b.bar[k + '_text']);
-    });
+    bar.hidden = !v.parts;
+    if (!v.parts) return;
+    // A part with no width is not drawn, its word stays under the bar
+    const track = bar.querySelector('.home-bar-track');
+    track.replaceChildren.apply(track, v.parts.filter(p => p.width > 0).map(function (p) {
+        const part = make('span', 'home-bar-part ' + p.kind);
+        part.style.width = p.width + '%';
+        return part;
+    }));
+    const legend = bar.querySelector('.home-bar-legend');
+    legend.replaceChildren.apply(legend, v.parts.map(function (p) {
+        const item = make('span', 'home-bar-key');
+        item.append(make('span', 'home-bar-dot ' + p.kind), p.text);
+        return item;
+    }));
 }
 
 function recapCard(r) {
@@ -182,28 +207,18 @@ function upcomingCard(parts) {
     return card;
 }
 
-/* A `.transaction-item` with the same `data-*` as the server-built one:
- * tapping it opens editing through `transactions.js` with no extra code */
+/* A `.cat-tx-row` with the same `data-*` as the month's rows: tapping it
+ * opens editing through `transactions.js` with no extra code. Its face is
+ * every list's (`sfTxFace`); the line under the name arrives whole from the
+ * server (`meta`), and the label is the app's (`row.aria`). */
 function recentRow(r) {
-    const node = clone('tplRecentRow'), li = node.querySelector('li');
+    const node = clone('tplRecentRow'), box = node.querySelector('.cat-tx-row');
     Object.keys(r.data).forEach(function (k) {
-        li.dataset[k.replace(/_([a-z])/g, (m, c) => c.toUpperCase())] = r.data[k];
+        box.dataset[k.replace(/_([a-z])/g, (m, c) => c.toUpperCase())] = r.data[k];
     });
-    li.querySelector('.tx-head').setAttribute('aria-label', r.aria);
-    li.querySelector('.tx-icon').classList.add(r.data.type);
-    slot(node, 'icon').textContent = r.icon;
-    slot(node, 'name').textContent = r.name;
-    slot(node, 'meta').textContent = r.meta;
-    const receipt = slot(node, 'receipt');
-    if (r.receipt) receipt.dataset.href = r.receipt; else receipt.remove();
-    const amount = slot(node, 'amount');
-    amount.classList.add(r.data.type);
-    amount.textContent = r.amount;
-    const owner = slot(node, 'owner');
-    if (r.owner) {
-        owner.classList.add('owner-' + r.owner.color);
-        owner.textContent = r.owner.name;
-    } else owner.remove();
+    window.sfTxFace(box, { icon: r.icon, name: r.name, when: r.meta, owner: r.owner,
+                           receipt: r.receipt, amount: r.amount }, r.data.type);
+    box.setAttribute('aria-label', r.aria);
     return node;
 }
 
@@ -225,14 +240,12 @@ function fill(view) {
     upcoming.replaceChildren();
     if (view.upcoming) upcoming.appendChild(upcomingCard(view.upcoming));
 
-    const recent = byId('homeRecent');
-    recent.hidden = !view.recent;
-    if (view.recent) {
-        const list = byId('homeRecentList');
-        list.replaceChildren.apply(list, view.recent.map(recentRow));
-        list.hidden = !view.recent.length;
-        byId('homeRecentEmpty').hidden = !!view.recent.length;
-    }
+    // The card with the rows, or in its place the card that says there are none
+    const rows = view.recent || [];
+    byId('homeRecent').hidden = !rows.length;
+    byId('homeRecentEmpty').hidden = !view.recent || !!rows.length;
+    const list = byId('homeRecentList');
+    list.replaceChildren.apply(list, rows.map(recentRow));
 }
 
 /* Once per document, as the server-built page did as its scripts loaded:

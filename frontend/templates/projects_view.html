@@ -1,4 +1,6 @@
 {% extends "base.html" %}
+{# The top of the screen: its height group (Ivory, `.page-hero` in style.css) #}
+{% block body_class %}top-short{% endblock %}
 
 {# The projects list that loads its own data (the frontend/backend split).
 
@@ -12,18 +14,21 @@
 {% block soft_reload %} data-soft-reload{% endblock %}
 
 {% block hero %}
+{# The app's top (`(tabs)/projects.tsx`, Matan 15.12: the site exactly like the
+   app): the title with "new project" beside it as a gold button, the one
+   project's numbers in a card when there is only one, and the line under them.
+   How many projects there are is not said (the app doesn't). #}
 <div class="hero-top projects-hero-top">
     <h1 class="hero-title">פרויקטים</h1>
     <a class="projects-new-btn" id="newProjectBtn" href="{{ url_for('project_new') }}" hidden>＋ פרויקט חדש</a>
 </div>
-{# One project: its own numbers. Several: only how many there are. #}
+{# One project: its own numbers #}
 <div class="projects-summary" id="projectsSummary" hidden>
     <p class="projects-summary-count" id="projectsSummaryName"></p>
     <p class="projects-summary-main" id="projectsSummaryMain"></p>
     <p class="projects-summary-sub" id="projectsSummarySub"></p>
 </div>
-<p class="projects-count" id="projectsCount" hidden></p>
-<p class="hero-note">העסקאות של הפרויקטים לא נכללות במאזן החודש</p>
+<p class="projects-note">מעקב אחרי עסקאות של פרויקט, בנפרד מהמאזן החודשי</p>
 {% endblock %}
 
 {% block content %}
@@ -49,52 +54,53 @@
 
 </div>
 
-{# The link covers the whole tile (`::after`); the + is a button of its own above it #}
+{# The link covers the whole tile (`::after`); the + is a button of its own above
+   it. At the tile's end, as in the app: how far the project has come as a ring
+   with its share inside, and the + under it. #}
 <template id="tplProjectTile">
     <div class="project-tile">
         <span class="project-tile-icon" aria-hidden="true" data-slot="icon"></span>
         <span class="project-tile-body">
-            <span class="project-tile-head">
-                <a class="project-tile-name project-tile-link" data-slot="name"></a>
-                <span class="project-tile-pct" data-slot="pct"></span>
-            </span>
+            <a class="project-tile-name project-tile-link" data-slot="name"></a>
             <span class="project-tile-sub" data-slot="description"></span>
             <span class="project-tile-sub project-tile-progress" data-slot="numbers"></span>
-            <span class="project-tile-bar" aria-hidden="true" data-slot="bar"><span></span></span>
-            <span class="project-tile-foot">
-                <span class="project-tile-tags" data-slot="tags"></span>
-                <button type="button" class="project-tile-add" data-slot="add">＋</button>
+            <span class="project-tile-tags" data-slot="tags"></span>
+        </span>
+        <span class="project-tile-end">
+            <span class="project-ring" aria-hidden="true" data-slot="ring">
+                <svg viewBox="0 0 52 52"><circle class="project-ring-track" cx="26" cy="26" r="23.5"/><circle class="project-ring-fill" cx="26" cy="26" r="23.5"/></svg>
+                <span class="project-ring-pct" data-slot="pct"></span>
             </span>
+            <button type="button" class="project-tile-add" data-slot="add">＋</button>
         </span>
     </div>
 </template>
 
-<template id="tplPersonalTag"><span class="project-tile-tag">{{ ui_icon("lock") }} אישי</span></template>
+<template id="tplPersonalTag"><span class="project-tile-tag">🔒 אישי</span></template>
 
-{# No active projects: not "there's nothing", an invitation to start, with ideas #}
+{# The chevron that points on, at the end of a row that opens a screen (`Onward`) #}
+<template id="tplOnward"><svg class="project-onward" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></template>
+
+{# No active projects: not "there's nothing", ideas to start one from; the button
+   up top starts an empty one (the app's `Ideas`) #}
 <template id="tplNoProjects">
-    <a class="project-tile project-tile-new" href="{{ url_for('project_new') }}">
-        <span class="project-tile-plus" aria-hidden="true">＋</span>
-        <span class="project-tile-body">
-            <span class="project-tile-name" data-slot="title"></span>
-            <span class="project-tile-sub">תקציב נפרד לדבר אחד גדול — בלי לבלבל את החודש</span>
-        </span>
-    </a>
-    <p class="project-ideas-title">רעיונות להתחלה</p>
+    <h2 class="projects-section-title">רעיונות להתחלה</h2>
     {# The same four for everyone: a list written here, not data from the route #}
     {% for icon, name in [('✈️', 'טיול'), ('🔨', 'שיפוץ'), ('🎉', 'אירוע'), ('🚗', 'רכב')] %}
-    <a class="project-tile project-idea tint-{{ loop.index0 % 4 }}" href="{{ url_for('project_new', icon=icon, name=name) }}">
+    <a class="project-row project-idea tint-{{ loop.index0 % 4 }}" href="{{ url_for('project_new', icon=icon, name=name) }}"
+       aria-label="{{ name }}, התחלה מכאן">
         <span class="project-tile-icon" aria-hidden="true">{{ icon }}</span>
         <span class="project-tile-body">
             <span class="project-tile-name">{{ name }}</span>
             <span class="project-tile-sub">התחלה מכאן</span>
         </span>
+        <svg class="project-onward" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
     {% endfor %}
 </template>
 
 <template id="tplFinishedRow">
-    <a class="finished-row">
+    <a class="project-row finished-row">
         <span class="finished-row-name" data-slot="name"><span aria-hidden="true" data-slot="icon"></span></span>
         <span class="finished-row-sum" data-slot="sum"></span>
     </a>

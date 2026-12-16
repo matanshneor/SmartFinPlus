@@ -139,7 +139,9 @@ def test_the_page_is_light_and_the_shared_dark_backdrop_is_untouched():
     light = _rule(".auth-body.auth-light")
     assert "background: var(--color-bg);" in light
     assert "--hero-bg" not in light
-    assert "var(--hero-bg" in _rule(".auth-body"), "the other auth pages lost their backdrop"
+    # Since Ivory (15.12) the hero's colours are the light top's; the dark
+    # backdrop keeps the old dark under its own name
+    assert "var(--night-bg" in _rule(".auth-body"), "the other auth pages lost their backdrop"
     for page, body in (("reset_password.html", '<body class="auth-body auth-light">'),
                        ("onboarding.html", '<body class="auth-body auth-light">'),
                        ("error.html", '<body class="auth-body">')):
@@ -263,7 +265,7 @@ def test_the_status_bar_stays_readable_on_the_light_pages():
     """In the installed app on iPhone the clock is white, drawn over the page."""
     band = _rule(".auth-light::before, .lp::before")
     assert "height: env(safe-area-inset-top, 0px);" in band
-    assert "background: var(--hero-bg);" in band and "position: fixed;" in band
+    assert "background: var(--night-bg);" in band and "position: fixed;" in band
 
 
 # ─── 3. The landing page's first screen ──────────────────────────────────────
@@ -285,8 +287,12 @@ def test_the_first_screen_is_one_phone_screen_and_light():
 def test_the_glow_does_not_start_at_the_top_edge():
     """The status bar above the page is the page's colour; a glow from the very
     edge made it a pale strip."""
-    hero = _rule(".lp-hero")
-    assert hero.index("linear-gradient(to bottom, var(--color-bg), transparent 96px)") < hero.index("radial-gradient(")
+    # Since 16.12 only on a wide screen: on a phone the page is plain, as the
+    # app's welcome (`ui/Welcome.tsx`) is
+    assert "radial-gradient(" not in _rule(".lp-hero")
+    wide = _CSS[_CSS.index("    .lp-hero {\n        padding-top: 20px;"):]
+    wide = wide[:wide.index("}")]
+    assert wide.index("linear-gradient(to bottom, var(--color-bg), transparent 96px)") < wide.index("radial-gradient(")
 
 
 def test_the_first_screen_has_the_product_one_sentence_and_both_ways_in():

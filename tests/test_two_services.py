@@ -420,7 +420,8 @@ def test_the_month_page_is_written_as_the_server_wrote_it(dist, monkeypatch):
                 subtitle = "החודש הנוכחי"
             else:
                 subtitle = ('<a href="/month" class="back-to-current"' + (' data-older="true"' if future else '') + '>'
-                            + ("→ חזרה לחודש הנוכחי" if future else "חזרה לחודש הנוכחי ←") + "</a>")
+                            # No arrow since 16.12, as the app's month tab
+                            + "חזרה לחודש הנוכחי" + "</a>")
             expected.append({
                 "title": "SmartFin+\u200e – " + w["label"], "default_month": None if current else key,
                 "label": w["label"], "subtitle": subtitle, "prev": w["prev"], "next": w["next"],

@@ -53,7 +53,14 @@ def test_the_summary_category_arrow_follows_the_rule():
 
 def test_an_arrow_that_leads_to_a_page_is_not_turned():
     # It is drawn pointing on already; the quarter turn would point it up
-    html = (ROOT / "templates" / "month_view.html").read_text(encoding="utf-8")
-    side = re.search(r'<template id="tplChevronSide"><span class="([^"]*)"', html).group(1).split()
-    assert "expand-chevron-side" in side
     assert "transform: none" in _rule(".expand-chevron.expand-chevron-side")
+
+
+def test_a_project_in_the_month_leads_nowhere_so_it_has_no_side_arrow():
+    """Since 16.12 (the site like the app) a project among the month's breakdown
+    is a plain row with "פרויקט" in place of its share, as the app's `LegendRow`
+    in `(tabs)/month.tsx`, which opens nothing: no link and no sideways arrow."""
+    html = (ROOT / "templates" / "month_view.html").read_text(encoding="utf-8")
+    js = (ROOT / "static" / "js" / "month-view.js").read_text(encoding="utf-8")
+    assert 'id="tplChevronSide"' not in html and "tplChevronSide" not in js
+    assert "pct: PROJECT" in js

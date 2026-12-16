@@ -324,13 +324,22 @@ def test_what_the_other_scripts_hold_on_to_is_in_the_fixed_page():
     for hook in ('id="searchOpen"', 'id="memberJoined"', 'id="sfHomeInfo"', 'class="summary-cards"',
                  'class="hero-start-btn is-primary" data-add-type="expense"', 'class="alert-wrap recap-wrap"',
                  'class="alert-wrap year-card-wrap"', 'class="alerts-section"', 'class="alert-dismiss',
-                 'class="pinned-project"', 'upcoming-card"', 'class="transaction-item"',
+                 'class="pinned-project"', 'upcoming-card"',
+                 # A recent row is every list's row now (Matan, 16.12): `.cat-tx-row`
+                 # is what the edit sheet, the swipe and the entrance hold on to, and
+                 # `.transactions-list` is where `transactions.js` puts the row of a
+                 # transaction still being saved
+                 'class="cat-tx-row tx-face"', 'transactions-list"',
                  'id="welcomeInvite"', 'id="welcomeCode"', "data-soft-reload", '_search_screen.html',
                  '_year_recap.html', "whats-new.js", "welcome-invite.js"):
         assert hook in _VIEW, f"{hook} is missing from the page that loads its own data"
-    for attr in ("dataset.alertKey", "dataset.yearRecap", "dataset.addToProject", "dataset.countup",
-                 "dataset.prefix", "receipt.dataset.href"):
+    # The row's face and its receipt are `sfTxFace`'s (core.js), as on every list
+    for attr in ("dataset.alertKey", "dataset.yearRecap", "dataset.addToProject", "window.sfTxFace(",
+                 "receipt: r.receipt"):
         assert attr in _JS, attr
+    # The balance is shown as it is, as in the app (`Balance` in `(tabs)/index.tsx`):
+    # it no longer counts up from zero (`motion.js` counts what has `data-countup`)
+    assert "countup" not in _JS and "data-countup" not in _VIEW
 
 
 def test_the_one_html_is_the_week_card_from_the_server():

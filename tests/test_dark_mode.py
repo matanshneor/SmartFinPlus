@@ -132,7 +132,12 @@ def test_the_dark_palette_covers_the_surfaces(token):
 def test_no_ink_tint_is_left_hardcoded():
     """A line or subtle background in the ink colour, written directly: disappears
     on a dark background."""
-    assert not re.findall(r"rgba\(28, ?25, ?23", _CSS)
+    # One exception, with a dark twin: the "shared" tag, in the app's own grey
+    # (`ownerShared`, Ivory 15.12), not the ink
+    left = [m for m in re.finditer(r"rgba\(28, ?25, ?23", _CSS)
+            if not _CSS[_CSS.rindex("\n", 0, m.start()):m.start()].strip().startswith("--owner-shared-bg:")]
+    assert not left
+    assert "--owner-shared-bg:" in _dark_block()
     assert "background: rgba(255, 255, 255, 0.97)" not in _CSS
 
 

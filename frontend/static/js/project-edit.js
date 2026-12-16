@@ -167,7 +167,7 @@ function rowHTML(c) {
     }
     const id = escapeHtml(c.id);
     const actions = c.deleted
-        ? `<button type="button" class="btn-sm btn-ghost undo-cat-btn" data-id="${id}">ביטול</button>`
+        ? `<button type="button" class="project-plain-btn undo-cat-btn" data-id="${id}">ביטול</button>`
         : `<button type="button" class="edit-cat-btn" data-id="${id}" aria-label="עריכת הקטגוריה">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
@@ -355,8 +355,8 @@ document.addEventListener('click', function (e) {
             </div>
             <p class="form-error cat-edit-error" role="alert"></p>
             <div class="edit-actions">
-                <button type="button" class="btn-sm btn-primary cat-edit-ok" data-id="${escapeHtml(c.id)}">אישור</button>
-                <button type="button" class="btn-sm btn-ghost cat-edit-cancel">ביטול</button>
+                <button type="button" class="project-plain-btn is-primary cat-edit-ok" data-id="${escapeHtml(c.id)}">אישור</button>
+                <button type="button" class="project-plain-btn cat-edit-cancel">ביטול</button>
             </div>
         </div>
     `;
@@ -625,8 +625,8 @@ function fill(view) {
     byId('editProjectKindLocked').hidden = !view.kind_locked;
 
     const own = view.ownership, label = byId('ownershipLabel');
-    if (own.personal) label.replaceChildren(byId('tplLock').content.cloneNode(true), ' ' + own.label);
-    else label.textContent = own.label;
+    // A personal project's lock as the app writes it, before the words
+    label.textContent = own.personal ? '🔒 ' + own.label : own.label;
     byId('ownershipHint').textContent = own.hint;
     // The one button this project has; the script above finds it by its id
     if (own.button !== 'share') byId('shareProjectBtn').remove();
@@ -635,6 +635,9 @@ function fill(view) {
 
     const tabs = byId('projectCatTabs');
     tabs.style.gridTemplateColumns = 'repeat(' + view.tabs.length + ', 1fr)';
+    // One kind has nothing to switch between: the app shows the tabs only from two
+    // (`project-edit/[id].tsx`). The one tab is still built: the list reads its kind
+    tabs.hidden = view.tabs.length < 2;
     tabs.replaceChildren.apply(tabs, view.tabs.map(function (t, i) {
         const btn = byId('tplCatTab').content.firstElementChild.cloneNode(true);
         if (!i) btn.classList.add('active');
