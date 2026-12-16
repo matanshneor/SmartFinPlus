@@ -32,6 +32,9 @@ function put(el, text) {
     if (text == null) el.remove(); else el.textContent = text;
 }
 
+// The ring at a tile's end (the app's `Ring`, 52px, 5 wide): its circle's length
+const RING_AROUND = 2 * Math.PI * 23.5;
+
 function tile(p) {
     const node = byId('tplProjectTile').content.cloneNode(true), box = node.querySelector('.project-tile');
     box.classList.add('tint-' + p.tint);
@@ -41,25 +44,35 @@ function tile(p) {
     const name = slot(node, 'name');
     name.href = p.href;
     name.textContent = p.name;
-    const pct = slot(node, 'pct');
-    if (p.over) pct.classList.add('is-over');
-    put(pct, p.pct == null ? null : p.pct + '%');
+    // What the tile says, in one sentence for a screen reader, as the app reads it
+    const numbers = p.numbers ? p.numbers.lead + ' ' + p.numbers.amount + ' ' + p.numbers.tail : null;
+    name.setAttribute('aria-label', [p.name, p.pct != null ? p.pct + '%' : null, p.description, numbers, p.over_tag,
+        p.personal ? 'אישי' : null, p.savings ? 'חיסכון' : null, p.last].filter(Boolean).join(', '));
     put(slot(node, 'description'), p.description);
 
-    const numbers = slot(node, 'numbers');
-    if (p.numbers) numbers.append(p.numbers.lead + ' ', make('b', '', p.numbers.amount), ' ' + p.numbers.tail);
-    else numbers.remove();
-    const bar = slot(node, 'bar');
-    if (p.bar) {
-        if (p.bar.kind) bar.firstElementChild.className = p.bar.kind;
-        bar.firstElementChild.style.width = p.bar.width + '%';
-    } else bar.remove();
+    const nums = slot(node, 'numbers');
+    if (p.numbers) nums.append(p.numbers.lead + ' ', make('b', '', p.numbers.amount), ' ' + p.numbers.tail);
+    else nums.remove();
+
+    // How far along: a ring with the share inside; none, an empty place above the +
+    const ring = slot(node, 'ring');
+    if (p.pct != null && p.bar) {
+        const fill = ring.querySelector('.project-ring-fill');
+        const share = Math.min(100, Math.max(0, p.bar.width)) / 100;
+        if (p.bar.kind) fill.classList.add(p.bar.kind);
+        fill.setAttribute('stroke-dasharray', (RING_AROUND * share) + ' ' + RING_AROUND);
+        if (!share) fill.remove();
+        const pct = slot(node, 'pct');
+        pct.textContent = p.pct + '%';
+        if (p.over) pct.classList.add('is-over');
+    } else ring.replaceChildren();
 
     const tags = slot(node, 'tags');
     if (p.over_tag) tags.appendChild(make('span', 'project-tile-tag is-over', p.over_tag));
     if (p.personal) tags.appendChild(byId('tplPersonalTag').content.cloneNode(true));
     if (p.savings) tags.appendChild(make('span', 'project-tile-tag', 'חיסכון'));
     if (p.last) tags.appendChild(make('span', 'project-tile-last', p.last));
+    if (!tags.childNodes.length) tags.remove();
 
     const add = slot(node, 'add');
     add.dataset.addToProject = p.id;
@@ -69,7 +82,8 @@ function tile(p) {
 
 function fill(view) {
     const hero = view.hero;
-    byId('newProjectBtn').hidden = !hero.new_button;
+    // The app shows "new project" up top always, whatever the server's `new_button`
+    byId('newProjectBtn').hidden = false;
     const summary = byId('projectsSummary');
     summary.hidden = !hero.summary;
     if (hero.summary) {
@@ -81,30 +95,29 @@ function fill(view) {
         sub.textContent = hero.summary.sub || '';
         sub.hidden = !hero.summary.sub;
     }
-    const count = byId('projectsCount');
-    count.textContent = hero.count || '';
-    count.hidden = !hero.count;
 
     byId('sfPageProject').dataset.projectId = view.single_id || '';
     const list = byId('projectsList');
     if (view.tiles.length) {
         list.replaceChildren.apply(list, view.tiles.map(tile));
     } else {
-        const none = byId('tplNoProjects').content.cloneNode(true);
-        slot(none, 'title').textContent = view.finished.length ? 'פרויקט חדש' : 'הפרויקט הראשון שלכם';
-        list.replaceChildren(none);
+        list.replaceChildren(byId('tplNoProjects').content.cloneNode(true));
     }
     byId('activeProjects').hidden = false;
 
     byId('finishedList').replaceChildren.apply(byId('finishedList'), view.finished.map(function (p) {
-        const row = byId('tplFinishedRow').content.cloneNode(true);
-        row.querySelector('a').href = p.href;
+        const row = byId('tplFinishedRow').content.cloneNode(true), link = row.querySelector('a');
+        link.href = p.href;
+        link.setAttribute('aria-label', [p.name, p.sum].filter(Boolean).join(', '));
         slot(row, 'icon').textContent = p.icon;
         slot(row, 'name').append(' ' + p.name);
         put(slot(row, 'sum'), p.sum);
+        link.appendChild(byId('tplOnward').content.cloneNode(true));
         return row;
     }));
-    byId('finishedProjects').hidden = !view.finished.length;
+    const finished = byId('finishedProjects');
+    finished.hidden = !view.finished.length;
+    finished.classList.toggle('after-tiles', !!view.tiles.length);
 }
 
 function ask(holder) {

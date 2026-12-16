@@ -115,11 +115,20 @@
             </ul>
             {# The colour picker sheet: each colour with a sample of my name tag in that colour #}
             <div class="color-sheet" id="memberColorSheet" role="dialog" aria-modal="true" aria-labelledby="memberColorTitle" hidden data-part="color">
+                {# The app's sheet (`member-color.tsx`, `Sheet`): the title and its
+                   line beside a round ✕, the colours, and "סגירה" under a hairline #}
                 <div class="color-sheet-card">
-                    <p class="color-sheet-title" id="memberColorTitle">הצבע שלי</p>
-                    <p class="color-sheet-hint">כך יופיע השם ליד עסקאות ובגרפים</p>
-                    <div class="color-sheet-grid" id="memberColorGrid"></div>
-                    <button type="button" class="btn-sm btn-ghost color-sheet-close" id="memberColorClose">סגירה</button>
+                    <div class="color-sheet-head">
+                        <div class="color-sheet-head-text">
+                            <p class="color-sheet-title" id="memberColorTitle">הצבע שלי</p>
+                            <p class="color-sheet-hint">כך יופיע השם ליד עסקאות ובגרפים</p>
+                        </div>
+                        <button type="button" class="color-sheet-x" id="memberColorX" aria-label="סגירה">✕</button>
+                    </div>
+                    <div class="color-sheet-grid" id="memberColorGrid" role="radiogroup" aria-labelledby="memberColorTitle"></div>
+                    <div class="color-sheet-foot">
+                        <button type="button" class="color-sheet-close" id="memberColorClose">סגירה</button>
+                    </div>
                 </div>
             </div>
 
@@ -219,7 +228,7 @@
 
             <div class="group-divider"></div>
             <details class="advanced-options">
-                <summary class="advanced-summary">אפשרויות מתקדמות</summary>
+                <summary class="advanced-summary">אפשרויות מתקדמות<span class="advanced-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></summary>
                 {# Permanently deleting the account: a quiet row like the ones in "המשפחה
                    שלי" (Matan, 7.12), and not a red button in view #}
                 <button type="button" class="acct-row" id="toggleDeleteAccountBtn" aria-controls="deleteAccountForm">
@@ -330,7 +339,7 @@
                the DB anyway. #}
             <div class="group-divider"></div>
             <details class="advanced-options">
-                <summary class="advanced-summary">אפשרויות מתקדמות</summary>
+                <summary class="advanced-summary">אפשרויות מתקדמות<span class="advanced-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span></summary>
                 {# Three quiet rows, each opening its own panel when tapped (Matan, 7.12:
                    with a red button on every row and the panels in a pile, the open
                    list was "messy and unclear") #}
@@ -634,6 +643,13 @@
     <section class="settings-contact">
         <p class="settings-contact-label">משהו לא עובד, או שאלה על הנתונים שלכם?
             <a class="settings-contact-link" href="mailto:support@smartfinplus.com?subject=SmartFin%2B">כתבו לנו</a></p>
+        {# The two documents under it, as at the foot of the app's settings
+           (`ui/LegalLinks.tsx`, Matan, 15.12: "the site exactly like the app") #}
+        <p class="settings-legal">
+            <a href="{{ url_for('terms') }}">תנאי שימוש</a>
+            <span aria-hidden="true">·</span>
+            <a href="{{ url_for('privacy') }}">מדיניות פרטיות</a>
+        </p>
     </section>
     </div>
 
@@ -644,22 +660,33 @@
    The sign-up screens' sheet, with deleting added for the manager. #}
 <div class="icon-picker onboarding-sheet" id="catSheet" hidden
      role="dialog" aria-modal="true" aria-labelledby="catSheetTitle">
+    {# The app's sheet (`category-edit.tsx`): the title beside a round ✕, the
+       name and the icons, and under a hairline the main button, the error over
+       it and deleting as a quiet line under it (Matan, 15.12) #}
     <div class="icon-picker-card onboarding-sheet-card">
         <span class="onboarding-sheet-grab" aria-hidden="true"></span>
-        <h2 class="onboarding-sheet-title" id="catSheetTitle">קטגוריה חדשה</h2>
-
-        <div class="form-group">
-            <label class="form-label" for="catSheetName">שם</label>
-            <input class="form-input" type="text" id="catSheetName" maxlength="30" autocomplete="off"
-                   enterkeyhint="done">
+        <div class="color-sheet-head">
+            <h2 class="onboarding-sheet-title" id="catSheetTitle">קטגוריה חדשה</h2>
+            <button type="button" class="color-sheet-x" id="catSheetX" aria-label="סגירה">✕</button>
         </div>
 
-        <p class="form-label" id="catSheetIconLabel">אייקון</p>
-        <div class="onboarding-icon-grid" id="catSheetIcons" role="group" aria-labelledby="catSheetIconLabel"></div>
+        <div class="cat-sheet-body">
+            <div class="form-group">
+                <label class="form-label" for="catSheetName">שם</label>
+                <input class="form-input" type="text" id="catSheetName" maxlength="30" autocomplete="off"
+                       enterkeyhint="done">
+            </div>
+            <div class="form-group">
+                <p class="form-label" id="catSheetIconLabel">אייקון</p>
+                <div class="onboarding-icon-grid" id="catSheetIcons" role="group" aria-labelledby="catSheetIconLabel"></div>
+            </div>
+        </div>
 
-        <p class="form-error" id="catSheetError" role="alert"></p>
-        <button type="button" class="submit-btn" id="catSheetSave">הוספה</button>
-        <button type="button" class="cat-sheet-delete" id="catSheetDelete" hidden>מחיקת הקטגוריה</button>
+        <div class="cat-sheet-foot">
+            <p class="form-error" id="catSheetError" role="alert"></p>
+            <button type="button" class="submit-btn" id="catSheetSave">הוספה</button>
+            <button type="button" class="cat-sheet-delete" id="catSheetDelete" hidden>מחיקת הקטגוריה</button>
+        </div>
     </div>
 </div>
 
@@ -796,8 +823,7 @@
 </template>
 
 <template id="tplColorOption">
-                        <button type="button" class="color-option">
-                            <span class="color-swatch" aria-hidden="true" data-slot="swatch"></span>
+                        <button type="button" class="color-option" role="radio">
                             <span class="color-option-text">
                                 <span class="owner-pill" data-slot="name"></span>
                                 <span class="color-option-note" data-slot="note"></span>
@@ -810,5 +836,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/password-rules.js') }}"></script>
 <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
-<script src="{{ url_for('static', filename='js/password-eye.js') }}"></script>
+{# No eye on the password fields here: the app's settings have none (its sign-in has one) #}
 {% endblock %}

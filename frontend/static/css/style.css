@@ -562,6 +562,33 @@ body.no-nav .hero-title { font-size: var(--text-lg); }
 .hero-balance .hero-sub { margin-top: 0; }
 .hero-balance .hero-bar { margin-top: 10px; }
 
+/* The home balance, as the app's `Balance` (`(tabs)/index.tsx`, Ivory): 18px
+   under the header, the words 13px, the amount 42px medium in the top's ink
+   (red only for an overrun), and a 10px bar in three parts with 2px between
+   them, a dot and a word for each under it (Matan, 15.12: "exactly like the
+   app"). The app sets no line height: Rubik's own, `normal`. */
+.hero-top-home { margin-bottom: 0; }
+.home-balance { margin: 18px 0 10px; line-height: normal; }
+.home-balance-title { font-size: 0.8125rem; color: var(--hero-text-muted); }
+.home-balance-amount {
+    font-size: 2.625rem; font-weight: 500; letter-spacing: -0.8px;
+    font-variant-numeric: tabular-nums; direction: ltr; color: var(--hero-text);
+}
+.home-balance-amount.deficit { color: var(--color-expense); }
+.home-balance-sub { font-size: 0.9375rem; color: var(--hero-text-muted); }
+.home-bar { margin-top: 16px; }
+.home-bar-track {
+    display: flex; gap: 2px; height: 10px; border-radius: 5px; overflow: hidden;
+    background: var(--ring-track);
+}
+.home-bar-part { flex-shrink: 1; min-width: 0; border-radius: 5px; }
+.home-bar-legend { display: flex; justify-content: space-between; margin-top: 8px; }
+.home-bar-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-xs); color: var(--hero-text-muted); }
+.home-bar-dot { width: 7px; height: 7px; border-radius: 4px; flex: none; }
+.home-bar-part.spent, .home-bar-dot.spent { background: var(--color-expense); }
+.home-bar-part.saved, .home-bar-dot.saved { background: var(--color-gold); }
+.home-bar-part.left,  .home-bar-dot.left  { background: var(--color-income); }
+
 /* A bar on the top: its track in the top's ink (`heroTrack`) */
 .page-hero .balance-bar-track {
     background: var(--hero-track);
@@ -649,22 +676,24 @@ body.no-nav .hero-title { font-size: var(--text-lg); }
     margin-top: 1px;
 }
 
-/* "סיכום החודש" under the three numbers of a month that ended (Matan, 1.12).
-   On the page's dark top in both themes, so its gold is the bright one. */
+/* "סיכום החודש" under the three numbers of a month that ended (Matan, 1.12),
+   as the app's `RecapButton` on the top (16.12): 46px, corners of 11, the
+   gold's faint fill and line, the bars and the words (14px bold) and the
+   onward chevron in the gold text. 12px under the three numbers. */
 .month-recap-btn {
-    margin-top: 12px; width: 100%; min-height: 46px; display: flex; justify-content: center; align-items: center; gap: 8px;
-    border-radius: var(--radius-sm); background: rgba(212, 175, 55, 0.16); border: 1px solid rgba(212, 175, 55, 0.45);
-    color: #E3BE55; font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer;
+    margin-top: 12px; width: 100%; min-height: 46px; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;
+    border-radius: 11px; background: var(--color-gold-dim); border: 1px solid var(--color-gold-border);
+    color: var(--color-gold-text); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer;
 }
 .month-recap-btn[hidden] { display: none; }
 .month-recap-icon { display: inline-flex; }
 .month-recap-icon svg { width: 18px; height: 18px; }
-/* The arrow that points on, as on the home page's card */
+/* The arrow that points on (`Onward`, 13px) */
 .month-recap-btn::after {
-    content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg);
+    content: ""; width: 6px; height: 6px; margin-inline-start: 2px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg);
 }
 .month-recap-btn:active { opacity: 0.75; }
-.month-recap-btn:focus-visible { outline: 2px solid #E3BE55; outline-offset: 2px; }
+.month-recap-btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .kpi-chips {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -741,32 +770,45 @@ body.no-nav .hero-title { font-size: var(--text-lg); }
 
 .kpi-chips.kpi-chips-three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
 
-/* The project balance: a wide row under the tiles */
-.project-net {
-    margin-top: 14px;
-    background: var(--hero-chip-bg);
-    border: 1px solid var(--hero-chip-border);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    text-align: center;
-}
-
-.project-net .kpi-label {
-    font-size: var(--text-xs);
-    color: var(--hero-text-muted);
-    margin-bottom: 2px;
-}
-
+/* ─── A project's top (`project/[id].tsx`, Matan 15.12: the site exactly like
+   the app) ───
+   "אישי" in small muted words after the name; the subtitle at 15px; the net in
+   the middle with no box (13px label, 34px number); the totals as plain
+   columns between hairlines (12px label, 17px number, 6px above and below);
+   the bar 8px thick with its sentence 6px under it. 10px of the top under it
+   all. */
+.project-personal { margin-inline-start: 8px; font-size: var(--text-xs); font-weight: 600; color: var(--hero-text-muted); vertical-align: middle; }
+#projectSubtitle { font-size: 0.9375rem; line-height: 1.2; }
+#projectHeading { line-height: 1.2; }
+.project-net { margin-top: 14px; text-align: center; }
+.project-net-label { font-size: var(--text-sm); line-height: 1.2; color: var(--hero-text-muted); }
 .project-net-value {
-    font-weight: 700;
-    font-size: var(--text-xl);
-    font-variant-numeric: tabular-nums;
-    direction: ltr;
+    font-weight: 500; font-size: 2.125rem; letter-spacing: -0.6px; line-height: 1.2;
+    font-variant-numeric: tabular-nums; direction: ltr; color: var(--hero-text);
+}
+.project-net.surplus .project-net-value { color: var(--color-income); }
+.project-net.deficit .project-net-value { color: var(--color-expense); }
+.project-cols { display: grid; row-gap: 8px; margin-top: 14px; }
+.project-col { padding: 6px 4px; text-align: center; min-width: 0; }
+.project-col.has-line { border-inline-start: 1px solid var(--top-outline); }
+.project-col-label { font-size: var(--text-xs); line-height: 1.2; letter-spacing: 0.5px; color: var(--hero-text-muted); }
+.project-col-value {
+    margin-top: 4px; font-size: 1.0625rem; font-weight: 500; line-height: 1.2;
+    font-variant-numeric: tabular-nums; direction: ltr; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     color: var(--hero-text);
 }
-
-.project-net.surplus .project-net-value { color: var(--color-income-light); }
-.project-net.deficit .project-net-value { color: var(--color-expense-light); }
+.project-col-value.income, .project-col-value.surplus { color: var(--color-income); }
+.project-col-value.expense, .project-col-value.deficit { color: var(--color-expense); }
+.project-col-value.savings { color: var(--color-gold-text); }
+.project-bar { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+.project-bar-track { height: 8px; border-radius: 4px; background: var(--ring-track); overflow: hidden; }
+.project-bar-fill { height: 100%; border-radius: 4px; background: var(--color-gold); }
+.project-bar-fill.danger { background: var(--color-expense); }
+.project-bar-fill.saving { background: var(--color-income); }
+.project-bar-text { font-size: var(--text-xs); line-height: 1.2; color: var(--hero-text-muted); }
+body:has(#projectView) .page-hero { padding-bottom: calc(var(--top-curve) + 10px); }
+body:has(#projectView) .hero-top { margin-bottom: 0; }
+.project-cols[hidden], .project-bar[hidden] { display: none !important; }
 
 
 /* ─── Floating navigation dock ────────────────────────────────── */
@@ -872,26 +914,27 @@ body.no-nav .hero-title { font-size: var(--text-lg); }
        amount with agorot ("₪28,765.43") pushed the page sideways at width 390
        and cut off the savings at 375 */
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-bottom: 18px;
-    /* One card with dividing lines, not three floating cards (Matan, 11.10) */
-    background: var(--color-card);
-    border: var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
+    margin: 0 4px 18px;
+    /* Three plain columns between hairlines, no card (Ivory, `Stat` in the
+       app's `(tabs)/index.tsx`): a line under them, and one between each two
+       that stops 12px short of either edge */
+    border-bottom: 1px solid var(--divider-subtle);
+    line-height: normal;
 }
 
 .summary-card {
     container-type: inline-size;
-    padding: 10px 8px;
+    padding: 12px 0;
     text-align: center;
-    transition: background-color 0.16s ease;
+    transition: opacity 0.16s ease;
 }
 
-.summary-card + .summary-card { border-inline-start: 1px solid rgba(var(--ink-rgb), 0.07); }
+/* The line between two columns, 12px short of the top and the bottom */
+.summary-card + .summary-card::before {
+    content: ""; position: absolute; inset-block: 12px; inset-inline-start: 0; width: 1px;
+    background: var(--divider-subtle);
+}
 
-/* ── The cards and tiles are tappable: they lead to the type's breakdown on
-   the month page ── */
 a.summary-card,
 a.kpi-chip {
     display: block;
@@ -960,53 +1003,23 @@ a.kpi-chip:active { transform: scale(0.97); }
     .legend-item-wrap.flash { animation: none; outline: 3px solid var(--color-gold); outline-offset: 2px; }
 }
 
-/* A cell inside a card: a tap highlights it, doesn't move it */
+/* A column pressed: it dims, as the app's (`opacity: 0.55`) */
 .summary-card:active {
-    background: var(--color-card-hover);
-}
-
-.summary-card .card-icon {
-    width: 24px;
-    height: 24px;
-    margin: 0 auto 4px;
-    border-radius: var(--radius-xs);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.summary-card .card-icon svg {
-    width: 13px;
-    height: 13px;
-}
-
-.summary-card.income .card-icon {
-    background: rgba(21, 128, 61, 0.07);
-    color: var(--color-income);
-}
-
-.summary-card.expense .card-icon {
-    background: rgba(185, 28, 28, 0.06);
-    color: var(--color-expense);
-}
-
-.summary-card.savings .card-icon {
-    background: rgba(166, 124, 0, 0.07);
-    color: var(--color-gold-text);
+    opacity: 0.55;
 }
 
 .summary-card .card-label {
     font-size: var(--text-xs);
-    line-height: 1.3;
+    letter-spacing: 0.5px;
     color: var(--color-text-muted);
-    margin-bottom: 1px;
 }
 
 .summary-card .card-amount {
     /* Exactly as small as needed to fit: `cqi` is a percentage of the card width.
-       In a wide card, the original size */
-    font-size: min(1.02rem, 16cqi);
-    font-weight: 700;
+       In a wide card, the app's 17px, weight 500 */
+    font-size: min(1.0625rem, 16cqi);
+    font-weight: 500;
+    margin-top: 4px;
     font-variant-numeric: tabular-nums;
     direction: ltr;
     white-space: nowrap;
@@ -1014,7 +1027,7 @@ a.kpi-chip:active { transform: scale(0.97); }
 
 .summary-card.income  .card-amount { color: var(--color-income); }
 .summary-card.expense .card-amount { color: var(--color-expense); }
-.summary-card.savings .card-amount { color: var(--color-savings); }
+.summary-card.savings .card-amount { color: var(--color-gold-text); }
 
 /* Balance bar (shared) */
 .balance-bar-track {
@@ -1042,6 +1055,32 @@ a.kpi-chip:active { transform: scale(0.97); }
     font-size: var(--text-xs);
     color: var(--color-text-muted);
 }
+
+/* ─── The home screen's stack (`index_view.html`) ─────────────────
+   Every piece under the top 14px from the next, as the app's column
+   (`gap: 14`, 4px under the top). The holders of the built pieces take no room
+   of their own, so an empty one leaves no gap. */
+#homeBody { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+#homeBody .home-slot { display: contents; }
+#homeBody > *, #homeBody .home-slot > * { margin-block: 0; }
+
+/* "עסקאות אחרונות": one card, its rows divided by a line (`card` with
+   `paddingVertical: 6` in the app), the title 18px bold and "לכל החודש" in gold
+   with an arrow, 44px tall */
+.card.home-recent { padding-block: 6px; }
+.home-recent-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.home-recent-title { font-size: 1.125rem; font-weight: 700; line-height: normal; padding-block: 10px; }
+.home-recent .see-all-link { gap: 2px; margin: 0; padding: 0; font-size: var(--text-md); }
+.home-onward { width: 13px; height: 13px; flex: none; }
+.home-recent .cat-tx-row { margin: 0; padding-inline: 0; border-bottom: 0; border-top: 1px solid var(--color-border); }
+.home-recent .cat-tx-row:first-child { border-top: 0; }
+.home-recent .cat-tx-row.swipe-ready > .swipe-content { padding-inline: 0; }
+/* The row `transactions.js` puts in while a new one is saved */
+.home-recent .transaction-item { background: none; border: 0; border-radius: 0; box-shadow: none; }
+.home-recent .transaction-item .tx-head { padding-inline: 0; }
+.home-recent-empty { display: flex; flex-direction: column; gap: 4px; padding-block: 22px; text-align: center; line-height: normal; }
+.home-recent-empty-title { font-weight: 600; }
+.home-recent-empty-sub { font-size: var(--text-md); color: var(--color-text-muted); }
 
 /* ─── Transactions list ───────────────────────────────────────── */
 
@@ -1360,13 +1399,14 @@ body.has-install-bar .toast {
     margin-bottom: 16px;
 }
 
+/* A budget alert as the app's `AlertCard` (`home/cards.tsx`): 12px corners,
+   a 3px edge, 15px medium on 22, and no shadow */
 .alert-card {
     padding: 11px 14px;
-    border-radius: var(--radius-sm);
-    font-size: var(--text-md);
+    border-radius: 12px;
+    font-size: 0.9375rem;
     font-weight: 500;
-    line-height: 1.45;
-    box-shadow: var(--shadow-card);
+    line-height: 22px;
     border-inline-start: 3px solid;
 }
 
@@ -4914,16 +4954,49 @@ li.transaction-item.swipe-ready > .swipe-content {
    The page was four separate `chart-card`s with 16px between them, and the
    last in a completely different style: one settings screen that looked like
    four pasted together. One container, and the division is done with a line. */
-.project-settings {
-    background: var(--color-card);
-    border: var(--border-subtle);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    margin-bottom: 16px;
+/* Editing a project (`project-edit/[id].tsx`): one card (`.project-form`),
+   its parts between hairlines with 18px each side; a part's title 17px bold,
+   18px above the fields (10px above "בעלות"'s row) */
+.project-settings-block { padding: 0; }
+.project-settings > .group-divider { height: 1px; margin: 18px 0; background: var(--color-border); border: 0; }
+.project-settings .chart-title { font-size: 1.0625rem; font-weight: 700; line-height: 1.2; margin: 0 0 18px; }
+.project-settings-block .chart-title + .project-owner-row { margin-top: -8px; }
+.project-owner-row { display: flex; align-items: center; gap: 12px; padding: 0; }
+.project-owner-row .group-row-label { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; }
+.project-owner-row .group-row-hint { margin-top: 2px; font-size: var(--text-sm); line-height: 1.25; color: var(--color-text-muted); }
+.project-settings .pending-note { margin: 10px 0 0; font-size: var(--text-sm); line-height: 1.2; }
+.project-settings .settings-collapse-title { margin: 0; }
+.project-settings .settings-collapse { min-height: 32px; padding: 0; gap: 8px; font-size: 1.0625rem; }
+.project-settings .settings-collapse-count { font-size: 0.9375rem; font-weight: 400; }
+.project-settings .settings-collapse .expand-chevron svg { width: 18px; height: 18px; }
+/* A bordered button on a form (`Ghost`): 38px, 12px corners, 13px words; red
+   for deleting */
+.project-ghost-btn {
+    flex-shrink: 0; min-height: 38px; padding: 0 12px; border-radius: 12px; background: none;
+    border: 1px solid var(--color-border); color: var(--color-text);
+    font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2; cursor: pointer;
 }
-.project-settings-block { padding: 14px 16px; }
-.project-settings .form-group { margin-bottom: 12px; }
+.project-ghost-btn.is-danger { border-color: rgba(184, 58, 75, 0.35); color: var(--color-expense); }
+.project-ghost-btn:active { opacity: 0.6; }
+/* A small button in a form (`Small`): 40px, 12px corners, 14px words; gold
+   for the main one, red for deleting, else the card's colour with a line */
+.project-plain-btn {
+    flex-shrink: 0; min-height: 40px; padding: 0 14px; border-radius: 12px;
+    background: var(--color-card); border: 1px solid var(--color-border); color: var(--color-text);
+    font: inherit; font-size: var(--text-md); font-weight: 600; line-height: 1.2; cursor: pointer;
+}
+.project-plain-btn.is-primary { background: var(--color-button); border-color: transparent; color: var(--color-button-text); }
+.project-plain-btn.is-danger { background: var(--color-expense); border-color: transparent; color: #FFFFFF; }
+.project-plain-btn:active { opacity: 0.7; }
+.project-plain-btn:disabled { opacity: 0.6; }
+/* Deleting the project: its own card, the row and under it, opened, the warning */
+.project-delete-card .group-row { display: flex; align-items: center; gap: 12px; padding: 0; }
+.project-delete-card .group-row-label { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--color-text); }
+.project-delete-card .group-row-hint { margin-top: 2px; font-size: var(--text-sm); line-height: 1.25; color: var(--color-text-muted); }
+.project-delete-card .password-form.visible { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.project-delete-card .delete-account-warning { margin: 0; font-size: var(--text-md); line-height: 1.5; color: var(--color-expense); }
+.project-delete-card .edit-actions { display: flex; gap: 8px; margin: 0; }
+.project-delete-card .form-error:empty { display: none; }
 
 /* The tracked departments on one row, not three rows (Matan, 9.10: the page
    was too long) */
@@ -4933,31 +5006,75 @@ li.transaction-item.swipe-ready > .swipe-content {
    for the whole page and not just the first part. When the keyboard is open the
    bar disappears (see "keyboard open"), and the save bar drops into its place so
    it doesn't float in the middle. */
+/* As in the app (Matan 15.12): the bar stands at the bottom of the screen,
+   the width of it, in the page's colour with a hairline above; the main button
+   gold (50px, 16px corners), "ביטול" at least 96px wide on the grey track. The
+   page's error sits just above it. */
 .project-save-bar {
-    position: sticky;
-    bottom: calc(var(--dock-height) + var(--dock-gap) * 2 + env(safe-area-inset-bottom, 0px));
-    z-index: 5;
-    display: flex; gap: 8px;
-    padding: 10px;
-    background: var(--dock-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(var(--ink-rgb), 0.08);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-dock);
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 5;
+    display: flex; gap: 10px;
+    padding: 10px max(16px, calc((100% - 560px) / 2 + 16px)) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
 }
 .project-save-btn, .project-save-cancel {
-    padding: 12px 18px; border-radius: var(--radius-sm); font-size: var(--text-body); font-weight: 600;
-    text-align: center; text-decoration: none;
+    min-height: 50px; padding: 0 18px; border-radius: 16px; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none;
 }
-.project-save-btn { flex: 1; }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .project-save-bar { background: var(--dock-bg-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.project-save-btn { flex: 1; font-weight: 700; background: var(--color-button); color: var(--color-button-text); box-shadow: none; }
+.project-save-btn.btn-primary:disabled { background: var(--color-button); color: var(--color-button-text); opacity: 0.45; box-shadow: none; }
+.project-save-cancel { min-width: 96px; font-weight: 600; background: var(--color-track); color: var(--color-text); border: 0; }
+.project-save-cancel:active { opacity: 0.6; }
+.project-save-error.form-error {
+    position: fixed; inset-inline: 0; z-index: 5; bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    margin: 0; padding: 8px 16px 0; background: var(--color-bg); font-size: var(--text-md); text-align: center;
 }
 
 /* Finishing and deleting at the bottom of the project page (Matan, 9.10) */
-.project-finish .group-row { padding: 4px 0; }
 .project-finish > .group-divider { margin: 10px 0; }
+/* "סיום הפרויקט" at the bottom of a project: a card in a row, 14px above and
+   below, the words at the start and the small button at the end */
+#projectFinish { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+#projectFinish[hidden] { display: none; }
+.project-finish-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
+.project-finish-label { font-size: 0.9375rem; font-weight: 600; }
+.project-finish-hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* A project's cards (`Section`): 16px under the top, 14px apart, 8px inside
+   above and below with the title on its own 8px; the ring 168px with 8px
+   around it; a category's row 48px tall with its line above it */
+#projectView { padding-top: 16px; }
+#projectView .chart-card { padding: 8px 16px; margin-bottom: 14px; }
+#projectView .chart-card > .chart-title { padding: 8px 0; margin: 0; line-height: 1.2; }
+#projectCharts .doughnut-wrap { width: 168px; height: 168px; max-width: none; margin: 8px auto; }
+#projectCharts .doughnut-wrap.chart-unavailable { width: auto; height: auto; }
+#projectCharts .doughnut-total { font-size: 1.3125rem; line-height: 1.2; }
+#projectCharts .doughnut-total.savings { color: var(--color-gold-text); }
+#projectCharts .doughnut-label { font-size: var(--text-sm); line-height: 1.2; }
+#projectCharts .legend-list { gap: 0; }
+#projectCharts .legend-item-wrap { border-bottom: 0; }
+#projectCharts .legend-item-wrap + .legend-item-wrap { border-top: 1px solid var(--color-border); }
+#projectCharts .legend-item { gap: 10px; min-height: 48px; padding: 12px 0; font-size: 1rem; line-height: 1.2; }
+/* The icon and the name are one run of words in the app: a space apart */
+#projectCharts .legend-icon + .legend-name { margin-inline-start: -6px; }
+#projectCharts .legend-name { flex: 1; font-weight: 600; }
+#projectCharts .legend-pct { min-width: 0; font-size: var(--text-sm); text-align: start; }
+#projectCharts .expand-chevron { width: 16px; justify-content: center; }
+#projectCharts .expand-chevron svg { width: 16px; height: 16px; }
+#projectCharts .legend-item-wrap .cat-tx-list { margin: 0 0 10px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); }
+/* The transactions' card: the rows follow the title, "show all" a 44px line
+   under them with gold words; with none, two centred lines */
+.project-show-all {
+    display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: center;
+    border: 0; border-top: 1px solid var(--color-border); background: none;
+    color: var(--color-gold-text); font: inherit; font-size: var(--text-md); font-weight: 600; cursor: pointer;
+}
+.project-show-all[hidden] { display: none; }
+.project-show-all:active { opacity: 0.6; }
+.project-tx-empty { padding: 18px 0; display: flex; flex-direction: column; gap: 4px; text-align: center; line-height: 1.25; }
+.project-tx-empty[hidden] { display: none; }
+.project-tx-empty-text { font-size: 1rem; font-weight: 700; }
+.project-tx-empty-sub { font-size: var(--text-md); color: var(--color-text-muted); }
 
 /* The project's categories: a collapsible heading (Matan, 9.10). The whole row
    is tappable, not just the arrow */
@@ -4987,12 +5104,6 @@ li.transaction-item.swipe-ready > .swipe-content {
 /* the first heading already carries the block's spacing */
 .project-settings-block > .chart-title:first-child { margin-top: 0; }
 
-/* The dividing lines stretch to the full width; otherwise they look like a
-   line inside a paragraph and not a border between two parts. */
-.project-settings > .group-divider { margin: 0; }
-
-/* ─── The delete area inside the project ─────────────────────────────── */
-.project-danger .group-row-label { color: var(--color-expense); }
 
 /* ─── The dashboard bar: expenses and savings separately ─────────────────
    Before, this was one bar that added both together and called the total
@@ -5053,7 +5164,7 @@ body.no-fab .fab { display: none; }
 /* A screen that is one task (creating a project, Matan 23.11): no bottom menu,
    and its own bar of actions sits where the menu was */
 body.no-nav .bottom-nav { display: none; }
-body.no-nav .project-save-bar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
 body.no-nav .install-bar { display: none; }     /* it would sit on the bar of actions */
 body.no-fab .bottom-nav { left: var(--dock-side); }    /* no +: the bar at full width */
 /* Settings had no + and kept less room at the bottom (Matan, 11.10). Since
@@ -5078,14 +5189,39 @@ body.settings-page #settingsView, body.settings-page #settingsBody { flex: 1 0 a
 /* `.category-row:last-child` resets the bottom padding, and right after it the
    add row started, so "add" looked like a button of the last category and not
    a separate form. A line and a little air separate "what exists" from "add new". */
-#projectCategoriesArea .add-cat-form {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: var(--border-subtle);
+/* A project's own categories, as the app lists them (`CatRow`, Matan 15.12):
+   12px under the heading, the tabs on the grey track, then a pill per category
+   (48px, 12px corners, grey; faint gold when new or changed, faint red when it
+   goes on save) 10px apart, and the row to add one last */
+#projectCatBody:not([hidden]) { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.project-settings .project-cat-tabs { margin: 0; border-radius: 12px; padding: 3px; gap: 3px; }
+.project-settings .project-cat-tabs .toggle-btn { min-height: 36px; border-radius: 10px; font-size: var(--text-md); font-weight: 400; color: var(--color-text); }
+#projectCategoriesArea { display: flex; flex-direction: column; gap: 10px; }
+#projectCategoriesArea .categories-list { gap: 10px; }
+#projectCategoriesArea .category-row,
+#projectCategoriesArea .category-row:first-child,
+#projectCategoriesArea .category-row:last-child {
+    flex-wrap: nowrap; gap: 10px; min-height: 48px; padding: 0 10px; border: 0; border-radius: 12px;
+    background: var(--color-track); line-height: 1.2;
 }
-
-/* the delete row was stuck to the bottom of the card. */
-.project-settings-block.project-danger { padding-bottom: 22px; }
+#projectCategoriesArea .category-row.is-new,
+#projectCategoriesArea .category-row.is-renamed { background: var(--color-gold-dim); }
+#projectCategoriesArea .category-row.is-deleted { background: rgba(184, 58, 75, 0.07); }
+#projectCategoriesArea .cat-row-icon { font-size: 1.25rem; }
+#projectCategoriesArea .cat-row-name { min-width: 0; padding: 6px 0; font-size: 0.9375rem; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#projectCategoriesArea .cat-pending-tag { display: block; margin: 0; font-size: var(--text-xs); white-space: normal; }
+#projectCategoriesArea .edit-cat-btn,
+#projectCategoriesArea .delete-cat-btn { width: 36px; height: 36px; background: none; border-radius: 0; }
+#projectCategoriesArea .edit-cat-btn { color: var(--color-text-soft); }
+#projectCategoriesArea .edit-cat-btn svg { width: 17px; height: 17px; }
+#projectCategoriesArea .delete-cat-btn { font-size: 1rem; font-weight: 600; }
+#projectCategoriesArea .category-row.editing { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+#projectCategoriesArea .category-row.editing .cat-edit-form { display: flex; flex-direction: column; gap: 8px; }
+#projectCategoriesArea .category-row.editing .form-input { padding: 11px 12px; }
+#projectCategoriesArea .category-row.editing .edit-actions { display: flex; gap: 8px; margin: 0; }
+#projectCategoriesArea .add-cat-form { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px; }
+#projectCategoriesArea .add-cat-form .add-cat-row { align-items: center; }
+#projectCategoriesArea .add-cat-form .form-error:empty { display: none; }
 
 /* The "expenses / income / savings" tabs touched the first row under them.
    `.type-toggle` has no `margin-bottom`, and `.category-row:first-child` resets
@@ -5097,7 +5233,6 @@ body.settings-page #settingsView, body.settings-page #settingsBody { flex: 1 0 a
 .cat-type-tabs { margin-bottom: 10px; }
 
 /* The id selector is needed to beat `.category-row:first-child`, which resets it. */
-#projectCategoriesArea .category-row:first-child,
 #categoriesArea .category-row:first-child { padding-top: 10px; }
 
 /* No bar on this screen (`no-nav`): no fade either. It covered the screen's own
@@ -5190,15 +5325,27 @@ body.search-open { overflow: hidden; }
 .search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
 /* A finished project (Matan, 30.9, round 6, item 3) */
+/* The banners on a project (`project/[id].tsx`): cards with a gold edge; a
+   finished one says so in a row with "פתיחה מחדש" at its end */
 .project-archived-banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    /* A solid background: the bar sits on the edge of the dark hero, and a
-       transparent background was unreadable there */
+    display: flex; align-items: center; gap: 10px;
     background: var(--color-card); border: 1px solid var(--color-gold-border);
-    box-shadow: var(--shadow-card);
-    color: var(--color-gold-text); font-weight: 600; font-size: var(--text-body);
-    border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px;
+    box-shadow: var(--shadow-card); color: var(--color-gold-text);
+    border-radius: var(--radius-card); padding: 10px 16px; margin-bottom: 14px; line-height: 1.2;
 }
+.project-archived-banner[hidden] { display: none; }
+.project-archived-mark { font-weight: 700; }
+.project-archived-text { flex: 1; font-weight: 600; }
+/* A small button on a project (`SmallButton`): 36px, round ends, gold words on
+   a faint gold; the main one gold with white words */
+.project-small-btn {
+    flex-shrink: 0; min-height: 36px; padding: 0 14px; border-radius: 18px; border: 0;
+    background: var(--color-gold-dim); color: var(--color-gold-text);
+    font: inherit; font-size: var(--text-md); font-weight: 600; line-height: 1.2; cursor: pointer;
+}
+.project-small-btn.is-primary { background: var(--color-button); color: var(--color-button-text); }
+.project-small-btn:active { opacity: 0.6; }
+.project-small-btn:disabled { opacity: 0.6; cursor: default; }
 
 /* Dragging categories to reorder (Matan, 30.9, round 6, item 5). `touch-action:
    none` on the handle only: there dragging moves the row, and anywhere else it
@@ -5248,38 +5395,243 @@ input.emoji-input { cursor: pointer; caret-color: transparent; }
 input.emoji-input[data-free-typing] { cursor: text; caret-color: auto; }
 
 /* The header that stays at the top of the month page (Matan, 30.9, round 6,
-   item 12). In the hero's colours, below the clock and battery area, below the
-   transaction sheet (100). */
+   item 12), as the app's `StickyBar` (16.12): on the top's own colour, under
+   the clock, below the transaction sheet (100). A 44px row with the month and
+   its balance (16px semibold, the balance red only when it is a deficit), and
+   under it a 46px row of shortcuts. */
 .month-sticky {
     position: fixed; top: 0; left: 0; right: 0; z-index: 60;
-    background: linear-gradient(170deg, var(--hero-bg), var(--hero-bg-2));
+    background: var(--hero-bg);
     color: var(--hero-text);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 4px 10px rgba(120, 95, 30, 0.14);
 }
 .month-sticky-top {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 18px 8px;
+    min-height: calc(env(safe-area-inset-top, 0px) + 44px);
+    padding: env(safe-area-inset-top, 0px) 18px 0;
     background: transparent; color: inherit; border: 0; font: inherit; text-align: start; cursor: pointer;
 }
 /* Shortcuts to the page's sections (Matan, 22.11). All of them in one row, in
    equal columns, with nothing to scroll sideways (Matan: "in one screen"); the
    label shrinks to fit a narrow phone or extra-large text. 36px chips with a
-   44px tap height. */
-.month-sticky-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; padding: 0 12px 10px; }
+   44px tap height; outlined in the top's line, the current one filled gold. */
+.month-sticky-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; height: 46px; padding: 0 12px 10px; }
 .month-sticky-nav[hidden] { display: none; }
 .month-jump {
-    position: relative; min-width: 0; min-height: 36px; padding: 0 2px; border-radius: var(--radius-pill);
-    border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06);
+    position: relative; min-width: 0; height: 36px; padding: 0 2px; border-radius: 18px;
+    border: 1px solid var(--top-outline); background: transparent;
     color: var(--hero-text); font: inherit; font-size: clamp(12px, 3.6vw, 14px); font-weight: 600; cursor: pointer;
     white-space: nowrap; overflow: hidden; text-overflow: clip;
 }
+.month-jump:active { opacity: 0.6; }
 .month-jump::before { content: ""; position: absolute; inset: -4px 0; }
 .month-jump.is-current { background: var(--color-gold); border-color: var(--color-gold); color: #FFFFFF; }
 .month-sticky[hidden] { display: none; }
-.month-sticky-title { font-weight: 700; font-size: 1rem; }
-.month-sticky-value { font-weight: 700; font-size: var(--text-body); font-variant-numeric: tabular-nums; direction: rtl; }
-.month-sticky-value.surplus { color: var(--color-income-light); }
-.month-sticky-value.deficit { color: var(--color-expense-light); }
+.month-sticky-title { flex: 1; min-width: 0; font-weight: 600; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.month-sticky-value { font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.month-sticky-value.deficit { color: var(--color-expense); }
+
+/* ═══ The month screen as the app's month tab (16.12) ═══════════════════════
+   `app/(tabs)/month.tsx` and `month/parts.tsx`, value for value. Scoped to
+   the month's own top (`.month-*`), its body (`#monthView`) and its
+   all-transactions screen (`#txScreen`): the same class names stand on the
+   project page and in the summary with their own look. */
+
+/* The top: "החודש הנוכחי" (13px, quiet), or the way back in the gold text */
+.month-subtitle { font-size: 0.8125rem; margin-top: 0; line-height: 1.2; }
+.month-subtitle .back-to-current { color: var(--color-gold-text); font-weight: 600; }
+/* The balance, large on the top itself: 13px over 42px medium, the top's ink,
+   red only in a deficit; 18px under the title's row */
+.month-net { margin-top: 6px; padding: 0; background: none; border: 0; border-radius: 0; }
+.month-net .kpi-label { font-size: 0.8125rem; line-height: 1.2; color: var(--hero-text-muted); margin: 0; }
+.month-net-value {
+    font-size: 2.625rem; font-weight: 500; letter-spacing: -0.8px; line-height: 1.2;
+    color: var(--hero-text); unicode-bidi: isolate;
+}
+.month-net.surplus .month-net-value { color: var(--hero-text); }
+.month-net.deficit .month-net-value { color: var(--color-expense); }
+/* Three plain columns between hairlines, as on the home screen: 12px over
+   17px medium, in the type's colour; a column leads to its breakdown */
+.kpi-chips.month-cols { display: flex; gap: 0; margin: 14px 0 6px; }
+.month-cols .kpi-chip {
+    flex: 1; min-width: 0; padding: 6px 0; background: none; border: 0; border-radius: 0; text-align: center; line-height: 1.2;
+}
+.month-cols .kpi-chip + .kpi-chip { border-inline-start: 1px solid var(--top-outline); }
+.month-cols .kpi-chip .kpi-label { font-size: var(--text-2xs); letter-spacing: 0.5px; color: var(--hero-text-muted); margin: 0; }
+.month-cols .kpi-chip .kpi-value { margin-top: 4px; font-size: 1.0625rem; font-weight: 500; }
+.month-cols .kpi-chip .kpi-value.income  { color: var(--color-income); }
+.month-cols .kpi-chip .kpi-value.expense { color: var(--color-expense); }
+.month-cols .kpi-chip .kpi-value.savings { color: var(--color-gold-text); }
+.month-cols a.kpi-chip { transition: opacity var(--dur-quick); }
+.month-cols a.kpi-chip:active { transform: none; opacity: 0.6; }
+
+/* The app's text has the font's own line height (about 1.2), not the page's
+   1.5; the rows of transactions keep the page's (their face is shared). The
+   cards start 16px under the top. */
+#monthView { padding-top: 16px; line-height: 1.2; }
+#monthView .cat-tx-list { line-height: 1.5; }
+
+/* A card of the screen (`Section`): 8px in at the top and the foot, and its
+   title's row 8px more; 18px bold, a 13px note under it, a small gold link at
+   its end */
+#monthView .chart-card { padding: 8px 16px; }
+#monthView .chart-title-row { padding: 8px 0; gap: 10px; flex-wrap: wrap; }
+#monthView .chart-card > .chart-title { padding: 8px 0; margin: 0; }
+#monthView .chart-title-row .chart-title { flex: 1; }
+#monthView .chart-title { line-height: 1.3; }
+#monthView .chart-card > .chart-title:has(+ .chart-note, + .month-ahead-note) { padding-bottom: 0; }
+#monthView .chart-note,
+#monthView .month-ahead-note { margin: 0; padding-bottom: 8px; font-size: 0.8125rem; color: var(--color-text-muted); }
+#monthView .title-link { padding: 0; font-size: var(--text-md); font-weight: 600; }
+#monthView .title-link::before { inset: -12px -6px; }
+#monthView .export-links { gap: 16px; }
+
+/* The ring (`Donut`): 168px, 8px above and under, the total (21px bold) and
+   its word (13px) in its middle; under it the fixed and the variable side by
+   side (`Pair`), 12px down */
+#monthView .donut-row { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 8px 0; padding: 0; border: 0; }
+#monthView .doughnut-wrap { width: 168px; height: 168px; max-width: none; margin: 0; }
+#monthView .chart-card > .doughnut-wrap { margin: 8px auto; }
+#monthView .doughnut-wrap canvas { width: 168px !important; height: 168px !important; }
+#monthView .doughnut-total { font-size: 1.3125rem; font-weight: 700; line-height: 1.25; }
+#monthView .doughnut-label { font-size: 0.8125rem; color: var(--color-text-muted); }
+#monthView .chart-unavailable { width: auto; height: auto; }
+.split-pairs { display: flex; gap: 22px; }
+.split-pairs p { margin: 0; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.split-pairs span { font-size: 0.8125rem; color: var(--color-text-muted); }
+.split-pairs b { font-size: var(--text-md); font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+/* Nothing to draw (`Nothing`): one quiet line */
+#monthView .chart-empty { margin: 0; padding: 16px 0; font-size: var(--text-md); color: var(--color-text-muted); text-align: center; }
+
+/* A line of a breakdown (`LegendRow`): a hairline between lines, 12px above
+   and under, at least 48 tall; a 10px dot, the icon and name (semibold) with
+   a budget under them, the share (13px, quiet), the amount (bold), and a
+   16px place for the chevron */
+#monthView .legend-list { gap: 0; }
+#monthView .legend-item-wrap { border-bottom: 0; border-top: 1px solid var(--color-border); }
+#monthView .legend-list > :first-child { border-top: 0; }
+#monthView .legend-item { gap: 10px; min-height: 48px; padding: 12px 0; font-size: 1rem; border: 0; }
+#monthView .legend-item.clickable:active { opacity: 0.6; }
+#monthView .legend-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#monthView .legend-label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#monthView .legend-label .legend-name { display: inline; flex: none; font-weight: inherit; white-space: inherit; }
+#monthView .legend-pct { min-width: 0; font-size: 0.8125rem; text-align: start; }
+#monthView .legend-amount { font-size: 1rem; unicode-bidi: isolate; }
+#monthView .legend-chev { flex: none; width: 16px; display: inline-flex; justify-content: center; }
+#monthView .legend-chev .expand-chevron svg,
+#monthView .zero-toggle .expand-chevron svg { width: 16px; height: 16px; }
+/* A category's budget under its name: a 5px bar, and its sentence (12px) */
+#monthView .cat-budget { display: flex; flex-direction: column; gap: 4px; margin-top: 3px; padding: 0; }
+#monthView .cat-budget-bar { height: 5px; margin: 0; border-radius: 3px; background: var(--color-track); }
+#monthView .cat-budget-bar > span { border-radius: 3px; }
+#monthView .cat-budget-text { margin: 0; font-size: var(--text-2xs); font-weight: 400; line-height: 1.3; color: var(--color-text-muted); white-space: normal; }
+#monthView .cat-budget.over .cat-budget-text { color: var(--color-expense); font-weight: 400; }
+/* What a line opens to: its rows on the page's colour, corners of 12 */
+#monthView .legend-item-wrap > .cat-tx-list { margin: 0 0 10px; padding: 0 12px; border-radius: 12px; background: var(--color-bg); }
+/* …and under them, a line that leads elsewhere */
+.month-more { display: flex; align-items: center; min-height: 40px; padding-bottom: 4px; border-top: 1px solid var(--divider-subtle); }
+.month-more a { font-size: var(--text-md); font-weight: 600; color: var(--color-gold-text); text-decoration: none; }
+
+/* "עוד 3 קטגוריות ללא פעילות" (`Zero`): a quiet line with its chevron at the
+   end, that opens to the names as small tags */
+#monthView .zero-toggle {
+    justify-content: flex-start; gap: 8px; padding: 14px 0; border-top: 1px solid var(--color-border);
+    font-size: var(--text-md); font-weight: 400;
+}
+#monthView .zero-toggle > span:first-child { flex: 1; }
+.zero-chips { display: none; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
+#monthView .legend-list.show-zeros .zero-chips { display: flex; }
+.zero-chip { padding: 6px 10px; border-radius: 12px; background: var(--color-bg); font-size: 0.8125rem; color: var(--color-text-soft); }
+
+/* Savings: the total in the middle (13px, 28px bold in the gold text, 13px) */
+#monthView .savings-total { margin: 8px 0; padding: 0; border: 0; }
+#monthView .savings-total-label { margin: 0; font-size: 0.8125rem; }
+#monthView .savings-total-value { font-size: 1.75rem; line-height: 1.25; color: var(--color-gold-text); unicode-bidi: isolate; }
+#monthView .savings-of-income { margin: 0; font-size: 0.8125rem; }
+
+/* A type with no transaction this month (`EmptyRow`): a card of one quiet
+   line, and "+ הוספה" in a gold pill */
+#monthView .empty-row {
+    margin-bottom: 14px; padding: 8px 8px 8px 16px; padding-inline: 16px 8px; gap: 10px;
+    border-radius: var(--radius-card); font-size: 0.9375rem; color: var(--color-text-muted);
+}
+#monthView .empty-row-add { min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: var(--text-md); font-weight: 600; transition: opacity var(--dur-quick); }
+#monthView .empty-row-add:active { transform: none; opacity: 0.6; }
+
+/* "לפי בן משפחה" (`WhoCard`) */
+#monthView .who-people { margin: 0 0 4px; font-size: 0.8125rem; }
+#monthView .who-type { border-top-color: var(--color-border); }
+#monthView .who-type:first-of-type { padding-top: 12px; }
+#monthView .who-bar { border-radius: 8px; }
+#monthView .who-amounts { font-size: 0.8125rem; }
+#monthView .who-type.savings .who-total { color: var(--color-gold-text); }
+
+/* "כל העסקאות": the rows, and at the card's foot a quiet gold line across it
+   (`AllButton`) */
+#monthView .tx-preview { margin: 0; }
+.month-all-open {
+    display: block; width: 100%; padding: 14px 0; border: 0; border-top: 1px solid var(--color-border);
+    background: none; font: inherit; font-size: 1rem; font-weight: 600; color: var(--color-gold-text);
+    text-align: center; cursor: pointer; transition: opacity var(--dur-quick);
+}
+.month-all-open:active { opacity: 0.6; }
+
+/* "פרויקטים החודש" (`Project`): the name, and under it the words (13px,
+   quiet) with each amount bold in its type's colour */
+.pm-amounts { display: flex; flex-wrap: wrap; column-gap: 12px; }
+#monthView .pm-amount { margin: 0; font-size: 0.8125rem; font-weight: 400; color: var(--color-text-muted); }
+#monthView .pm-amount b { font-weight: 700; unicode-bidi: isolate; }
+#monthView .pm-amount b.income  { color: var(--color-income); }
+#monthView .pm-amount b.expense { color: var(--color-expense); }
+#monthView .pm-amount b.savings { color: var(--color-gold-text); }
+
+/* "עוד צפוי החודש": each type's part 6px down, its title (14px semibold) and
+   total (14px bold) on one line */
+#monthView .month-ahead-card .chart-title { margin: 0; }
+#monthView .upcoming-part { margin-top: 6px; }
+#monthView .upcoming-part-head { padding: 6px 0; margin: 0; font-size: var(--text-md); font-weight: 600; color: var(--color-text-soft); }
+#monthView .upcoming-part-total { font-size: var(--text-md); font-weight: 700; }
+
+/* A month with nothing in it: the card, a bold line (18px) and a quiet one */
+.month-empty { padding: 28px 16px; }
+.month-empty-inner { display: flex; flex-direction: column; gap: 6px; text-align: center; }
+.month-empty .empty-text { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--color-text); }
+.month-empty .empty-sub { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--color-text-muted); }
+.month-empty .empty-sub a { color: var(--color-gold-text); font-weight: 600; text-decoration: none; }
+
+/* The all-transactions screen (`app/transactions.tsx`): the top with its
+   curve, the round back, the title (20px medium) and the month (14px), the
+   count in an outlined pill */
+#txScreen .tx-screen-bar {
+    padding-bottom: 34px;
+    -webkit-mask:
+        linear-gradient(#000, #000) top / 100% calc(100% - 20px + 1px) no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% 20px no-repeat;
+    mask:
+        linear-gradient(#000, #000) top / 100% calc(100% - 20px + 1px) no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% 20px no-repeat;
+}
+#txScreen .tx-screen-title { font-size: 1.25rem; font-weight: 500; line-height: 1.3; color: var(--hero-text); }
+#txScreen .tx-screen-month { font-size: var(--text-md); }
+#txScreen .tx-screen-bar .all-tx-count {
+    padding: 3px 10px; border-radius: 12px; background: none; border: 1px solid var(--top-outline);
+    font-size: 0.8125rem; font-weight: 600; color: var(--hero-text); font-variant-numeric: tabular-nums;
+}
+#txScreen .tx-screen-body { padding-top: 14px; }
+#txScreen .tx-search-wrap { margin: 0 0 10px; }
+/* The chips (`Chip`): 36px (34 for a category), semibold whether on or not */
+#txScreen .date-chip { font-size: var(--text-md); font-weight: 600; }
+#txScreen .tx-cat-chip { min-height: 34px; padding: 0 12px; }
+#txScreen .tx-cat-chip-amount { font-size: var(--text-md); font-weight: 500; color: var(--color-text-muted); }
+#txScreen .tx-cat-chips { margin-inline: -16px; padding-inline: 16px; }
+#txScreen .tx-sort-label { font-size: var(--text-md); }
+#txScreen .tx-search-input {
+    font-size: 1rem; padding: 9px 12px; border-radius: 12px;
+    background: var(--color-input-bg); border: 1px solid var(--color-input-border);
+}
+#txScreen .tx-search-empty { padding: 12px 0 4px; margin: 0; font-size: var(--text-md); color: var(--color-text-muted); text-align: center; }
+/* One card around the list: corners of 18, no shadow */
+#txScreen .cat-tx-list.tx-screen-list { border-radius: 18px; box-shadow: none; padding: 4px 14px; }
 
 /* Picking a colour for a family member (Matan, 30.9, round 6, item 13): a
    button on my row, and a bottom sheet with the name tag in every colour */
@@ -5458,40 +5810,52 @@ body > .color-sheet { z-index: var(--z-picker); }
 .week-nav-btn::before { content: ''; position: absolute; inset: -7px; }   /* 44px tap area */
 .week-card.is-loading { opacity: 0.55; transition: opacity var(--dur-quick); }
 .week-range { font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.week-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 10px; margin: 6px 0 4px; }
-.week-sum { font-size: var(--text-display); font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-.week-cmp { font-size: var(--text-xs); font-weight: 600; padding: 2px 9px; border-radius: var(--radius-pill); }
-.week-cmp.down { color: var(--color-income); background: color-mix(in srgb, var(--color-income) 12%, transparent); }
-.week-cmp.up   { color: var(--color-expense); background: color-mix(in srgb, var(--color-expense) 12%, transparent); }
+/* The sizes are the app's `WeekCard` (`home/WeekCard.tsx`, Matan, 15.12) */
+.week-card { line-height: normal; }
+.week-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; margin: 6px 0 0; }
+.week-sum { font-size: 1.625rem; letter-spacing: -0.4px; font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+.week-cmp { font-size: var(--text-xs); font-weight: 600; padding: 2px 9px; border-radius: 10px; }
+.week-cmp.down { color: var(--color-income); background: var(--color-good-bg); }
+.week-cmp.up   { color: var(--color-expense); background: var(--color-danger-bg); }
 .week-cmp.same { color: var(--color-text-muted); background: var(--color-input); }
 .week-bars {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px;
     align-items: end; height: 90px; margin-top: 8px;
 }
 .week-day {
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
     height: 100%; min-width: 0; background: none; border: 0; padding: 0; cursor: pointer; font: inherit;
 }
 .week-day:disabled { cursor: default; }
-.week-amt { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); min-height: 1em; font-variant-numeric: tabular-nums; }
-.week-bar { width: 100%; max-width: 30px; border-radius: 7px 7px 3px 3px; background: color-mix(in srgb, var(--color-gold) 55%, var(--color-card)); }
+/* The column is the row's 90px whatever its bar: the tallest bar, its ring and
+   its amount reach a little over the top, as in the app, and the days' names
+   stay on one line */
+.week-bars > .week-day { min-height: 0; }
+/* The bar sits in a ring 2px out and 2px thick, drawn only round the open
+   day, so every bar keeps its size (38px at most, the bar 30) */
+.week-amt { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); min-height: 15px; font-variant-numeric: tabular-nums; }
+.week-bar {
+    width: calc(100% - 8px); max-width: 30px; box-sizing: border-box; border-radius: 7px 7px 3px 3px; background: #DCC88F;
+    margin: 4px 0; outline: 2px solid transparent; outline-offset: 2px;
+}
+:root[data-theme="dark"] .week-bar { background: #6A5008; }
 .week-day.today .week-bar { background: var(--color-gold); }
 .week-day.zero .week-bar { background: var(--color-input); }
-.week-day.future .week-bar { background: none; border: 1.5px dashed var(--color-input); }
-.week-day.is-selected .week-bar { outline: 2px solid var(--color-gold-border); outline-offset: 2px; }
+.week-day.future .week-bar { background: none; border: 1.5px dashed var(--color-track); }
+.week-day.is-selected .week-bar { outline-color: var(--color-gold-border); }
 .week-lbl { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-muted); }
 .week-day.today .week-lbl { color: var(--color-gold-text); }
 .week-detail { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--divider-subtle); }
 .week-detail-head {
-    display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px;
-    font-size: var(--text-sm); font-weight: 600; color: var(--color-text-soft); font-variant-numeric: tabular-nums;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px;
+    font-size: var(--text-md); font-weight: 600; color: var(--color-text-soft); font-variant-numeric: tabular-nums;
 }
 .week-detail-list { list-style: none; margin: 0; padding: 0; }
-.week-detail-list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: var(--text-md); }
+.week-detail-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; padding: 6px 0; font-size: 0.9375rem; }
 .week-detail-list li > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .week-detail-side { display: flex; align-items: center; gap: 8px; flex: none; }
 .week-detail-amount { color: var(--color-expense); font-weight: 600; flex: none; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
-.week-empty { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); }
+.week-empty { margin: 0; font-size: var(--text-md); color: var(--color-text-muted); }
 /* An empty day on one line (design pass, 11.11) */
 .week-detail[data-empty] { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .week-detail[data-empty] .week-detail-head { margin: 0; }
@@ -5509,21 +5873,25 @@ body > .color-sheet { z-index: var(--z-picker); }
 .week-detail-list li.week-tx:active { background: rgba(var(--ink-rgb), 0.05); }
 .week-detail-list li.week-tx:focus-visible { outline: 2px solid var(--color-gold-bright); outline-offset: -2px; }
 .week-detail-list li.is-fixed .week-detail-amount { color: inherit; font-weight: 500; }
-.week-fixed-tag { font-size: var(--text-2xs); font-weight: 600; padding: 1px 7px; margin-inline-start: 4px; border-radius: var(--radius-pill); background: var(--color-input); }
+/* A day's row is 36px, as the app's (not the 44 of the other lists), and its
+   tag of whose is the app's `OwnerTag`: 11px in 9px corners */
+.week-card .week-detail-list li.week-tx { min-height: 36px; }
+.week-card .owner-pill { font-size: 0.6875rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
+.week-fixed-tag { font-size: 0.6875rem; font-weight: 600; padding: 1px 7px; margin-inline-start: 4px; border-radius: 9px; background: var(--color-input); }
 /* An empty week: one row instead of an empty chart (Matan, 18.10) */
 .week-empty-state {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin-top: 10px; padding: 8px 14px; border-radius: var(--radius-sm); background: var(--color-input);
+    margin-top: 10px; padding: 8px 14px; border-radius: 12px; background: var(--color-input);
 }
 .week-empty-text { min-width: 0; }
 /* A lower row (Matan, 24.11): the text a size down and regular, and "add" as
    gold words, not a button the size of the row. Still a 44px touch target. */
-.week-empty-title { margin: 0; font-size: var(--text-md); font-weight: 400; }
-.week-empty-sub { margin: 1px 0 0; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.week-empty-title { margin: 0; font-size: 0.9375rem; font-weight: 400; }
+.week-empty-sub { margin: 0; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
 .week-empty-add {
     flex: none; min-height: 44px; padding: 0 2px; white-space: nowrap;
     border: 0; background: transparent;
-    color: var(--color-gold-text); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer;
+    color: var(--color-gold-text); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer;
 }
 
 /* The sheet with a category's expenses in a month: the comparison page
@@ -5570,29 +5938,35 @@ body > .color-sheet { z-index: var(--z-picker); }
     --tint-2: rgba(248, 113, 133, 0.14);
     --tint-3: rgba(74, 222, 128, 0.13);
 }
-.project-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-.project-tile {
+/* The projects tab as the app draws it (`(tabs)/projects.tsx`, Matan 15.12):
+   16px under the top, the tiles 8px apart, each a card (`card(theme)`: 22px
+   corners, 16px inside, 12 above and below) */
+#projectsView { padding-top: 16px; }
+.project-grid { display: flex; flex-direction: column; gap: 8px; }
+.project-tile,
+.project-row {
     position: relative; display: flex; align-items: center; gap: 12px;
-    padding: 9px 14px; text-align: start;
-    background: var(--color-card); border: var(--border-subtle); border-radius: var(--radius);
+    padding: 12px 16px; text-align: start;
+    background: var(--color-card); border: var(--border-subtle); border-radius: var(--radius-card);
     box-shadow: var(--shadow-card); color: var(--color-text); text-decoration: none;
-    font: inherit; cursor: pointer; overflow: hidden;
-    transition: transform 0.15s ease;
+    font: inherit; cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
 }
+.project-row:active { opacity: 0.6; }
 /* White cards like the rest of the app; the project's tint is on its icon
    only (Matan, 22.11). Until then the whole tile was tinted. */
 .project-tile > * { position: relative; }
-.project-tile:active { transform: scale(0.98); }
-.project-tile:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+.project-tile:active { transform: scale(0.985); }
+.project-tile:focus-visible, .project-row:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .tint-0 { --tile-tint: var(--tint-0); } .tint-1 { --tile-tint: var(--tint-1); }
 .tint-2 { --tile-tint: var(--tint-2); } .tint-3 { --tile-tint: var(--tint-3); }
 .project-tile-icon {
-    width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-sm); font-size: var(--text-lg); line-height: 1;
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; font-size: 1.25rem; line-height: 1;
     display: flex; align-items: center; justify-content: center; background: var(--tile-tint, var(--color-input));
 }
 .project-tile-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .project-tile-name { font-weight: 700; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
-.project-tile-sub { margin-top: 2px; font-size: var(--text-xs); color: var(--color-text-muted); line-height: 1.4; }
+.project-tile-sub { margin-top: 2px; font-size: var(--text-sm); color: var(--color-text-muted); line-height: 1.4; }
 .trend-verdict { margin: 4px 0 14px; font-size: var(--text-body); line-height: 1.55; color: var(--color-text-muted); }
 .trend-verdict b { color: var(--color-text); }
 .trend-verdict b.deficit { color: var(--color-expense); }
@@ -5602,26 +5976,49 @@ body > .color-sheet { z-index: var(--z-picker); }
 .project-tile-bar { display: block; height: 5px; margin-top: 7px; border-radius: var(--radius-pill); background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
 .project-tile-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-gold); }
 .project-tile-bar > span.danger { background: var(--color-expense); }
-.project-tile-tag { flex-shrink: 0; font-size: var(--text-2xs); color: var(--color-text-soft); background: rgba(var(--ink-rgb), 0.06); border-radius: var(--radius-pill); padding: 1px 8px; }
+/* A tag on a tile (`Tag`): 11px, as small as the app draws it */
+.project-tile-tag { flex-shrink: 0; font-size: 0.6875rem; line-height: 1.45; color: var(--color-text-soft); background: var(--color-track); border-radius: 10px; padding: 1px 8px; }
 
 /* ── The projects list, second design (Matan, 22.11) ──
    A project's tile: name and percent on one line, a sentence that says what the
    bar shows, then the last movement and a + that adds straight into it. */
-div.project-tile { align-items: flex-start; padding: 12px 14px; cursor: default; }
-div.project-tile:active { transform: none; }
-.project-tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+div.project-tile { align-items: flex-start; cursor: default; }
+div.project-tile:has(.project-tile-link:active) { transform: scale(0.985); }
+/* The app's text sits on Rubik's own line height (about 1.2 of its size): the
+   tile's lines as close as there */
+.project-tile, .project-row, .projects-summary, .projects-note { line-height: 1.2; }
+.project-tile .project-tile-sub, .project-row .project-tile-sub { line-height: 1.2; }
+.project-tile .project-tile-name { line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* The whole tile is the link; the + sits above it */
 .project-tile-link { color: inherit; text-decoration: none; }
 .project-tile-link::after { content: ""; position: absolute; inset: 0; }
 .project-tile-link:focus-visible { outline: none; }
 .project-tile:has(.project-tile-link:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
-.project-tile-pct { flex-shrink: 0; font-weight: 700; font-size: var(--text-md); color: var(--color-gold-text); font-variant-numeric: tabular-nums; }
-.project-tile-pct.is-over { color: var(--color-expense); }
 .project-tile-bar > span.saving { background: var(--color-income); }
-.project-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.project-tile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
-.project-tile-tag.is-over { background: rgba(184, 58, 75, 0.12); color: var(--color-expense); font-weight: 600; }
+.project-tile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-top: 8px; }
+.project-tile .project-tile-tag { font-size: 0.6875rem; font-weight: 400; line-height: 1.2; padding: 1px 8px; border-radius: 10px; }
+.project-tile .project-tile-tag.is-over { background: rgba(184, 58, 75, 0.12); color: var(--color-expense); font-weight: 600; }
 .project-tile-last { font-size: var(--text-2xs); color: var(--color-text-muted); }
+
+/* The tile's end: the ring (52px, 5 wide, its share in the middle) above, the
+   + below, as tall as the tile */
+.project-tile-end {
+    align-self: stretch; flex-shrink: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between; gap: 8px;
+}
+.project-ring { position: relative; width: 52px; height: 52px; display: grid; place-items: center; }
+.project-ring:empty { width: auto; height: 0; }
+.project-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.project-ring circle { fill: none; stroke-width: 5; }
+.project-ring-track { stroke: var(--color-track); }
+.project-ring-fill { stroke: var(--color-gold); stroke-linecap: round; }
+.project-ring-fill.danger { stroke: var(--color-expense); }
+.project-ring-fill.saving { stroke: var(--color-income); }
+.project-ring-pct { position: relative; font-size: var(--text-sm); font-weight: 600; color: var(--color-text); font-variant-numeric: tabular-nums; }
+.project-ring-pct.is-over { color: var(--color-expense); }
+/* The + on a tile: a 36px circle in the page's colour, a gold ＋ (home's pinned
+   project keeps its own) */
+.project-tile .project-tile-add { background: var(--color-bg); font-size: 1.25rem; line-height: 24px; }
 .project-tile-add {
     position: relative; z-index: 1; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; border: 0;
     display: grid; place-items: center; background: var(--color-input); color: var(--color-gold-text);
@@ -5632,63 +6029,96 @@ div.project-tile:active { transform: none; }
 
 /* The top of the page: the title with "new project" beside it, and the summary */
 .projects-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.projects-hero-top { margin-bottom: 0; }
+/* "＋ פרויקט חדש": the app's gold button, 38px tall, white words */
 .projects-new-btn {
-    flex-shrink: 0; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
-    border: 1px solid var(--hero-gold-border, rgba(224, 184, 74, 0.5)); border-radius: var(--radius-pill);
-    color: var(--hero-gold, #E0B84A); font-weight: 600; font-size: var(--text-md); text-decoration: none;
+    flex-shrink: 0; display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
+    border-radius: 19px; background: var(--color-button); color: #FFFFFF;
+    font-weight: 600; font-size: var(--text-md); text-decoration: none;
 }
+.projects-new-btn[hidden] { display: none; }
+.projects-new-btn:active { opacity: 0.75; }
+/* One project: its numbers in a card on the top */
 .projects-summary {
-    margin-top: 14px; padding: 12px 16px; border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 14px; padding: 12px 16px; border-radius: 18px;
+    background: var(--color-card); border: 1px solid var(--color-border);
 }
-/* Several projects: only how many (their money isn't summed) */
-.projects-count { margin: 6px 0 0; font-size: var(--text-md); color: var(--hero-text-muted); }
-.projects-summary-count, .projects-summary-sub { margin: 0; font-size: var(--text-xs); color: var(--hero-text-muted); }
-.projects-summary-main { margin: 2px 0; font-size: var(--text-xl); font-weight: 700; line-height: 1.25; color: var(--hero-gold, #E0B84A); font-variant-numeric: tabular-nums; }
-.projects-summary-main.is-over { color: #F2A0A8; }
+.projects-summary[hidden] { display: none; }
+.projects-summary-count, .projects-summary-sub { margin: 0; font-size: var(--text-sm); color: var(--hero-text-muted); }
+.projects-summary-main { margin: 2px 0; font-size: 1.375rem; font-weight: 500; line-height: 1.3; color: var(--color-gold-text); font-variant-numeric: tabular-nums; }
+.projects-summary-main.is-over { color: var(--color-expense); }
+.projects-note { margin: 9px 0 12px; font-size: var(--text-sm); line-height: 1.45; color: var(--hero-text-muted); }
 
 /* "Finished": a row with how it ended */
+.finished-projects { margin-top: 8px; }
+.finished-projects.after-tiles { margin-top: 18px; }
 .finished-list { display: flex; flex-direction: column; gap: 8px; }
-.finished-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px;
-    background: var(--color-card); border: var(--border-subtle); border-radius: var(--radius);
-    color: var(--color-text); text-decoration: none; font-size: var(--text-md);
+.finished-row { font-size: 0.9375rem; }
+.finished-row-name {
+    flex: 1; min-width: 0; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.finished-row-name { min-width: 0; overflow-wrap: anywhere; }
-.finished-row-sum { flex-shrink: 0; font-size: var(--text-xs); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.finished-row-sum { flex-shrink: 0; font-size: var(--text-sm); color: var(--color-text-muted); font-variant-numeric: tabular-nums; direction: ltr; }
+/* The chevron that points on (`Onward`, 14px) */
+.project-onward { flex-shrink: 0; width: 14px; height: 14px; color: var(--color-text-muted); }
 
 /* "Which project is this?" in the new-project form: two cards, one choice */
 .kind-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+/* The app's `KindCard` (Matan 15.12): a word (15px) and what it is for (12px),
+   a thin line round it, a gold one 1.5px wide on the chosen; a locked one that
+   isn't chosen fades to half */
 .kind-card {
-    display: flex; flex-direction: column; gap: 4px; padding: 14px 12px; text-align: start;
-    background: var(--color-card); border: 1.5px solid var(--divider-subtle); border-radius: var(--radius-lg, 16px);
-    font: inherit; color: inherit; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; text-align: start;
+    background: var(--color-card); border: 1px solid var(--color-border); border-radius: 14px;
+    font: inherit; line-height: 1.2; color: inherit; cursor: pointer;
 }
-.kind-card[aria-checked="true"] { border-color: var(--color-gold); box-shadow: 0 0 0 3px rgba(166, 124, 0, 0.14); background: rgba(166, 124, 0, 0.05); }
-.kind-card:disabled { cursor: default; opacity: 0.6; }
-.kind-card-icon { font-size: var(--text-xl); line-height: 1; }
-.kind-card-name { font-weight: 700; font-size: 1rem; }
-.kind-card-text { font-size: var(--text-xs); color: var(--color-text-muted); line-height: 1.45; }
-.kind-card-rule { margin-top: 2px; font-size: var(--text-2xs); font-weight: 600; color: var(--color-gold-text); }
+.kind-card[aria-checked="true"] { border: 1.5px solid var(--color-gold); padding: 9.5px 11.5px; }
+.kind-card:disabled { cursor: default; }
+.kind-card:disabled:not([aria-checked="true"]) { opacity: 0.5; }
+.kind-card-name { font-weight: 600; font-size: 0.9375rem; }
+.kind-card[aria-checked="true"] .kind-card-name { color: var(--color-gold-text); }
+.kind-card-text { font-size: var(--text-xs); color: var(--color-text-muted); }
 
-/* "New project": white with a dashed border: a goldish background blended with
-   the page background, and in the empty state the box overlaps the edge of the
-   dark header, so it is opaque */
-.project-tile-new { border: 1.5px dashed var(--color-gold-border); box-shadow: none; color: var(--color-gold-text); }
-.project-tile-new .project-tile-sub { color: var(--color-text-soft); }
-/* A circle with a border and not a solid gold square: that is already the
-   floating add-transaction button, and two identical + buttons side by side
-   don't say what each one does */
-.project-tile-plus {
-    width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    border: 2px solid var(--color-gold-border); background: var(--color-card);
-    color: var(--color-gold-text); font-size: var(--text-lg); font-weight: 500;
+/* ─── A project's forms (`project-new.tsx`, `project-edit/[id].tsx`) ───
+   A card of 18px corners and 16px inside, with no shadow, 16px under the top;
+   the fields 18px apart, a label (14px, the soft ink) 8px above its field; the
+   fields 16px words in a 12px-cornered box; the ₪ after the budget; the
+   segmented control on the grey track. */
+.project-form {
+    background: var(--color-card); border: 1px solid var(--color-border); border-radius: 18px;
+    padding: 16px; margin: 16px 0 14px; line-height: 1.2;
 }
-.project-ideas-title { margin: 10px 2px 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-text-muted); }
-.project-idea .project-tile-sub { color: var(--color-gold-text); }
+.project-form + .project-form { margin-top: 0; }
+.project-form form { display: flex; flex-direction: column; gap: 18px; }
+.project-form .form-group { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.project-form .form-group[hidden] { display: none; }
+.project-form .form-label { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.2; color: var(--color-text-soft); }
+.project-form .add-cat-row { margin: 0; }
+.project-form .form-input {
+    padding: 11px 12px; border-radius: 12px; font-size: 1rem; line-height: 1.2;
+    background: var(--color-input-bg); border: 1px solid var(--color-input-border);
+}
+.project-form .emoji-input { width: 52px; height: 48px; padding: 0; font-size: 1.375rem; }
+.project-form textarea.form-input { min-height: 64px; height: 64px; field-sizing: content; resize: none; }
+/* The top of a form screen is only its header: the curve right under it */
+body:has(.project-form) .hero-top { margin-bottom: 0; }
+.project-form .field-hint { margin: 0; font-size: var(--text-sm); line-height: 1.25; }
+.project-budget-row { display: flex; align-items: center; gap: 8px; }
+.project-budget-input { flex: 1; min-width: 0; direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
+.project-currency { flex: none; font-size: 1.125rem; font-weight: 600; color: var(--color-text-muted); }
+.project-form .project-owner-toggle,
+.project-form .project-cat-tabs { background: var(--color-track); }
+.project-owner-toggle { grid-template-columns: 1fr 1fr; border-radius: 14px; padding: 4px; gap: 4px; }
+.project-owner-toggle .toggle-btn { min-height: 42px; padding: 0 6px; border-radius: 11px; font-size: var(--text-md); font-weight: 400; color: var(--color-text); }
+.project-owner-toggle .toggle-btn.active,
+.project-cat-tabs .toggle-btn.active { background: var(--color-card); color: var(--color-text); font-weight: 600; box-shadow: none; }
 
-.projects-section-title { font-size: var(--text-md); font-weight: 600; color: var(--color-text-muted); margin: 6px 2px 10px; }
+.project-idea .project-tile-name { font-size: 1rem; }
+
+/* "הסתיימו", "רעיונות להתחלה": 15px, 2px in from the edge, 2px above the first */
+.projects-section-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--color-text-muted); margin: 0 2px 2px; }
+.project-grid > .projects-section-title { margin-bottom: 0; }
+.finished-projects > .projects-section-title { margin-bottom: 10px; }
 .finished-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .finished-chip {
     display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
@@ -6080,12 +6510,6 @@ body.tx-screen-open { overflow: hidden; }
         visibility: hidden;
     }
 }
-/* and the save bar on project editing drops into the place the bar vacated */
-@media (pointer: coarse) {
-    body:has(:is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select):focus) .project-save-bar {
-        bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-    }
-}
 
 /* A sideways swipe on these belongs to the page (edit/delete, week paging),
    and scrolling up and down to the browser. When the browser knows this in
@@ -6145,22 +6569,27 @@ body.tx-screen-open { overflow: hidden; }
 /* "Got it" on an alert (Matan, 12.10) */
 .alert-wrap { position: relative; }
 .alert-wrap[hidden], .alerts-section[hidden] { display: none; }
-.alert-wrap .alert-card { padding-inline-end: 44px; }
+.alert-wrap .alert-card { padding-inline-end: 40px; }
+/* The ✕: a 13px mark drawn as two lines, in a 34px round (`Close` in the
+   app's `home/cards.tsx`) */
 .alert-dismiss {
     position: absolute; top: 50%; inset-inline-end: 6px; translate: 0 -50%;
     width: 34px; height: 34px; border: 0; border-radius: 50%; background: none;
-    color: currentColor; opacity: 0.55; font-size: var(--text-md); cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+    color: currentColor; opacity: 0.6; cursor: pointer;
 }
+.alert-dismiss:active, .member-joined-close:active { opacity: 0.35; }
+/* In the alert's own ink, as the app draws it */
+.alert-wrap:has(> .alert-card.warning) > .alert-dismiss { color: var(--alert-warn-ink); }
+.alert-wrap:has(> .alert-card.danger) > .alert-dismiss { color: var(--alert-danger-ink); }
+.home-x { width: 13px; height: 13px; }
 
 
 /* "Project finished?" (Matan, 12.10) */
 .project-quiet-banner {
-    display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; padding: 12px 14px;
-    /* A solid background, like `.project-archived-banner`: the bar sits on the
-       edge of the dark hero, and a transparent background hid the text there
-       (found in a screenshot, 12.10) */
-    border-radius: var(--radius); background: var(--color-card); border: 1px solid var(--color-gold-border);
-    box-shadow: var(--shadow-card); color: var(--color-text); font-size: var(--text-md);
+    display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 12px 16px;
+    border-radius: var(--radius-card); background: var(--color-card); border: 1px solid var(--color-gold-border);
+    box-shadow: var(--shadow-card); color: var(--color-text); font-size: 0.9375rem; line-height: 1.25;
 }
 .project-quiet-banner[hidden] { display: none; }
 .project-quiet-actions { display: flex; gap: 8px; }
@@ -6184,17 +6613,23 @@ body.tx-screen-open { overflow: hidden; }
 /* a project pinned on home (Matan, 12.10) */
 .pinned-project {
     display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px;
-    border-radius: var(--radius); background: var(--color-card); box-shadow: var(--shadow-card);
-    color: var(--color-text); text-decoration: none;
+    border-radius: var(--radius-card); border: var(--border-subtle); background: var(--color-card); box-shadow: var(--shadow-card);
+    color: var(--color-text); text-decoration: none; line-height: normal;
 }
 /* The card is a `div` since 23.11: the link covers it, the + sits above */
 .pinned-project { position: relative; }
 .pinned-project-link { color: inherit; text-decoration: none; }
 .pinned-project-link::after { content: ""; position: absolute; inset: 0; }
-.pinned-project-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--color-gold-dim); font-size: var(--text-lg); flex-shrink: 0; }
-.pinned-project-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.pinned-project-name { font-weight: 700; font-size: var(--text-body); }
-.pinned-project-sub { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: 2px; }
+/* As the app's `PinnedCard` (`home/cards.tsx`): a card, the icon in a 40px
+   square, the name 16px on one line, the sentence 14px, a 5px bar in gold (red
+   over the budget), and a round + with a drawn cross */
+.pinned-project-icon { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--color-gold-dim); font-size: 1.1875rem; flex-shrink: 0; }
+.pinned-project-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pinned-project-name { font-weight: 700; font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pinned-project-sub { font-size: var(--text-md); color: var(--color-text-muted); }
+.pinned-project .project-tile-bar { margin-top: 4px; background: var(--color-track); }
+.pinned-project .project-tile-bar > span.saving { background: var(--color-gold); }
+.pinned-project .project-tile-add svg { width: 16px; height: 16px; }
 .pinned-project-sub b { color: var(--color-text); }
 .pinned-project-sub .deficit, .pinned-project-sub .deficit b { color: var(--color-expense); }
 
@@ -6259,12 +6694,16 @@ body.tx-screen-open { overflow: hidden; }
 
 /* A family member joined (Matan, 12.10): in their colour (`owner-N`) */
 .member-joined {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 12px 14px;
-    border-radius: var(--radius-sm); font-size: var(--text-body); font-weight: 600; background: var(--color-gold-dim);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-block: 8px;
+    padding-inline: 14px 6px; border-radius: 12px; font-size: 1rem; font-weight: 600; line-height: normal;
+    background: var(--color-gold-dim);
 }
 .member-joined[hidden] { display: none; }
 .member-joined-text { flex: 1; }
-.member-joined-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: inherit; opacity: 0.6; cursor: pointer; }
+.member-joined-close {
+    flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%; background: none; padding: 0;
+    display: grid; place-items: center; color: inherit; opacity: 0.6; cursor: pointer;
+}
 
 /* "My account" (Matan, 13.10): rows like in "recurring transactions": icon,
    name, what is recorded below, and an arrow. The whole row is the button; the
@@ -6314,10 +6753,24 @@ body.tx-screen-open { overflow: hidden; }
     padding: 16px 16px 14px; border-radius: var(--radius);
     background: var(--color-card); box-shadow: var(--shadow-card); color: var(--color-text);
 }
+/* On home, as the app's `RecapCard` (`home/cards.tsx`): a card, the icon in a
+   12px-cornered square, the ✕ at the end of the title's row, the three
+   figures on the page's colour, the lines 15px, and the button 12px under */
+.recap-wrap .recap-card { border-radius: var(--radius-card); border: var(--border-subtle); line-height: normal; }
+.recap-wrap .recap-icon { border-radius: 12px; }
+.recap-wrap .recap-title { padding-inline-end: 44px; }
+.recap-wrap .recap-fig { border-radius: 12px; }
+.recap-wrap .recap-fig-label { font-size: 0.6875rem; }
+.recap-wrap .recap-fig-value { font-size: 1rem; }
+.recap-wrap .recap-figures { margin-bottom: 0; }
+.recap-wrap .recap-lines { margin: 12px 0 0; font-size: 0.9375rem; }
+.recap-wrap .recap-lines:empty { display: none; }
+.recap-wrap .recap-lines li { align-items: center; }
+.recap-wrap .recap-more { margin: 12px 0 0; }
 .recap-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .recap-icon { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: var(--color-gold-dim); font-size: var(--text-title); flex-shrink: 0; }
 .recap-title { margin: 0; font-weight: 700; font-size: 1rem; }
-.recap-wrap .recap-close { top: 17px; translate: none; inset-inline-end: 8px; }
+.recap-wrap .recap-close { top: 17px; translate: none; inset-inline-end: 16px; }
 .recap-figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .recap-fig { text-align: center; padding: 8px 4px; border-radius: var(--radius-sm); background: var(--color-bg); }
 .recap-fig-label { display: block; font-size: var(--text-2xs); color: var(--color-text-muted); }
@@ -6453,6 +6906,22 @@ body.tx-screen-open { overflow: hidden; }
 .hero-start-btn.is-primary { background: var(--gradient-gold); border-color: transparent; color: #FFFFFF; box-shadow: var(--shadow-gold); }
 .hero-start-btn:active { transform: scale(0.97); }
 .hero-start-hint { margin-top: 10px; font-size: var(--text-xs); color: var(--hero-text-muted); }
+/* On home, the app's `Start` (`(tabs)/index.tsx`): 14px under the header, the
+   title 30px, two 50px buttons 12px in from the sides (the first in the
+   bright gold with dark words, no shadow; the second in the top's track), and
+   the hint 13px on 19 */
+#homeStart { margin-top: 14px; line-height: normal; }
+#homeStart .hero-label { font-size: 0.8125rem; font-weight: 400; margin: 0; }
+#homeStart .hero-empty-message { font-size: 1.875rem; margin-top: 2px; }
+#homeStart .hero-sub { font-size: 0.9375rem; margin-top: 2px; }
+#homeStart .hero-start-actions { margin: 18px 12px 0; max-width: none; }
+#homeStart .hero-start-btn {
+    min-height: 50px; border-radius: 12px; font-size: 1rem; font-weight: 600;
+    color: var(--hero-text); background: var(--hero-track); border-color: var(--hero-track);
+}
+#homeStart .hero-start-btn.is-primary { background: #D9B95C; color: #1C1509; box-shadow: none; }
+:root[data-theme="dark"] #homeStart .hero-start-btn.is-primary { background: #D4AF37; }
+#homeStart .hero-start-hint { margin: 10px 16px 0; font-size: 0.8125rem; line-height: 19px; }
 
 /* A standing order in the import: make it a recurring transaction (Matan, 1.11) */
 .import-recurring { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--color-gold-text); font-weight: 600; cursor: pointer; }
@@ -6657,8 +7126,22 @@ body.tx-screen-open { overflow: hidden; }
 /* On the home page: spacing from the next card, and a light ✕ at the edge: the
    arrow moves inwards so it doesn't collide with it */
 .year-card-wrap { margin-bottom: 14px; }
-.year-card-wrap .year-card { padding-inline-end: 46px; }
-.year-card-wrap .alert-dismiss { color: var(--hero-text); opacity: 0.6; }
+/* On home, as the app's `YearCard` (`recap/entry.tsx`): 18px corners, the run
+   of the top's colours from one side to the other (the dark top's two in
+   dark), the title 18px and the arrow 20px in the gold for text, and the ✕ in
+   a 40px round 4px from the edge */
+.year-card-wrap .year-card {
+    border-radius: 18px; padding-inline-end: 50px; box-shadow: none; line-height: normal;
+    background: linear-gradient(to right, var(--top-1) 0%, var(--top-2) 48%, var(--top-3) 100%);
+}
+:root[data-theme="dark"] .year-card-wrap .year-card { background: linear-gradient(160deg, var(--hero-bg) 0%, var(--hero-bg-2) 100%); }
+.year-card-wrap .year-card-title { font-size: 1.125rem; color: var(--color-gold-text); }
+.year-card-wrap .year-card-sub { font-size: var(--text-md); }
+.year-card-wrap .year-card-arrow { display: inline-flex; color: var(--color-gold-text); }
+.year-card-wrap .year-card-arrow .home-onward { width: 20px; height: 20px; }
+:root[data-theme="dark"] .year-card-wrap .year-card-title,
+:root[data-theme="dark"] .year-card-wrap .year-card-arrow { color: var(--color-gold-bright); }
+.year-card-wrap .alert-dismiss { width: 40px; height: 40px; inset-inline-end: 4px; color: var(--hero-text); opacity: 0.6; }
 
 /* Focus rings that were missing (design pass, 11.11): the search field drew
    none, the project's track checkboxes hide the real input, and the import's
@@ -6804,6 +7287,10 @@ html.past-hero body:has(> .page-hero) { background-color: var(--color-bg); }
     padding: 2px 8px;
     border-radius: var(--radius-pill);
 }
+/* The week card's two, as the app draws them (`WeekCard.tsx`): the comparison
+   12px in 10px corners, "קבועה" 11px in 9px corners */
+.week-card .week-cmp { line-height: normal; padding: 2px 9px; border-radius: 10px; }
+.week-card .week-fixed-tag { font-size: 0.6875rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
 
 /* ─── Chips: one size (design pass, stage 8, 11.11) ──────────────────
    The tappable chips (filter by type and category, sort, range) all build on
@@ -6861,6 +7348,18 @@ html.small-sheet-typing body > :not(.color-sheet):not(.toast) { visibility: hidd
 .upcoming-row.is-soon .upcoming-day { color: var(--color-gold-text); font-weight: 700; }
 .upcoming-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .upcoming-amount { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* On home, the app's `UpcomingCard` (`home/cards.tsx`): the title 18px with
+   nothing under it, each part 12px lower, its total 15px; a row 40px tall with
+   its dot, day (38px), name and amount centred on one line, 15px; the line
+   the dots sit on runs from the first dot's middle to the last's */
+#homeUpcoming .upcoming-card { line-height: normal; }
+#homeUpcoming .upcoming-card .chart-title { margin: 0; }
+#homeUpcoming .upcoming-part-head { margin: 0; }
+#homeUpcoming .upcoming-part-total { font-size: 0.9375rem; }
+#homeUpcoming .upcoming-list::before { inset-block: 20px; }
+#homeUpcoming .upcoming-row { align-items: center; padding: 0; font-size: 0.9375rem; }
+#homeUpcoming .upcoming-row::before { top: calc(50% - 5px); }
+#homeUpcoming .upcoming-day { width: auto; min-width: 38px; white-space: nowrap; }
 
 /* ── Pages that load their own data (the frontend/backend split) ──
    Such a page keeps its optional pieces in the HTML, hidden, until the data
@@ -6939,6 +7438,258 @@ body.settings-page .settings-hero-top { margin-bottom: 14px; }
 /* the email row keeps a "waiting for confirmation" note between the two */
 .acct-row:has(+ .acct-note + .password-form.visible) .acct-chevron svg { transform: rotate(-90deg); }
 .settings-group .form-error:empty, .settings-group .form-success:empty { display: none; }
+
+/* ─── Settings, as the app's (Matan, 15.12: "the site exactly like the app") ──
+   Every value from `settings.tsx`, `settings/Categories.tsx` and
+   `settings/Recurring.tsx`. A text the app gives no line height to sits on the
+   font's own (`normal`); the ones it does give theirs, in px. The cards are
+   the app's `cardStyle`: corners of 18, a thin edge, no shadow. */
+body.settings-page #settingsView { line-height: normal; }
+body.settings-page .settings-hero-top .hero-title { line-height: normal; }
+body.settings-page .settings-family-name {
+    flex-shrink: 1; font-size: 16px; font-weight: 500; line-height: normal; color: var(--hero-text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal;
+}
+body.settings-page .settings-profile,
+body.settings-page .settings-groups,
+body.settings-page .settings-import-link,
+body.settings-page .logout-btn {
+    border-radius: 18px; border: 1px solid var(--color-border); box-shadow: none; background: var(--color-card);
+}
+/* The account's card: a 52px circle, the name 18 bold, the email 14 */
+body.settings-page .settings-profile .member-avatar-lg { font-size: 22px; background: var(--color-button); }
+body.settings-page .settings-profile-name { font-size: 18px; }
+body.settings-page .settings-profile-sub { font-size: 14px; margin-top: 2px; }
+/* An opened box: no line under its heading, the heading's own padding at the sides */
+body.settings-page .settings-group-body { padding: 0 16px 16px; border-top: 0; }
+body.settings-page .settings-profile > .settings-group-body { padding-bottom: 14px; }
+body.settings-page .group-icon { border-radius: 9px; }
+body.settings-page .group-title { font-size: 16px; }
+/* "פרטים", "התחברות" */
+body.settings-page #my-details .recurring-group-title,
+body.settings-page #my-details .recurring-group-title:first-child { margin: 10px 0 2px; font-size: 12px; }
+
+/* The rows that open an editor: no line between them, a 38px tile in the
+   field's own colour */
+body.settings-page .acct-list > li { border-bottom: 0; }
+body.settings-page .acct-row, body.settings-page .acct-row.member-color-open { padding: 10px 0; }
+body.settings-page .acct-icon { border-radius: 10px; background: var(--color-input-bg); }
+body.settings-page .acct-label { font-size: 15px; }
+body.settings-page .acct-value { font-size: 12px; }
+/* A row without an icon (under "advanced") takes two lines for its line */
+body.settings-page .acct-row:not(:has(.acct-icon)) .acct-value {
+    white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+}
+body.settings-page .acct-chevron { opacity: 1; }
+body.settings-page .acct-chevron svg { width: 14px; height: 14px; }
+body.settings-page .member-color-swatch { width: 22px; height: 22px; }
+body.settings-page .acct-note { margin: 0 0 4px; font-size: 13px; line-height: 19px; }
+body.settings-page .acct-list-plain { margin-top: 0; }
+
+/* A row's editor (`Form`): 12px between its parts, the label 6px over its field */
+body.settings-page .account-edit.visible,
+body.settings-page .password-form.visible,
+body.settings-page .family-name-edit.visible { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 4px 0 10px; }
+body.settings-page #familyMoveForm.visible,
+body.settings-page #resetAccountForm.visible { gap: 10px; padding: 0 0 6px; }
+body.settings-page #deleteAccountForm.visible,
+body.settings-page #removeMemberForm.visible { padding: 0 0 6px; }
+body.settings-page #settingsBody .form-group,
+body.settings-page #settingsBody .form-error,
+body.settings-page #settingsBody .form-success,
+body.settings-page #settingsBody .edit-actions { margin: 0; }
+body.settings-page #settingsBody .form-label { font-size: 13px; margin-bottom: 6px; }
+body.settings-page #settingsBody .form-input {
+    padding: 11px 12px; border-radius: 12px; font-size: 16px; line-height: normal;
+    background-color: var(--color-input-bg); border: 1px solid var(--color-input-border);
+}
+body.settings-page #settingsBody .form-group > .field-hint { margin-top: 6px; font-size: 12px; }
+body.settings-page #settingsBody .password-form > .field-hint { margin: 0; font-size: 13px; line-height: 19px; }
+body.settings-page #settingsBody .form-error, body.settings-page #settingsBody .form-success { min-height: 0; font-size: 13px; font-weight: 400; }
+body.settings-page #settingsBody .form-row { gap: 10px; }
+/* What a final action takes away: red on its own ground */
+body.settings-page .delete-account-warning {
+    margin: 0; border-radius: 10px; font-size: 14px; line-height: 21px; background: var(--color-danger-bg);
+}
+
+/* The settings' buttons (`SmallButton`): 44 tall, corners of 12, 14px; the
+   quiet one an outline; a disabled one the same button, faded */
+body.settings-page #settingsBody .btn-sm {
+    min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; box-shadow: none;
+}
+body.settings-page #settingsBody .btn-primary { background: var(--color-button); color: var(--color-button-text); border: 0; }
+body.settings-page #settingsBody .btn-primary:disabled { background: var(--color-button); color: var(--color-button-text); opacity: 0.45; }
+body.settings-page #settingsBody .btn-ghost { background: transparent; border: 1px solid var(--color-border); color: var(--color-text); }
+body.settings-page #settingsBody .btn-danger { background: var(--color-expense); color: #FFFFFF; border: 0; }
+body.settings-page #settingsBody .btn-danger-ghost { background: transparent; border: 1px solid var(--color-expense); color: var(--color-expense); }
+body.settings-page #settingsBody .btn-sm:disabled { opacity: 0.45; }
+
+/* "אפשרויות מתקדמות" (`Advanced`): a hairline 8px under the rows, then a
+   quiet line with its arrow, which turns down while it is open */
+body.settings-page .settings-group-body > .group-divider { height: 1px; margin: 12px 0; background: var(--divider-subtle); }
+body.settings-page .settings-group-body > .group-divider:has(+ .advanced-options) { margin: 8px 0 0; }
+body.settings-page .advanced-options > .advanced-summary {
+    display: flex; align-items: center; gap: 8px; padding: 12px 0; list-style: none;
+    font-size: 15px; color: var(--color-text-muted);
+}
+body.settings-page .advanced-options > .advanced-summary::-webkit-details-marker { display: none; }
+body.settings-page .advanced-chevron { margin-inline-start: auto; display: flex; transform: rotate(90deg); transition: transform 0.24s; }
+body.settings-page .advanced-chevron svg { width: 16px; height: 16px; }
+body.settings-page .advanced-options[open] .advanced-chevron { transform: rotate(0deg); }
+
+/* The family: its members, each in a round letter (mine gold), the tags after the name */
+body.settings-page .members-title { margin-bottom: 2px; font-size: 15px; }
+body.settings-page .members-settings-list { gap: 0; }
+body.settings-page .member-settings-row { align-items: center; padding: 8px 0; }
+body.settings-page .member-avatar-sm { width: 34px; height: 34px; background: var(--color-track); color: var(--color-text-soft); font-size: 15px; }
+body.settings-page .member-settings-row.is-me .member-avatar-sm { background: var(--color-gold-dim); color: var(--color-gold-text); }
+body.settings-page .member-settings-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
+body.settings-page .member-settings-meta { margin-top: 1px; font-size: 13px; }
+body.settings-page .member-settings-name .me-badge,
+body.settings-page .member-settings-name .manager-badge {
+    margin: 0; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: normal;
+}
+/* "אני" grey, the manager gold */
+body.settings-page .member-settings-name .me-badge { background: var(--color-track); color: var(--color-text-soft); }
+body.settings-page .member-settings-name .manager-badge { background: var(--color-gold-dim); color: var(--color-gold-text); }
+/* The invite: its title and line, the code large in its gold frame, the quiet link under it */
+body.settings-page .group-row-stack[data-part="invite"] { display: flex; gap: 0; padding: 0; }
+body.settings-page .group-row-stack[data-part="invite"] .group-row-label { font-size: 15px; }
+body.settings-page #inviteHint { margin-top: 2px; font-size: 13px; line-height: 19px; }
+body.settings-page #inviteHint strong { color: var(--color-expense); }
+body.settings-page .invite-box { margin-top: 10px; border-radius: 16px; }
+body.settings-page .invite-box .invite-code-inline { font-family: inherit; font-size: 20px; letter-spacing: 5px; }
+body.settings-page .invite-rotate-link { margin-top: 8px; padding: 4px 0; font-size: 13px; }
+/* Leaving: "או" between joining and the wide outline button */
+body.settings-page .family-move-or { margin: 0; font-size: 13px; }
+/* The reset: what to reset, on the segmented control */
+body.settings-page #resetAccountForm .form-group:has(.type-toggle) { display: flex; flex-direction: column; gap: 10px; }
+body.settings-page #resetAccountForm .form-group:has(.type-toggle) > .form-label { margin: 0; }
+body.settings-page #resetAccountForm .toggle-btn { font-size: 14px; font-weight: 600; box-shadow: none; }
+body.settings-page #resetAccountForm .form-group > .field-hint { margin: 0; font-size: 12px; line-height: 18px; }
+
+/* Categories: the tabs (36 tall, the chosen one in gold text) and "ניהול" */
+body.settings-page .cat-manage-bar { padding: 0; margin-bottom: 8px; }
+body.settings-page .cat-manage-bar .cat-type-tabs { margin: 0; }
+body.settings-page .cat-type-tabs .toggle-btn { min-height: 36px; font-size: 14px; font-weight: 400; }
+body.settings-page .cat-type-tabs .toggle-btn.active,
+body.settings-page .cat-type-tabs .toggle-btn[data-cat-tab].active { color: var(--color-gold-text); font-weight: 600; box-shadow: none; }
+body.settings-page #manageCatsBtn { min-height: 42px; padding: 0 14px; }
+/* A row is 56 tall, a hairline above every row but the first */
+body.settings-page #categoriesArea .category-row,
+body.settings-page #categoriesArea .category-row:first-child,
+body.settings-page #categoriesArea .category-row:last-child {
+    min-height: 56px; gap: 10px; padding: 0; border-bottom: 0; border-top: 1px solid var(--divider-subtle);
+}
+body.settings-page #categoriesArea .category-row:first-child { border-top: 0; }
+body.settings-page #categoriesArea .cat-row-icon { min-width: 26px; font-size: 20px; text-align: center; }
+body.settings-page #categoriesArea .cat-row-text { gap: 0; }
+body.settings-page #categoriesArea .cat-row-name { font-size: 15px; font-weight: 500; }
+body.settings-page #categoriesArea .cat-row-avg { font-size: 12px; }
+body.settings-page #categoriesArea .cat-budget-link { font-size: 13px; }
+body.settings-page #categoriesArea .cat-budget-panel { padding: 0 0 12px; padding-inline-start: 36px; }
+body.settings-page #categoriesArea .edit-cat-btn { width: 40px; height: 44px; margin: 0; }
+body.settings-page #categoriesArea .cat-add-tile {
+    margin-top: 16px; min-height: 46px; border: 1px dashed var(--color-input-border); border-radius: 12px; font-size: 15px;
+}
+body.settings-page #categoriesArea .restore-defaults { margin-top: 14px; }
+body.settings-page #categoriesArea .restore-defaults .invite-rotate-link { margin: 0; padding: 6px 0; }
+
+/* Recurring: the parts 16 bold, the groups' titles 12, rows with a line above */
+body.settings-page #recurringList .recurring-part-title { margin: 6px 0 2px; font-size: 16px; }
+body.settings-page #recurringList .recurring-part-title.has-line { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+body.settings-page #recurringList .recurring-group-title { margin: 14px 0 4px; }
+body.settings-page #recurringList .recurring-title-sum { font-size: 12px; }
+body.settings-page #recurringList .recurring-row,
+body.settings-page #recurringList .recurring-row:first-child,
+body.settings-page #recurringList .recurring-row:last-child { padding: 11px 0; border-bottom: 0; border-top: 1px solid var(--divider-subtle); }
+body.settings-page #recurringList .recurring-row:first-child { border-top: 0; }
+body.settings-page #recurringList .recurring-icon { font-size: 20px; }
+body.settings-page #recurringList .recurring-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; white-space: normal; }
+body.settings-page #recurringList .recurring-details > p + p { margin-top: 1px; }
+body.settings-page #recurringList .recurring-next { font-size: 12px; color: var(--color-text-muted); }
+body.settings-page #recurringList .recurring-price-change { font-size: 11px; }
+body.settings-page #recurringList .installment-tag { font-size: 12px; font-weight: 600; color: var(--color-gold-text); }
+body.settings-page #recurringList .recurring-amount { font-size: 15px; }
+body.settings-page #recurringList .recurring-chevron { opacity: 1; }
+body.settings-page #recurringList .recurring-chevron svg { width: 14px; height: 14px; }
+body.settings-page #recurringList .owner-pill { padding: 1px 7px; border-radius: 9px; font-size: 11px; font-weight: 600; line-height: normal; }
+body.settings-page [data-part="no-recurring"] .empty-text { font-size: 15px; font-weight: 600; }
+body.settings-page [data-part="no-recurring"] .empty-sub { font-size: 13px; line-height: 19px; color: var(--color-text-muted); }
+
+/* Attribution and notifications: one line, then rows 44 tall that are the switch */
+body.settings-page .group-intro { margin: 0 0 6px; font-size: 14px; line-height: 21px; }
+body.settings-page .settings-group-body > .group-row:not(.group-row-stack),
+body.settings-page #pushSettings { min-height: 44px; padding: 0; gap: 12px; }
+body.settings-page .settings-group-body > .group-row:not(.group-row-stack) .group-row-label,
+body.settings-page #pushSettings .group-row-label { font-size: 14px; color: var(--color-text-soft); }
+body.settings-page #pushStatus { margin-top: 2px; font-size: 13px; }
+
+/* Under the card: importing (a row like the groups) and signing out */
+body.settings-page .settings-import-link .group-title { font-size: 16px; font-weight: 600; }
+body.settings-page .settings-import-link .acct-chevron svg { width: 16px; height: 16px; }
+body.settings-page .logout-btn {
+    min-height: 50px; padding: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600;
+}
+/* Writing to us, on one line, and the two documents under it (`LegalLinks`) */
+body.settings-page .settings-contact { display: block; padding: 16px 0 0; }
+body.settings-page .settings-contact-label { font-size: 13px; line-height: normal; }
+body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px; font-weight: 600; text-decoration: underline; }
+.settings-legal { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13px; color: var(--color-text-muted); }
+.settings-legal a { color: var(--color-text-muted); text-decoration: underline; }
+/* "הצבע שלי" (`member-color.tsx` in the app's `Sheet`): the title 20 bold and
+   its line beside a round ✕; the colours two to a row, each a card with my
+   name tag in it, the chosen one framed in its own colour; "סגירה" under a
+   hairline */
+#memberColorSheet .color-sheet-card { gap: 0; padding: 8px 0 calc(env(safe-area-inset-bottom, 0px) + 10px); line-height: normal; }
+.color-sheet-head { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 8px 20px; }
+#memberColorSheet .color-sheet-head-text { flex: 1; min-width: 0; }
+#memberColorSheet .color-sheet-title { font-size: 20px; font-weight: 700; }
+#memberColorSheet .color-sheet-hint { margin: 1px 0 0; font-size: 12px; line-height: 16px; }
+.color-sheet-x {
+    position: relative; flex: none; width: 34px; height: 34px; border: 0; border-radius: 50%;
+    background: var(--color-track); color: var(--color-text-soft); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.color-sheet-x::before { content: ""; position: absolute; inset: -10px; }
+#memberColorSheet .color-sheet-grid { gap: 10px; padding: 0 20px 14px; }
+#memberColorSheet .color-option {
+    flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px;
+    min-height: 74px; padding: 12px; border-radius: 14px;
+    background: var(--color-card); border: 1px solid var(--color-border);
+}
+#memberColorSheet .color-option.is-current { border: 2px solid currentColor; padding: 11px; background: var(--color-card); }
+#memberColorSheet .color-option:disabled { opacity: 0.45; }
+#memberColorSheet .color-option-text { gap: 6px; }
+#memberColorSheet .color-option .owner-pill { padding: 3px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+#memberColorSheet .color-option-note { font-size: 12px; font-weight: 400; color: var(--color-text-muted); }
+#memberColorSheet .color-sheet-foot { padding: 10px 20px 0; border-top: 1px solid var(--color-border); }
+#memberColorSheet .color-sheet-close {
+    width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--color-track);
+    color: var(--color-text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+/* A category's sheet (`category-edit.tsx`): the same frame. The title 20 bold
+   at the start, the name and the icons 16 apart, eight icons a row in 132px
+   that scroll, and under a hairline the main button (52 tall, faded until
+   there is something to save) and deleting as a quiet red line */
+#catSheet .onboarding-sheet-card { display: flex; flex-direction: column; padding: 8px 0 calc(env(safe-area-inset-bottom, 0px) + 10px); line-height: normal; }
+#catSheet .onboarding-sheet-grab { margin: 0 auto 0; }
+#catSheet .onboarding-sheet-title { flex: 1; min-width: 0; margin: 0; text-align: start; font-size: 20px; }
+#catSheet .cat-sheet-body { display: flex; flex-direction: column; gap: 16px; padding: 0 20px 14px; }
+#catSheet .form-group { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+#catSheet .form-label { margin: 0; font-size: 13px; }
+#catSheet .form-input {
+    min-height: 0; padding: 11px 12px; border-radius: 12px; font-size: 16px; line-height: normal;
+    background: var(--color-input-bg); border: 1px solid var(--color-input-border);
+}
+#catSheet .onboarding-icon-grid { height: 132px; max-height: none; margin: 0; padding: 0; gap: 6px; }
+#catSheet .onboarding-icon-btn { border-radius: 10px; background: var(--color-track); font-size: 20px; }
+#catSheet .onboarding-icon-btn.active { background: var(--color-gold-dim); }
+#catSheet .cat-sheet-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px 20px 0; border-top: 1px solid var(--color-border); }
+#catSheet .cat-sheet-foot .form-error { margin: 0; min-height: 0; text-align: center; font-size: 14px; }
+#catSheet .submit-btn { min-height: 52px; padding: 0 16px; border-radius: 14px; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+#catSheet .submit-btn:disabled { background: var(--toggle-off); opacity: 0.55; }
+#catSheet .cat-sheet-delete { margin: 0 auto; padding: 8px 10px; font-size: 14px; }
 
 /* ─── /app: the link to the App Store (`app_download.html`) ─────────────── */
 .app-download {

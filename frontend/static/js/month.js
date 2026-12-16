@@ -40,24 +40,8 @@ window.addEventListener('sf:refreshed', centerStrip);
 
 // ── Expanding a category: showing all its transactions in the month ──
 
-/* One category open at a time (Matan, 13.10): opening one closes the others
- * immediately, with no motion, and without the tapped row jumping on screen as
- * what is above it shrinks. */
-function closeOtherCategories(trigger, wrap) {
-    const before = wrap.getBoundingClientRect().top;
-    document.querySelectorAll('.legend-item.clickable[aria-expanded="true"], .member-bar.clickable[aria-expanded="true"]').forEach(function (other) {
-        if (other === trigger) return;
-        other.setAttribute('aria-expanded', 'false');
-        const w = other.closest('.legend-item-wrap');
-        if (!w) return;
-        const list = w.querySelector('.cat-tx-list');
-        if (list && list.sfAnim) { list.sfAnim.cancel(); list.sfAnim = null; list.style.overflow = ''; }
-        w.classList.remove('open');
-    });
-    const shift = wrap.getBoundingClientRect().top - before;
-    if (shift) window.scrollBy(0, shift);
-}
-
+/* Each line opens and closes by itself, as in the app (`LegendRow`, 16.12):
+ * until then opening one closed the others (Matan, 13.10). */
 function toggleExpand(trigger) {
     const wrap = trigger.closest('.legend-item-wrap');
     if (!wrap) return;
@@ -65,7 +49,6 @@ function toggleExpand(trigger) {
     // until the slide ends
 
     const isOpen = trigger.getAttribute('aria-expanded') !== 'true';
-    if (isOpen) closeOtherCategories(trigger, wrap);
     trigger.setAttribute('aria-expanded', isOpen);
     const list = wrap.querySelector('.cat-tx-list');
     const apply = function (open) { wrap.classList.toggle('open', open); };
@@ -433,6 +416,9 @@ if (!window.sfCharts.ready) return;
 const COLORS    = window.sfCharts.colors;
 
 let drawn = [];
+// The app's ring (`ui/Donut.tsx`): 168px across, 22 thick, flat ends, and a
+// hair of the card between slices
+const DONUT = { cutout: ((168 - 2 * 22) / 168 * 100) + '%', border: 1 };
 const calmMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Tapping a slice (Matan, 12.10): the same row under the ring opens with its
@@ -496,14 +482,14 @@ if (expenseData.length > 0) {
                     data:            start,
                     backgroundColor: expenseData.map((d, i) => COLORS[(d.color_idx != null ? d.color_idx : i) % COLORS.length]),
                     borderColor:     window.sfCharts.surface,
-                    borderWidth:     2,
-                    borderRadius:    4,
-                    spacing:         2,
-                    hoverOffset:     6,
+                    borderWidth:     expenseData.length > 1 ? DONUT.border : 0,
+                    borderRadius:    0,
+                    spacing:         0,
+                    hoverOffset:     0,
                 }]
             },
             options: {
-                cutout: '70%',
+                cutout: DONUT.cutout,
                 animation: morph ? false : undefined,
                 // Instead of the black tooltip, the tap opens the category's row
                 // (Matan, 12.10)
@@ -541,14 +527,14 @@ if (expenseData.length > 0) {
                 data:            data.map(d => d.total),
                 backgroundColor: spec[2] ? data.map(d => d[spec[2]]) : COLORS.slice(0, data.length),
                 borderColor:     window.sfCharts.surface,
-                borderWidth:     2,
-                borderRadius:    4,
-                spacing:         2,
-                hoverOffset:     6,
+                borderWidth:     data.length > 1 ? DONUT.border : 0,
+                borderRadius:    0,
+                spacing:         0,
+                hoverOffset:     0,
             }]
         },
         options: {
-            cutout: '70%',
+            cutout: DONUT.cutout,
             plugins: { tooltip: { enabled: false } },
             onClick: (evt, els) => openSlice('income-breakdown', els),
         }
@@ -623,7 +609,7 @@ window.addEventListener('sf:view-entered', paint);
             bar = document.createElement('button');
             bar.type = 'button';
             bar.className = 'month-sticky-top';
-            bar.setAttribute('aria-label', 'חזרה לראש החודש');
+            bar.setAttribute('aria-label', 'חזרה לראש החודש');   // and the month and its balance, below
             bar.addEventListener('click', function () {
                 window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
             });
@@ -662,9 +648,10 @@ window.addEventListener('sf:view-entered', paint);
         t.className = 'month-sticky-title';
         t.textContent = title.textContent.trim();
         const v = document.createElement('span');
-        v.className = 'month-sticky-value' + (net.classList.contains('deficit') ? ' deficit'
-                                            : net.classList.contains('surplus') ? ' surplus' : '');
-        v.textContent = 'מאזן ' + value;
+        // The balance alone, in the top's ink, red when it is a deficit (`StickyBar`)
+        v.className = 'month-sticky-value' + (net.classList.contains('deficit') ? ' deficit' : '');
+        v.textContent = value;
+        bar.setAttribute('aria-label', 'חזרה לראש החודש, ' + t.textContent + ', ' + value);
         bar.append(t, v);
         observer = new IntersectionObserver(function (entries) {
             // Appears only when the balance left **upwards**, not when it
@@ -906,7 +893,8 @@ window.addEventListener('sf:view-entered', paint);
     // background, and all the content
 
     const SLIDE = 'header.page-hero .hero-top, header.page-hero .month-strip, '
-                + 'header.page-hero .month-net, header.page-hero .kpi-chips, main.main-content';
+                + 'header.page-hero .month-net, header.page-hero .kpi-chips, header.page-hero .month-recap-btn, '
+                + 'main.main-content';
     const OWN_SWIPE = '.transaction-item, .cat-tx-row, .recurring-row, .month-strip, .tx-cat-chips, '
                     + '.range-chips, input, textarea, select, button.swipe-action, .tx-screen';
     const OPEN_WINDOWS = '.modal-overlay.open, .confirm-overlay.open, .search-screen:not([hidden]), '

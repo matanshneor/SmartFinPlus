@@ -23,7 +23,9 @@
 {# An icon that came from an idea ("✈️ טיול") is marked as automatic: renaming
    to "שיפוץ מטבח" replaces it with the new suggestion, like an icon suggested by
    name (`icon-picker.js`) #}
-<section class="chart-card">
+{# The form's card as the app draws it (`project-new.tsx`, Matan 15.12): 18px
+   corners, 16px inside, the fields 18px apart (`.project-form`) #}
+<section class="project-form">
     <form class="add-cat-form" id="newProjectForm" novalidate data-prefill-from-url>
         {# Which kind of project (Matan, 22.11): it decides what belongs to it and
            what its amount means. The three "what to track" checkboxes it
@@ -31,17 +33,17 @@
         <div class="form-group">
             <span class="form-label" id="projectKindLabel">איזה פרויקט זה?</span>
             <div class="kind-cards" role="radiogroup" aria-labelledby="projectKindLabel" id="projectKind">
-                <button type="button" class="kind-card" role="radio" data-kind="expense" aria-checked="true">
-                    <span class="kind-card-icon" aria-hidden="true">🧾</span>
-                    <span class="kind-card-name">פרויקט הוצאות</span>
-                    <span class="kind-card-text">תקציב נפרד לדבר אחד גדול — טיול, שיפוץ, אירוע.</span>
-                    <span class="kind-card-rule">משייכים הוצאות והכנסות</span>
+                {# A word and what such a project is for, as the app's `KindCard`;
+                   read aloud with the kind's full name #}
+                <button type="button" class="kind-card" role="radio" data-kind="expense" aria-checked="true"
+                        aria-label="פרויקט הוצאות. להוצאה גדולה שרוצים לעקוב אחריה">
+                    <span class="kind-card-name">הוצאות</span>
+                    <span class="kind-card-text">להוצאה גדולה שרוצים לעקוב אחריה</span>
                 </button>
-                <button type="button" class="kind-card" role="radio" data-kind="savings" aria-checked="false">
-                    <span class="kind-card-icon" aria-hidden="true">🎯</span>
-                    <span class="kind-card-name">פרויקט חיסכון</span>
-                    <span class="kind-card-text">חוסכים לקראת יעד — רכב, דירה, קרן.</span>
-                    <span class="kind-card-rule">משייכים רק חיסכון</span>
+                <button type="button" class="kind-card" role="radio" data-kind="savings" aria-checked="false"
+                        aria-label="פרויקט חיסכון. ליעד גדול שחוסכים אליו">
+                    <span class="kind-card-name">חיסכון</span>
+                    <span class="kind-card-text">ליעד גדול שחוסכים אליו</span>
                 </button>
             </div>
         </div>
@@ -59,14 +61,15 @@
         </div>
         <div class="form-group">
             <label class="form-label" for="projectBudget" id="projectBudgetLabel">תקציב (אופציונלי)</label>
-            <div class="amount-input-wrap">
-                <span class="amount-currency">₪</span>
-                <input class="form-input amount-input" type="number" inputmode="numeric" id="projectBudget" placeholder="0" min="0" step="1" data-thousands>
+            {# A plain field and ₪ after it, as in the app (not the add sheet's big amount) #}
+            <div class="project-budget-row">
+                <input class="form-input project-budget-input" type="number" inputmode="numeric" id="projectBudget" placeholder="0" min="0" step="1" data-thousands>
+                <span class="project-currency" aria-hidden="true">₪</span>
             </div>
         </div>
         <div class="form-group">
             <label class="form-label">בעלות</label>
-            <div class="type-toggle" style="grid-template-columns: 1fr 1fr;">
+            <div class="type-toggle project-owner-toggle">
                 <button type="button" class="toggle-btn active" id="projectOwnerShared" data-personal="false" aria-pressed="true">משותף — כל המשפחה</button>
                 <button type="button" class="toggle-btn" id="projectOwnerPersonal" data-personal="true" aria-pressed="false">אישי — רק אני</button>
             </div>

@@ -68,7 +68,9 @@ function rowList(rows, more) {
 }
 
 // ── A legend row ──
-// `o`: {dot, icon, name, pct, amount, href, rows, more, chevron, noDot, noPct}
+// `o`: {dot, icon, name, pct, amount, rows, chevron, noDot, noPct, noAmount}
+// (`LegendRow` in the app): it opens only when it has rows, and only then
+// carries a chevron
 function expandable(el) {
     el.classList.add('clickable');
     el.setAttribute('role', 'button');
@@ -77,29 +79,33 @@ function expandable(el) {
 }
 function legend(o) {
     const li = first('tplLegendItem');
-    let head = li.querySelector('.legend-item');
-    if (o.href) {
-        // A project with a page: the whole row is a link to it
-        const a = make('a', 'legend-item clickable');
-        a.href = o.href;
-        a.append.apply(a, Array.prototype.slice.call(head.childNodes));
-        head.replaceWith(a);
-        head = a;
-    }
+    const head = li.querySelector('.legend-item');
     const dot = head.querySelector('.legend-dot');
     if (o.noDot) dot.remove(); else dot.style.background = o.dot;
     slot(head, 'icon').textContent = o.icon;
     slot(head, 'name').textContent = o.name;
     if (o.noPct) slot(head, 'pct').remove(); else slot(head, 'pct').textContent = o.pct;
-    const amount = slot(head, 'amount');
-    if (typeof o.amount === 'string') amount.textContent = o.amount; else amount.append.apply(amount, o.amount);
-    if (o.chevron) head.appendChild(clone(o.chevron));
-    if (o.rows && o.rows.length && !o.href) expandable(head);
+    if (o.noAmount) slot(head, 'amount').remove(); else slot(head, 'amount').textContent = o.amount;
+    const opens = !!(o.rows && o.rows.length);
+    if (opens) {
+        head.querySelector('.legend-chev').appendChild(clone('tplChevron'));
+        expandable(head);
+    }
+    // What a screen reader hears of the row: its name, share and amount
+    if (!o.noPct) head.setAttribute('aria-label', o.name + ', ' + o.pct + ', ' + o.amount);
     return li;
+}
+// The rows a line opens to, on the page's colour (`LegendRow`)
+function opened(li, rows, more) {
+    li.appendChild(rowList(rows, more));
 }
 const chartDot = i => 'var(--chart-color-' + i + ')';
 
 // ── The sections ──
+// A project among a breakdown: "פרויקט" in place of its share, and nothing to
+// open (`LegendRow` with no rows)
+const PROJECT = 'פרויקט';
+
 function expenseCard(e) {
     const card = first('tplExpenseCard');
     const title = card.querySelector('.chart-title-row');
@@ -120,23 +126,23 @@ function expenseCard(e) {
     e.items.forEach(function (item) {
         if (item.kind === 'project') {
             list.appendChild(legend({ dot: chartDot(item.color), icon: item.icon, name: item.name,
-                                      pct: item.pct + '%', amount: item.amount, href: item.href,
-                                      chevron: item.href ? 'tplChevronSide' : null }));
+                                      pct: PROJECT, amount: item.amount, rows: item.rows }));
             return;
         }
         const li = legend({ dot: chartDot(item.color), icon: item.icon, name: item.name, pct: item.pct + '%',
-                            amount: item.amount, rows: item.rows, chevron: item.rows.length ? 'tplChevron' : null });
+                            amount: item.amount, rows: item.rows });
         // The anchor an alert about the category leads to
         if (item.anchor) li.id = item.anchor;
         if (item.budget) {
+            // Under the name: the bar, then its sentence
             const b = first('tplCatBudget');
             if (item.budget.over) b.classList.add('over');
             b.querySelector('.cat-budget-text').textContent = item.budget.text;
-            b.querySelector('.cat-budget-bar > span').style.width = item.budget.width + '%';
-            li.appendChild(b);
+            b.querySelector('.cat-budget-bar > span').style.width = Math.min(100, item.budget.width) + '%';
+            li.querySelector('.legend-main').appendChild(b);
         }
         if (item.rows.length) {
-            li.appendChild(rowList(item.rows, item.more_href ? { href: item.more_href, text: 'השוואה לחודשים קודמים ←' } : null));
+            opened(li, item.rows, item.more_href ? { href: item.more_href, text: 'השוואה לחודשים קודמים ←' } : null);
         }
         list.appendChild(li);
     });
@@ -144,20 +150,16 @@ function expenseCard(e) {
         const toggle = first('tplZeroToggle');
         toggle.firstElementChild.textContent = e.zero.label;
         list.appendChild(toggle);
-        e.zero.items.forEach(function (z) {
-            const row = first('tplZeroRow');
-            slot(row, 'icon').textContent = z.icon;
-            slot(row, 'name').textContent = z.name;
-            list.appendChild(row);
-        });
+        const chips = first('tplZeroChips');
+        e.zero.items.forEach(function (z) { chips.appendChild(make('span', 'zero-chip', z.icon + ' ' + z.name)); });
+        list.appendChild(chips);
     }
     return card;
 }
 
 function projectRows(list, projects, color) {
     projects.forEach(function (p) {
-        list.appendChild(legend({ dot: color, icon: p.icon, name: p.name, pct: 'פרויקט', amount: p.amount,
-                                  href: p.href }));
+        list.appendChild(legend({ dot: color, icon: p.icon, name: p.name, pct: PROJECT, amount: p.amount }));
     });
 }
 
@@ -174,11 +176,8 @@ function incomeCard(inc) {
     // before then draws it
     inc.kinds.forEach(function (src) {
         const li = legend({ dot: src.color, icon: src.icon, name: src.name, pct: src.pct + '%', amount: src.amount,
-                            rows: src.rows, chevron: 'tplChevron' });
-        // A source always opens, even to an empty list, as on the server-built page
-        const head = li.querySelector('.legend-item');
-        if (!head.classList.contains('clickable')) expandable(head);
-        li.appendChild(rowList(src.rows));
+                            rows: src.rows });
+        if (src.rows.length) opened(li, src.rows);
         list.appendChild(li);
     });
     projectRows(list, inc.projects, 'var(--color-income)');
@@ -196,11 +195,11 @@ function savingsCard(sav) {
     const list = card.querySelector('.legend-list');
     sav.items.forEach(function (c) {
         const li = legend({ dot: c.color, icon: c.icon, name: c.name, pct: c.pct + '%', amount: c.amount,
-                            rows: c.rows, chevron: c.rows.length ? 'tplChevron' : null });
-        if (c.rows.length) li.appendChild(rowList(c.rows));
+                            rows: c.rows });
+        if (c.rows.length) opened(li, c.rows);
         list.appendChild(li);
     });
-    projectRows(list, sav.projects, 'var(--color-savings)');
+    projectRows(list, sav.projects, 'var(--color-gold-text)');
     return card;
 }
 
@@ -290,19 +289,20 @@ function allCard(all) {
     return card;
 }
 
+// A project of the month (`Project` in the app): its name, and under it what
+// went in and out, each word quiet and each amount in its type's colour
 function projectsCard(projects) {
     const card = first('tplProjectsCard'), list = card.querySelector('.legend-list');
     projects.forEach(function (p) {
-        const amounts = [];
-        p.amounts.forEach(function (a, i) {
-            const span = make('span', 'pm-amount ' + a.kind);
-            span.append(make('small', '', a.word), ' ' + a.value);
-            if (i) amounts.push(' ');
-            amounts.push(span);
+        const li = legend({ noDot: true, noPct: true, noAmount: true, icon: p.icon, name: p.name, rows: p.rows });
+        const amounts = make('span', 'pm-amounts');
+        p.amounts.forEach(function (a) {
+            const span = make('span', 'pm-amount');
+            span.append(a.word + ' ', make('b', a.kind, a.value));
+            amounts.appendChild(span);
         });
-        const li = legend({ noDot: true, noPct: true, icon: p.icon, name: p.name, amount: amounts,
-                            rows: [true], chevron: 'tplChevron' });
-        li.appendChild(rowList(p.rows, { href: p.href, text: 'לעמוד הפרויקט ←' }));
+        li.querySelector('.legend-main').appendChild(amounts);
+        if (p.rows.length) opened(li, p.rows);
         list.appendChild(li);
     });
     return card;
