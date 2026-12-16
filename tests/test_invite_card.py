@@ -92,3 +92,11 @@ def test_the_page_draws_the_card_and_folds_it_to_a_line():
     assert "inviteOpen = true" in _JS
     # "הזמנת בן משפחה" opens the sheet; sent or copied, the card folds
     assert "openInviteSheet(invite, close)" in _JS
+
+
+def test_the_card_says_the_shared_budget_on_the_site_and_in_the_app():
+    """The card's sentence (Matan, 16.12), the same words in both."""
+    sentence = "הזמינו את בני המשפחה, ותוכלו לעקוב אחרי התקציב המשותף שלכם ולנהל אותו יחד."
+    root = Path(__file__).resolve().parent.parent
+    assert sentence in (root / "frontend/templates/index_view.html").read_text(encoding="utf-8")
+    assert f"text: '{sentence}'" in (root / "mobile/src/lib/home.ts").read_text(encoding="utf-8")
