@@ -635,6 +635,9 @@ function fill(view) {
 
     const tabs = byId('projectCatTabs');
     tabs.style.gridTemplateColumns = 'repeat(' + view.tabs.length + ', 1fr)';
+    // One kind has nothing to switch between: the app shows the tabs only from two
+    // (`project-edit/[id].tsx`). The one tab is still built: the list reads its kind
+    tabs.hidden = view.tabs.length < 2;
     tabs.replaceChildren.apply(tabs, view.tabs.map(function (t, i) {
         const btn = byId('tplCatTab').content.firstElementChild.cloneNode(true);
         if (!i) btn.classList.add('active');

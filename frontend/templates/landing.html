@@ -84,9 +84,12 @@
             {# The page is this one screen (Matan, 5.12: a way in, like an app's
                first screen, not a page that explains). The two documents a
                visitor must be able to reach before signing up stay, quietly. #}
+            {# In the app's order and look (`ui/LegalLinks.tsx`, 16.12): the terms
+               first, a dot between, both underlined #}
             <nav class="lp-legal" aria-label="מסמכים">
-                <a href="{{ url_for('privacy') }}">מדיניות פרטיות</a>
                 <a href="{{ url_for('terms') }}">תנאי שימוש</a>
+                <span aria-hidden="true">·</span>
+                <a href="{{ url_for('privacy') }}">מדיניות פרטיות</a>
             </nav>
         </div>
     </div>

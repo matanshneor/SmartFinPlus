@@ -679,9 +679,10 @@ body.no-nav .hero-title { font-size: var(--text-lg); }
 /* "סיכום החודש" under the three numbers of a month that ended (Matan, 1.12),
    as the app's `RecapButton` on the top (16.12): 46px, corners of 11, the
    gold's faint fill and line, the bars and the words (14px bold) and the
-   onward chevron in the gold text. 12px under the three numbers. */
+   onward chevron in the gold text. 12px under the three numbers, whose own
+   6px under them doesn't fold into it there: 18 in all. */
 .month-recap-btn {
-    margin-top: 12px; width: 100%; min-height: 46px; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;
+    margin-top: 18px; width: 100%; min-height: 46px; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 8px;
     border-radius: 11px; background: var(--color-gold-dim); border: 1px solid var(--color-gold-border);
     color: var(--color-gold-text); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer;
 }
@@ -2236,14 +2237,15 @@ label.submit-btn.is-busy { cursor: default; }
    field gets room for the button on the left (RTL: the end of the field), and
    the button sits on it. */
 .pw-wrap { position: relative; display: block; }
-.pw-wrap > .form-input { padding-inline-end: 46px; }
+/* As the app's `Secret` (`login.tsx`, 16.12): a 44 button 6 from the end,
+   a 24 eye in the muted colour, struck through while the password shows */
+.pw-wrap > .form-input { padding-inline-end: 56px; }
 .pw-eye {
-    position: absolute; inset-inline-end: 4px; top: 50%; translate: 0 -50%;
-    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    position: absolute; inset-inline-end: 6px; top: 50%; translate: 0 -50%;
+    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
     background: none; border: 0; border-radius: var(--radius-sm); color: var(--color-text-muted); cursor: pointer;
 }
-.pw-eye svg { width: 20px; height: 20px; }
-.pw-eye[aria-pressed="true"] { color: var(--color-gold-text); }
+.pw-eye svg { width: 24px; height: 24px; }
 
 /* Sorting "all transactions" (Matan, 12.10) */
 .tx-sort-chips { display: flex; align-items: center; gap: 6px; margin: 2px 0 8px; }
@@ -3615,9 +3617,6 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
    kept separately by type and not netted, so a row for a two-way project holds
    two numbers. */
 
-.cat-tx-more { justify-content: flex-start; padding-top: 10px; }
-.cat-tx-more a { font-size: var(--text-sm); color: var(--color-gold-text); text-decoration: none; font-weight: 600; }
-@media (hover: hover) and (pointer: fine) { .cat-tx-more a:hover { text-decoration: underline; } }
 
 /* ─── Auth pages (dark fintech) ───────────────────────────────── */
 
@@ -3775,13 +3774,12 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     background: var(--night-bg);
 }
 
+/* The page's own background and nothing on it, as the app's sign-in
+   (`login.tsx`, 16.12); the gold glow stays on a wide screen, behind the card */
 .auth-body.auth-light {
     display: block;
     padding: 0;
     background: var(--color-bg);
-    background-image: radial-gradient(90% 100% at 50% 0%, rgba(212, 175, 55, 0.18) 0%, transparent 72%);
-    background-size: 100% 420px;
-    background-repeat: no-repeat;
 }
 
 .auth-shell {
@@ -3795,7 +3793,7 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     display: flex;
     flex-direction: column;
     padding: calc(16px + env(safe-area-inset-top, 0px)) 22px
-             calc(20px + env(safe-area-inset-bottom, 0px));
+             calc(22px + env(safe-area-inset-bottom, 0px));
 }
 
 .auth-light .auth-back {
@@ -3916,13 +3914,35 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 /* A field that must be filled */
 .form-req { color: var(--color-expense); font-weight: 600; }
 
-.auth-light .form-label { font-size: var(--text-md); }
-.auth-light .form-input { min-height: 54px; padding: 14px 16px; border-radius: var(--radius); }
-.auth-light .submit-btn { padding: 16px; border-radius: var(--radius); font-size: var(--text-title); }
+/* The app's sign-in (`login.tsx`, 16.12): a label 14 semibold 8 over its
+   field, fields 54 tall with corners of 16 and 17 words, 18 between them; the
+   main button 54 tall, 18 bold */
+.auth-light .form-group { margin-bottom: 18px; }
+.auth-light .form-label { margin-bottom: 8px; font-size: var(--text-md); line-height: normal; }
+.auth-light .form-input { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.0625rem; }
+.auth-light .submit-btn { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.125rem; font-weight: 700; }
+/* Signing in: the mark 84 from the top (under "חזרה", which only the site
+   has), the name 18 under it, 8 to what follows (`login.tsx`) */
+:is([data-view="login"], [data-view="known"]) .auth-head { margin-top: 29px; margin-bottom: 8px; }
+:is([data-view="login"], [data-view="known"]) .auth-wordmark { margin-top: 18px; }
+/* Opening an account and "forgot": the mark and the name in the middle, the
+   heading under them at the line's start, as the app writes them */
+:is([data-view="signup"], [data-view="forgot"]) .auth-title { text-align: start; }
 
-.auth-light .auth-forgot { margin: -4px 2px 20px; text-align: end; }
+/* "שכחתי סיסמה" as the app's `LinkButton`: at the line's start, 12px under
+   the field, 15 semibold and underlined (16.12) */
+.auth-light .auth-forgot { margin: -12px 0 18px; text-align: start; font-size: 0.9375rem; line-height: normal; }
 [data-view="known"] .auth-forgot, [data-view="forgot"] .auth-forgot { margin: 16px 0 0; text-align: center; }
-.auth-light .auth-forgot .auth-link { display: inline-block; padding: 6px 2px; }
+.auth-light .auth-forgot .auth-link { display: inline-block; padding: 6px 0; text-decoration: underline; }
+
+/* "המשך עם Google", the app's `GoogleButton` under its sign-in: white
+   whatever the theme (Google's branding), 52 tall, corners of 16 */
+.oauth-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    height: 52px; margin: 10px 0 18px; border: 1px solid #DADCE0; border-radius: 16px;
+    background: #FFFFFF; color: #1F1F1F; font-size: 1rem; font-weight: 600; text-decoration: none;
+}
+.oauth-btn svg { flex-shrink: 0; }
 
 /* Off the screen, still in the form: the identifier on a remembered device */
 .auth-offscreen {
@@ -3942,7 +3962,13 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     font-size: var(--text-body);
     color: var(--color-text-muted);
 }
-.auth-switch .auth-link { display: inline-block; padding: 8px 4px; }
+/* "אין לכם חשבון? להרשמה": 15, the link underlined (`LinkButton`); the two
+   documents under it, 13 and underlined (`LegalLinks`) */
+.auth-foot { padding-top: 32px; }
+.auth-switch { font-size: 0.9375rem; line-height: normal; }
+.auth-switch .auth-link { display: inline-block; margin: -8px 0; padding: 8px 4px; text-decoration: underline; }
+.auth-legal { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 0; font-size: var(--text-sm); line-height: normal; }
+.auth-legal a { color: var(--color-text-muted); text-decoration: underline; }
 [data-view="signup"] .auth-switch-signup,
 .auth-shell:not([data-view="signup"]) .auth-switch-login { display: none; }
 
@@ -3953,7 +3979,9 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
         align-items: center;
         justify-content: center;
         padding: 32px 16px;
+        background-image: radial-gradient(90% 100% at 50% 0%, rgba(212, 175, 55, 0.18) 0%, transparent 72%);
         background-size: 100% 60vh;
+        background-repeat: no-repeat;
     }
     .auth-shell {
         width: 100%;
@@ -4748,11 +4776,12 @@ li.transaction-item.swipe-ready > .swipe-content {
 
 .lp-brand {
     display: inline-flex; align-items: center; gap: 9px;
-    font-family: var(--font-body); font-weight: 700; font-size: var(--text-title);
+    font-family: var(--font-body); font-weight: 700; font-size: 1.125rem;
 }
+/* The app's welcome (`ui/Welcome.tsx`): its gold mark at 34, the name 18 bold */
 .lp-brand svg {
-    width: 34px; height: 34px; padding: 7px; border-radius: 10px;
-    background: var(--night-bg); color: #D4AF37;
+    width: 34px; height: 34px; padding: 9px; border-radius: calc(34px * 0.285);
+    background: var(--gradient-gold-run); color: #FFFFFF;
 }
 
 /* On a phone the way in for a returning visitor is the second button at the
@@ -4864,8 +4893,8 @@ li.transaction-item.swipe-ready > .swipe-content {
 
 /* ── The two documents, under the buttons ─────────────────────────────────── */
 
-.lp-legal { display: flex; justify-content: center; gap: 20px; margin-top: 14px; font-size: var(--text-sm); }
-.lp-legal a { color: var(--color-text-muted); text-decoration: none; }
+.lp-legal { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 10px; font-size: var(--text-sm); color: var(--color-text-muted); }
+.lp-legal a { color: var(--color-text-muted); text-decoration: underline; }
 @media (hover: hover) and (pointer: fine) { .lp-legal a:hover { color: var(--color-gold-text); } }
 
 .lp a:focus-visible, .lp-nav-link:focus-visible {
@@ -4957,7 +4986,11 @@ li.transaction-item.swipe-ready > .swipe-content {
 .project-delete-card .group-row-label { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--color-text); }
 .project-delete-card .group-row-hint { margin-top: 2px; font-size: var(--text-sm); line-height: 1.25; color: var(--color-text-muted); }
 .project-delete-card .password-form.visible { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
-.project-delete-card .delete-account-warning { margin: 0; font-size: var(--text-md); line-height: 1.5; color: var(--color-expense); }
+/* Plain red words, no box, as the app writes the warning (`project-edit/[id].tsx`) */
+.project-delete-card .delete-account-warning {
+    margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+    font-size: var(--text-md); line-height: 1.5; color: var(--color-expense);
+}
 .project-delete-card .edit-actions { display: flex; gap: 8px; margin: 0; }
 .project-delete-card .form-error:empty { display: none; }
 
@@ -5557,7 +5590,7 @@ input.emoji-input[data-free-typing] { cursor: text; caret-color: auto; }
 #monthView .upcoming-part-total { font-size: var(--text-md); font-weight: 700; }
 
 /* A month with nothing in it: the card, a bold line (18px) and a quiet one */
-.month-empty { padding: 28px 16px; }
+#monthView .month-empty { padding: 28px 16px; }
 .month-empty-inner { display: flex; flex-direction: column; gap: 6px; text-align: center; }
 .month-empty .empty-text { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--color-text); }
 .month-empty .empty-sub { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--color-text-muted); }
@@ -6082,7 +6115,7 @@ body:has(.project-form) .hero-top { margin-bottom: 0; }
 .project-idea .project-tile-name { font-size: 1rem; }
 
 /* "הסתיימו", "רעיונות להתחלה": 15px, 2px in from the edge, 2px above the first */
-.projects-section-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--color-text-muted); margin: 0 2px 2px; }
+.projects-section-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.2; color: var(--color-text-muted); margin: 0 2px 2px; }
 .project-grid > .projects-section-title { margin-bottom: 0; }
 .finished-projects > .projects-section-title { margin-bottom: 10px; }
 .finished-chips { display: flex; flex-wrap: wrap; gap: 8px; }

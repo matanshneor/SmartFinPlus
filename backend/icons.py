@@ -13,8 +13,10 @@ _PATHS = {
     "camera":   '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>'
                 '<circle cx="12" cy="13" r="3"/>',
     "calendar": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-    "receipt":  '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57'
-                'a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+    # A receipt, as the app's (`Icon` in `mobile/src/tx/fields.tsx`, 16.12: the
+    # site like the app); it was a paperclip
+    "receipt":  '<path d="M4 2v20l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V2l-3 2-2.5-2L12 4 9.5 2 7 4z"/>'
+                '<path d="M8 10h8M8 14h6"/>',
     # Empty states (Matan, 12.10), replacing 📭 📅 🎯 🔁 🔍 ⚠️ 📊 💼 💰
     "inbox":    '<path d="M22 12h-6l-2 3h-4l-2-3H2"/>'
                 '<path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
