@@ -5418,18 +5418,31 @@ def _recap_projects(rows):
     aside in it (`saved`). A savings project counts too (Matan, 7.12): summing
     expenses alone left it out of the summary altogether. Biggest first.
     `total` is the one amount the phone app's older builds show: what went out,
-    or for a project with savings alone, what was saved."""
+    or for a project with savings alone, what was saved.
+
+    Added 16.12 (Matan: "only the project's cost, after its income and
+    expenses"): `income`, what came in on it; `kind`, "savings" for a project
+    with savings alone and "expense" otherwise (`project_kind` in app.py, read
+    from what it has); and `cost`, what went out less what came in, below
+    zero when it brought in more than it cost. The summary shows `cost` for
+    an expense project and `saved` for a savings one."""
     projects = {}
     for r in rows:
-        if not r.get("project_id") or r["type"] not in ("expense", "savings"):
+        if not r.get("project_id") or r["type"] not in ("expense", "savings", "income"):
             continue
         p = r.get("projects") or {}
-        e = projects.setdefault(r["project_id"], {"name": p.get("name") or "פרויקט",
-                                                  "icon": p.get("icon") or "🎯", "spent": 0.0, "saved": 0.0})
-        e["spent" if r["type"] == "expense" else "saved"] += float(r["amount"])
-    out = [{**p, "spent": round(p["spent"], 2), "saved": round(p["saved"], 2), "total": round(p["spent"] or p["saved"], 2)}
-           for p in projects.values()]
-    return sorted(out, key=lambda p: -(p["spent"] + p["saved"]))
+        e = projects.setdefault(r["project_id"], {"name": p.get("name") or "פרויקט", "icon": p.get("icon") or "🎯",
+                                                  "spent": 0.0, "saved": 0.0, "income": 0.0})
+        e[{"expense": "spent", "savings": "saved", "income": "income"}[r["type"]]] += float(r["amount"])
+    out = []
+    for p in projects.values():
+        spent, saved, income = round(p["spent"], 2), round(p["saved"], 2), round(p["income"], 2)
+        out.append({"name": p["name"], "icon": p["icon"], "spent": spent, "saved": saved,
+                    "total": round(spent or saved, 2), "income": income,
+                    "kind": "savings" if saved and not spent and not income else "expense",
+                    "cost": round(spent - income, 2)})
+    # Biggest first, by the amount the summary shows
+    return sorted(out, key=lambda p: -(p["saved"] if p["kind"] == "savings" else abs(p["cost"])))
 
 
 # How many rows a category opens to in the year's summary

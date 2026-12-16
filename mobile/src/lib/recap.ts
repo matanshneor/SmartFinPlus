@@ -27,7 +27,11 @@ export type Ranked = {
 };
 
 /** `spent`: what went out on the project; `saved`: what was put aside in it. `total` is what older servers sent alone. */
-export type Project = { icon: string; name: string; total: number; spent?: number; saved?: number };
+export type Project = {
+  icon: string; name: string; total: number; spent?: number; saved?: number;
+  /** Since 16.12: a savings project or an expense one, and the expense one's cost after its income (below zero: it made money). */
+  kind?: 'savings' | 'expense'; cost?: number;
+};
 type Changed = { icon: string; name: string; now: number; before: number; pct: number };
 type Peak = { month: number; amount: number };
 
@@ -130,7 +134,7 @@ export type Card =
 /** A row under an open category. `note`: the day, or how many times. `soft`: the row that sums up the rest. */
 export type Item = { name: string; note: string; amount: string; soft?: boolean };
 /** One amount of a project, with the word that says what it is. */
-export type Part = { label: string; amount: string; saved?: boolean };
+export type Part = { label: string; amount: string; saved?: boolean; good?: boolean };
 
 /** A whole summary: the dark top with its three numbers, and the cards under it. */
 export type Story = { kicker: string; title: string; sub: string; figures: Figure[]; cards: Card[] };
@@ -275,11 +279,16 @@ function projectsCard(projects: Project[], title: string): Card {
   return {
     kind: 'list', icon: 'target', title,
     rows: projects.map((p) => {
-      // Says what the amount is (Matan, 7.12): what went out on the project,
-      // what was put aside in it, or each on a line of its own
+      // One amount (Matan, 16.12): a savings project's savings, or an expense
+      // project's cost after what came in on it, or what it made when that is more
       const parts: Part[] = [];
-      if (p.spent) parts.push({ label: 'יצאו', amount: shekels(p.spent) });
-      if (p.saved) parts.push({ label: 'נחסכו', amount: shekels(p.saved), saved: true });
+      if (p.kind === 'savings') parts.push({ label: 'נחסכו', amount: shekels(p.saved ?? p.total), saved: true });
+      else if (p.kind === 'expense' && p.cost !== undefined) {
+        parts.push(p.cost < 0 ? { label: 'רווח', amount: shekels(-p.cost), good: true } : { label: 'עלות', amount: shekels(p.cost) });
+      }
+      // From a server before 16.12: what went out, what was put aside, or each on a line of its own
+      else if (p.spent) parts.push({ label: 'יצאו', amount: shekels(p.spent) });
+      if (!p.kind && p.saved) parts.push({ label: 'נחסכו', amount: shekels(p.saved), saved: true });
       // A server that sends the one total alone: it is what went out
       if (!parts.length) parts.push({ label: 'יצאו', amount: shekels(p.total) });
       return { name: `${p.icon} ${p.name}`.trim(), note: '', amount: parts.map((part) => `${part.label} ${part.amount}`).join(', '), parts };
