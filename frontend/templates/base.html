@@ -164,11 +164,13 @@
             <!-- Header: title + toggle -->
             <div class="modal-header">
                 <div class="modal-title-row">
-                    <h2 class="modal-title" id="modalTitle">הוספת עסקה</h2>
-                    {# Who entered it and when (Matan, 3.10): loaded when the sheet opens for
-                       editing. In the header row and not at the bottom: this
-                       way the edit sheet fits on one screen (Matan, 5.10) #}
-                    <p class="tx-entered-meta" id="txEnteredMeta" hidden></p>
+                    <div class="modal-title-text">
+                        <h2 class="modal-title" id="modalTitle">הוספת עסקה</h2>
+                        {# Who entered it and when (Matan, 3.10): loaded when the sheet opens for
+                           editing. A small line under the title, as the app's sheet
+                           (`note` in `ui/overlays.tsx`, 16.12) #}
+                        <p class="tx-entered-meta" id="txEnteredMeta" hidden></p>
+                    </div>
                     {# Receipt scanning in the header row and not at full width above it (Matan,
                        11.10): saves a whole row. Expenses only, and not when
                        editing (`setType`) #}
@@ -291,7 +293,7 @@
                         <div class="date-pick">
                             <span class="date-pick-icon" aria-hidden="true">{{ ui_icon("calendar") }}</span>
                             <span class="date-pick-text" id="datePickText" aria-hidden="true">אחר</span>
-                            <span class="date-pick-change" aria-hidden="true">שינוי ›</span>
+                            <span class="date-pick-change" aria-hidden="true">שינוי</span>
                             {# The date field keeps the value; the button over it opens
                                the app's own calendar (transactions.js), where a tap on
                                a month opens its days (Matan, 1.12). The device's picker
@@ -371,6 +373,13 @@
 
                 </div>{# ‎.tx-details‎ #}
 
+                {# Duplicate and delete: the last of the form, above the error line and
+                   Save, as the app's (`TxSheet.tsx`, 16.12) #}
+                <div class="edit-mode-actions" id="editModeActions" style="display:none;">
+                    <button type="button" class="btn-ghost duplicate-tx-btn" id="duplicateTxBtn">שכפול העסקה</button>
+                    <button type="button" class="delete-tx-btn" id="deleteTxBtn">מחיקת העסקה</button>
+                </div>
+
                 <div class="form-error" id="formError" role="alert"></div>
 
                 {# The submit button is the <label> of the hidden switch, because WebKit gives
@@ -385,11 +394,6 @@
                 </label>
                 <input type="checkbox" switch id="hapticSubmit" class="haptic-switch"
                        tabindex="-1" aria-hidden="true">
-
-                <div class="edit-mode-actions" id="editModeActions" style="display:none;">
-                    <button type="button" class="btn-ghost duplicate-tx-btn" id="duplicateTxBtn">שכפול העסקה</button>
-                    <button type="button" class="delete-tx-btn" id="deleteTxBtn">מחיקת העסקה</button>
-                </div>
 
             </form>
 

@@ -54,7 +54,7 @@ def test_a_finished_entrance_animation_lets_go_of_the_card():
 
 def test_swiping_a_row_does_not_scroll_the_page_under_it():
     tx = _read("transactions.js")
-    move = tx[tx.index("drag.deltaX = over <= 0 ? raw"):]
+    move = tx[tx.index("drag.x = dragged(raw);"):]
     move = move[:move.index("}, { passive: false });")]
     assert "if (e.cancelable) e.preventDefault();" in move
     assert "document.addEventListener('touchend'" not in move     # the same listener

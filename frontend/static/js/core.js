@@ -85,7 +85,13 @@ window.sfTxFace = function (box, r, kind) {
         owner.textContent = r.owner.name;
     } else owner.remove();
     const receipt = slot('receipt');
-    if (r.receipt && !r.projected) receipt.dataset.href = r.receipt; else receipt.remove();
+    if (r.receipt && !r.projected) {
+        receipt.dataset.href = r.receipt;
+        // Between the name and the amount, in the middle of the row, as the
+        // app's `ReceiptMark` (16.12); not beside the amount
+        const side = box.querySelector('.tx-side');
+        if (side) box.insertBefore(receipt, side);
+    } else receipt.remove();
     const amount = slot('amount');
     amount.classList.add(kind);
     amount.textContent = r.amount;

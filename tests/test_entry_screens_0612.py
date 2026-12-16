@@ -65,7 +65,9 @@ def test_the_page_sits_in_the_sign_in_frame(page, view):
 def test_the_logo_and_the_name_have_one_size_rule_for_all_of_them():
     """He checked this twice: the same place and the same size as on the sign-in
     page. One rule for the four views, so they can't drift apart."""
-    for part, value in ((".auth-head", "margin-top: 44px;"), (".auth-logo-icon", "width: 112px; height: 112px;"),
+    # 29 since 16.12: under the site's "חזרה" that puts the mark 84 from the
+    # top, where the app's sign-in has it (`login.tsx`: 28 + 56)
+    for part, value in ((".auth-head", "margin-top: 29px;"), (".auth-logo-icon", "width: 112px; height: 112px;"),
                         (".auth-logo-icon svg", "width: 56px;"), (".auth-wordmark", "font-size: 1.9rem;")):
         rule = re.search(re.escape(f"{_BIG} {part} {{") + r"([^}]*)\}", _CSS)
         assert rule and value in rule.group(1), part

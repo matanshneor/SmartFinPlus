@@ -232,7 +232,8 @@ def test_the_sheet_fits_above_the_iphone_keyboard():
     assert "const covered = window.innerHeight - vv.height > 60;" in tx
     assert "overlay.style.setProperty('--sheet-room', Math.round(vv.height) + 'px');" in tx
     assert "vv.addEventListener('resize', fit);" in tx
-    assert "max-height: calc(var(--sheet-room, 100dvh) * 0.96)" in _CSS
+    # up to 10px under the top of what is visible, as the app's sheet (16.12)
+    assert "max-height: calc(var(--sheet-room, 100dvh) - env(safe-area-inset-top, 0px) - 10px)" in _CSS
 
 
 def test_nothing_peeks_out_under_save():
@@ -247,8 +248,11 @@ def test_nothing_peeks_out_under_save():
 
 
 def test_save_ring_does_not_cut_the_field_above():
-    # the 12px ring cut the project field's bottom edge with only 8px between them
-    assert "#modalOverlay label.submit-btn { margin-top: 18px; }" in _CSS
+    # the 12px ring cut the project field's bottom edge with only 8px between
+    # them. Since 16.12 the ring is the app's footer (11px, and a line at 11):
+    # 25px above Save, the app's 14 + 11, so the ring still ends in the gap
+    assert "#modalOverlay label.submit-btn { margin-top: 25px; }" in _CSS
+    assert "0 0 0 11px var(--color-bg-elevated)" in _CSS
 
 
 def test_week_card_names_an_installment():
@@ -396,7 +400,7 @@ def test_third_round_of_22_11_shortcuts_one_budget_place_swipe_hint():
     assert "#allTx, #month-projects { scroll-margin-top: calc(104px + env(safe-area-inset-top, 0px)); }" in _CSS
     tx = _read(_JS / "transactions.js")
     assert "const KEY = 'sf_swipe_hint';" in tx
-    assert "content.style.transform = 'translateX(' + OPEN_X + 'px)';" in tx
+    assert "place(row, OPEN_X);" in tx      # the row and its buttons, together (16.12)
 
 
 def test_the_home_hero_is_shorter():

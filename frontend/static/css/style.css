@@ -1051,9 +1051,6 @@ a.kpi-chip:active { transform: scale(0.97); }
 .home-recent .cat-tx-row { margin: 0; padding-inline: 0; border-bottom: 0; border-top: 1px solid var(--color-border); }
 .home-recent .cat-tx-row:first-child { border-top: 0; }
 .home-recent .cat-tx-row.swipe-ready > .swipe-content { padding-inline: 0; }
-/* The row `transactions.js` puts in while a new one is saved */
-.home-recent .transaction-item { background: none; border: 0; border-radius: 0; box-shadow: none; }
-.home-recent .transaction-item .tx-head { padding-inline: 0; }
 .home-recent-empty { display: flex; flex-direction: column; gap: 4px; padding-block: 22px; text-align: center; line-height: normal; }
 .home-recent-empty-title { font-weight: 600; }
 .home-recent-empty-sub { font-size: var(--text-md); color: var(--color-text-muted); }
@@ -2330,7 +2327,8 @@ a.submit-btn {
 }
 
 /* "הוזנה ע״י אור · אתמול 18:32": in the edit sheet's header row (Matan, 3.10 / 5.10) */
-.tx-entered-meta { margin: 0; text-align: end; font-size: var(--text-2xs); line-height: 1.3; color: var(--color-text-muted); max-width: 45%; }
+/* Under the title, small and quiet (the app's sheet `note`, 16.12) */
+.tx-entered-meta { margin: 1px 0 0; text-align: start; font-size: var(--text-2xs); line-height: 1.33; color: var(--color-text-muted); }
 .tx-entered-meta[hidden] { display: none; }
 /* "Continuing what you filled in" + clear, on a draft that came back (Matan, 22.11) */
 .tx-draft-note {
@@ -2820,10 +2818,20 @@ a.submit-btn {
     font-size: var(--text-base);
 }
 .tx-face .tx-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--color-bg); }
-.tx-face .tx-details { display: flex; flex-direction: column; }
-.tx-face .tx-name { color: var(--color-text); }
+/* The font's own line height, as the app's text: 11 + 40 + 11 and the line,
+   63px a row as there */
+.tx-face .tx-details { display: flex; flex-direction: column; line-height: normal; }
+.tx-face .tx-name { font-size: 1rem; font-weight: 600; color: var(--color-text); }
 .tx-face .tx-meta { font-size: var(--text-sm); }
-.tx-face .tx-side { gap: 3px; }
+.tx-face .tx-side { gap: 3px; line-height: normal; }
+.tx-face .tx-amount { font-size: 1rem; }
+/* Whose: the app's `OwnerTag`, 1px by 7px, corners of 9 (12px and not its 11:
+   the site's smallest text) */
+.tx-face .owner-pill-sm { padding: 1px 7px; border-radius: 9px; line-height: normal; }
+/* The receipt: a receipt in an 18px gold-dim circle between the name and the
+   amount, in the middle of the row (`ReceiptMark`); `sfTxFace` puts it there */
+.tx-face .receipt-badge { width: 18px; height: 18px; margin-block: 0; }
+.tx-face .receipt-badge .ui-icon { width: 11px; height: 11px; vertical-align: 0; }
 .cat-tx-row.tx-face.is-projected .tx-details,
 .cat-tx-row.tx-face.is-projected .tx-side { opacity: 0.72; }
 .month-ahead-card .cat-tx-row.tx-face.is-projected .tx-details,
@@ -3858,10 +3866,12 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 /* The same header on the first screens after signing up (`setup`) and on the
    new-password page (`reset`): one rule, so the logo and the name sit at the
    same place and size on all of them (Matan, 6.12). */
-:is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-head { margin-top: 44px; margin-bottom: 26px; }
+/* The mark 84 from the top as on the app's sign-in (`login.tsx`, 16.12: 28 +
+   56), under "חזרה", which only the site has; the name 18 under it */
+:is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-head { margin-top: 29px; margin-bottom: 26px; }
 :is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-logo-icon { width: 112px; height: 112px; border-radius: 32px; }
 :is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-logo-icon svg { width: 56px; height: 56px; }
-:is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-wordmark { margin-top: 16px; font-size: 1.9rem; }
+:is([data-view="login"], [data-view="known"], [data-view="setup"], [data-view="reset"]) .auth-wordmark { margin-top: 18px; font-size: 1.9rem; }
 [data-view="login"] .auth-title, [data-view="known"] .auth-title {
     position: absolute;
     width: 1px;
@@ -3881,6 +3891,14 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     color: var(--color-text-muted);
 }
 .auth-forgot-lede { margin: 0 0 18px; }
+/* "Forgot", as the app's view: the line 6 under the heading in the font's own
+   height, the button 24 under the field (the empty notes take no room), and
+   no "אין לכם חשבון?" at the foot (16.12) */
+.auth-shell[data-view="forgot"] .auth-head { margin-bottom: 6px; }
+[data-view="forgot"] .auth-forgot-lede { line-height: normal; }
+#forgotPanel .form-error:empty, #forgotPanel .form-success:empty { display: none; }
+#forgotPanel .submit-btn { margin-top: 6px; }
+[data-view="forgot"] .auth-switch-signup { display: none; }
 
 /* Who this device remembers: a quiet line under the name */
 .auth-known {
@@ -3921,10 +3939,9 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 .auth-light .form-label { margin-bottom: 8px; font-size: var(--text-md); line-height: normal; }
 .auth-light .form-input { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.0625rem; }
 .auth-light .submit-btn { min-height: 54px; padding: 0 16px; border-radius: 16px; font-size: 1.125rem; font-weight: 700; }
-/* Signing in: the mark 84 from the top (under "חזרה", which only the site
-   has), the name 18 under it, 8 to what follows (`login.tsx`) */
-:is([data-view="login"], [data-view="known"]) .auth-head { margin-top: 29px; margin-bottom: 8px; }
-:is([data-view="login"], [data-view="known"]) .auth-wordmark { margin-top: 18px; }
+/* Signing in: 8 under the name to what follows (`login.tsx`); the mark's
+   place and size are the shared rule's */
+.auth-shell:is([data-view="login"], [data-view="known"]) .auth-head { margin-bottom: 8px; }
 /* Opening an account and "forgot": the mark and the name in the middle, the
    heading under them at the line's start, as the app writes them */
 :is([data-view="signup"], [data-view="forgot"]) .auth-title { text-align: start; }
@@ -4452,46 +4469,56 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
     pointer-events: none;
 }
 
-/* ── Swipe actions on transaction rows: right=edit, left=delete (in addition
-   to a tap) ── */
+/* ── A transaction row pulled aside (`ui/SwipeRow.tsx` in the app, the site
+   like the app, 16.12): one direction, away from the amount's side, and
+   behind it "מחיקה" in the expense red at the screen's left edge and "עריכה"
+   in the save button's gold beside it, 148px the two, 5px short of the row's
+   top and bottom, corners of 12 on the outer sides. They wait past the row's
+   left edge and come in with it, so nothing has to cover them ── */
 .swipe-content {
     position: relative;
     z-index: 2;
-    transition: transform 0.2s ease-out;
     touch-action: pan-y;
-    background: inherit;
 }
 
-.swipe-action {
+.swipe-actions {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 76px;
+    left: 0;
+    z-index: 1;
+    width: 148px;
+    display: flex;
+    direction: ltr;
+    padding-block: 5px;
+    box-sizing: border-box;
+    transform: translateX(-148px);
+}
+
+.swipe-action {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--text-2xs);
-    font-weight: 700;
+    font-size: var(--text-md);
+    font-weight: 600;
     white-space: nowrap;
-    color: #FFFFFF;
-    z-index: 1;
-    gap: 4px;
+    cursor: pointer;
 }
-
-.swipe-action svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-.swipe-action-edit {
-    left: 0;
-    background: var(--gradient-gold);
-}
+.swipe-action:active { opacity: 0.8; }
 
 .swipe-action-delete {
-    right: 0;
-    background: var(--gradient-danger);
+    width: 74px;
+    background: var(--color-expense);
+    color: #FFFFFF;
+    border-radius: 12px 0 0 12px;
 }
 
-li.transaction-item.swipe-ready .swipe-action-edit  { border-radius: var(--radius) 0 0 var(--radius); }
-li.transaction-item.swipe-ready .swipe-action-delete { border-radius: 0 var(--radius) var(--radius) 0; }
+.swipe-action-edit {
+    width: 66px;
+    background: var(--color-button);
+    color: var(--color-button-text);
+    border-radius: 0 12px 12px 0;
+}
 
 li.transaction-item.swipe-ready {
     display: block;
@@ -4518,19 +4545,13 @@ li.transaction-item.swipe-ready > .swipe-content {
 
 .cat-tx-row.swipe-ready {
     /* flex, and stretched: the row is at least 44px tall (see "at least 44px"
-       below) and its content 35px. As a block the content kept its own height,
-       and under it the edit and delete panels showed: a gold strip and a red
-       one beneath every row a finger had touched (Matan, 28.11: "something is
-       stuck here"). Stretched, the content covers the whole row. */
+       below), and the content covers the whole of it */
     display: flex;
     align-items: stretch;
     padding: 0;
     overflow: hidden;
     position: relative;
-    /* Square, row and content both: clipping the panels to rounded corners
-       left a thin red and gold arc at each corner of a touched row, where the
-       edge of the clip is blended. With nothing rounded, the content covers
-       the panels to the last pixel. */
+    /* Square: the row's line runs edge to edge as the app's */
     border-radius: 0;
 }
 
@@ -4542,33 +4563,6 @@ li.transaction-item.swipe-ready > .swipe-content {
     width: 100%;
     box-sizing: border-box;
     border-radius: 0;       /* see the row, above */
-    /* An opaque background that hides the action panels until swiped, matching
-       the beige background of .cat-tx-list (drilldown on the month page). In a
-       standalone list on a project page the background is white; see the
-       override below. */
-    background: var(--color-input);
-}
-
-.cat-tx-list-standalone .cat-tx-row.swipe-ready > .swipe-content {
-    background: var(--color-card);
-}
-
-.recurring-row.swipe-ready {
-    display: block;
-    padding: 0;
-    overflow: hidden;
-    position: relative;
-}
-
-.recurring-row.swipe-ready > .swipe-content {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 11px 0;
-    width: 100%;
-    box-sizing: border-box;
-    /* opaque background: recurring transaction rows sit on a white card in settings */
-    background: var(--color-card);
 }
 
 /* Soft loading feedback while the modal's data loads (the FAB or a tapped
@@ -4750,12 +4744,8 @@ li.transaction-item.swipe-ready > .swipe-content {
    The strip under the iPhone's clock is painted with `.auth-light::before`. */
 
 .lp-hero {
-    /* The glow starts under the top edge, not at it: the phone's status bar is
-       painted in the page's colour, and a glow that began at the edge left it
-       looking like a pale strip above the page (Matan, 5.12, on an iPhone) */
-    background:
-        linear-gradient(to bottom, var(--color-bg), transparent 96px),
-        radial-gradient(90% 50% at 50% 0%, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+    /* No glow on a phone, as the app's welcome (16.12); a wide screen keeps
+       it (below) */
     color: var(--color-text);
     /* The brand row sat under the clock in the installed app and couldn't be
        read; the spacing was missing here and existed on every other page */
@@ -4843,10 +4833,16 @@ li.transaction-item.swipe-ready > .swipe-content {
 }
 @media (hover: hover) and (pointer: fine) { .lp-btn-quiet:hover { border-color: var(--color-gold-border); } }
 
-/* The two ways in, on a phone: full width, one under the other, in the thumb's reach */
+/* The ways in, on a phone: full width, one under the other, in the thumb's
+   reach. As the app's welcome (`ui/Welcome.tsx`, 16.12): 56 tall, corners of
+   16, 18 words; "פתיחת חשבון" flat in the button colour, the other on a card */
 .lp-actions .lp-btn, .lp-actions .lp-btn-quiet {
-    display: block; text-align: center; padding: 16px; border-radius: var(--radius); font-size: var(--text-title);
+    display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 16px;
+    border-radius: 16px; font-size: 1.125rem;
 }
+.lp-actions .lp-btn { background: var(--color-button); color: var(--color-button-text, #fff); box-shadow: none; }
+.lp-actions .lp-btn-quiet { border-color: var(--color-border); }
+.lp-actions .oauth-btn { height: 56px; margin: 0; font-size: 1.125rem; }
 
 /* ── The signature: the real month screen, in a phone ─────────────────────── */
 
@@ -4890,6 +4886,12 @@ li.transaction-item.swipe-ready > .swipe-content {
     font-size: calc(var(--shot-w) * 24 / 390); line-height: 1.5;
     white-space: nowrap;
 }
+/* The light picture is the Ivory home now (the app's `welcome-month.webp`,
+   16.12), whose title is 20.5 medium a little lower (`ui/Welcome.tsx`) */
+:root:not([data-theme="dark"]) .lp-shot-month {
+    top: calc(var(--shot-w) * 29 / 390); inset-inline-start: calc(var(--shot-w) * 19 / 390);
+    font-weight: 500; font-size: calc(var(--shot-w) * 20.5 / 390); line-height: calc(var(--shot-w) * 28 / 390);
+}
 
 /* ── The two documents, under the buttons ─────────────────────────────────── */
 
@@ -4904,7 +4906,15 @@ li.transaction-item.swipe-ready > .swipe-content {
 @media (min-width: 860px) {
     /* Two columns: the words and the buttons beside the screen, in the middle
        of the window's height. The page is this one screen. */
-    .lp-hero { padding-top: 20px; padding-bottom: 40px; }
+    /* The glow starts under the top edge, not at it (Matan, 5.12: a glow that
+       began at the edge looked like a pale strip above the page) */
+    .lp-hero {
+        padding-top: 20px; padding-bottom: 40px;
+        background:
+            linear-gradient(to bottom, var(--color-bg), transparent 96px),
+            radial-gradient(90% 50% at 50% 0%, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+    }
+    .lp-actions .oauth-btn { height: auto; padding: 15px 26px; border-radius: var(--radius-pill); font-size: 1rem; }
     .lp-nav-link { display: inline-block; }
     .lp-hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; align-content: center; }
     .lp-hero-copy { order: -1; text-align: start; }
@@ -5593,14 +5603,14 @@ input.emoji-input[data-free-typing] { cursor: text; caret-color: auto; }
 #monthView .month-empty { padding: 28px 16px; }
 .month-empty-inner { display: flex; flex-direction: column; gap: 6px; text-align: center; }
 .month-empty .empty-text { margin: 0; font-size: 1.125rem; font-weight: 700; color: var(--color-text); }
-.month-empty .empty-sub { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--color-text-muted); }
+.month-empty .empty-sub { margin: 0; font-size: 1rem; line-height: 1.2; color: var(--color-text-muted); }
 .month-empty .empty-sub a { color: var(--color-gold-text); font-weight: 600; text-decoration: none; }
 
 /* The all-transactions screen (`app/transactions.tsx`): the top with its
    curve, the round back, the title (20px medium) and the month (14px), the
    count in an outlined pill */
 #txScreen .tx-screen-bar {
-    padding-bottom: 34px;
+    padding-bottom: 20px;
     -webkit-mask:
         linear-gradient(#000, #000) top / 100% calc(100% - 20px + 1px) no-repeat,
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% 20px no-repeat;
@@ -5608,8 +5618,8 @@ input.emoji-input[data-free-typing] { cursor: text; caret-color: auto; }
         linear-gradient(#000, #000) top / 100% calc(100% - 20px + 1px) no-repeat,
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 0H100Q50 40 0 0Z'/%3E%3C/svg%3E") bottom / 100% 20px no-repeat;
 }
-#txScreen .tx-screen-title { font-size: var(--text-lg); font-weight: 500; line-height: 1.3; color: var(--hero-text); }
-#txScreen .tx-screen-month { font-size: var(--text-md); }
+#txScreen .tx-screen-title { font-size: var(--text-lg); font-weight: 500; line-height: 1.2; color: var(--hero-text); }
+#txScreen .tx-screen-month { font-size: var(--text-md); line-height: 1.2; }
 #txScreen .tx-screen-bar .all-tx-count {
     padding: 3px 10px; border-radius: 12px; background: none; border: 1px solid var(--top-outline);
     font-size: var(--text-sm); font-weight: 600; color: var(--hero-text); font-variant-numeric: tabular-nums;
@@ -6184,16 +6194,26 @@ body.tx-screen-open { overflow: hidden; }
    other pages don't change. */
 /* The sheet up to 96% of the screen height (was 92%), and smaller bottom
    padding, so it fits on one screen without shrinking the categories */
-#modalOverlay .modal-sheet { max-height: 96vh; max-height: calc(var(--sheet-room, 100dvh) * 0.96); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
-#modalOverlay .modal-handle { margin-bottom: 8px; }
+/* Up to 10px under the top of the screen (16.12: the app's sheet, `maxHeight:
+   height - insets.top - 10` in `ui/overlays.tsx`) */
+#modalOverlay .modal-sheet { max-height: calc(100vh - 10px); max-height: calc(var(--sheet-room, 100dvh) - env(safe-area-inset-top, 0px) - 10px); padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+/* The app's header: the handle 8 from the top and 2 under it, then the title
+   row, 8 above and under its content and at least 50 tall, the ✕ in it 20
+   from the edge */
+#modalOverlay .modal-handle { margin-bottom: 2px; }
+#modalOverlay .modal-close { top: 27px; inset-inline-end: 20px; }
 #modalOverlay .toggle-btn { padding-block: 7px; }
 #modalOverlay .tx-form .form-input:not(.amount-input) { padding-block: 9px; }
 #modalOverlay .submit-btn { padding-block: 13px; }
-#modalOverlay .modal-header { gap: 8px; margin-bottom: 10px; }
+/* 16 between the parts of the form, as the app's scroll (`gap: 16`) */
+#modalOverlay .modal-header { gap: 16px; margin-bottom: 16px; }
 .modal-title-row { display: flex; align-items: center; gap: 10px; padding-inline-end: 44px; min-height: 32px; }
 .modal-title-row .modal-title { flex: 1; }
-#modalOverlay .tx-form .form-group { margin-bottom: 8px; }
-#modalOverlay .form-label { margin-bottom: 5px; }
+.modal-title-text { flex: 1; min-width: 0; }
+#modalOverlay .modal-title-row { min-height: 34px; padding-block: 8px; margin-bottom: -16px; }
+#modalOverlay .modal-title { line-height: normal; }
+#modalOverlay .tx-form .form-group { margin-bottom: 16px; }
+#modalOverlay .form-label { margin-bottom: 6px; line-height: normal; }
 #modalOverlay .amount-input { padding-block: 7px; }
 #modalOverlay .owner-btn { padding: 7px 4px; font-size: var(--text-md); }
 #modalOverlay .form-error:empty { min-height: 0; margin: 0; }
@@ -6305,9 +6325,12 @@ body.tx-screen-open { overflow: hidden; }
 #modalOverlay .recurring-fields select.form-input { padding-left: 28px; background-position: left 10px center; }
 #modalOverlay .recurring-fields .form-group { margin-bottom: 0; min-width: 0; }
 
-#modalOverlay .edit-mode-actions { justify-content: center; gap: 28px; margin-top: 8px; }
+#modalOverlay .edit-mode-actions { justify-content: center; gap: 28px; margin-top: 0; }
 #modalOverlay .duplicate-tx-btn,
-#modalOverlay .delete-tx-btn { flex: none; padding: 5px 4px; background: none; border: 0; font-size: var(--text-md); }
+#modalOverlay .delete-tx-btn { flex: none; min-height: 44px; padding: 0 6px; background: none; border: 0; font-size: var(--text-md); }
+/* "צפייה בקבלה": a receipt and the words in gold, 44 tall (the app's, 16.12) */
+#modalOverlay .tx-receipt-link { align-self: flex-start; min-height: 44px; margin: 0; font-size: var(--text-md); }
+#modalOverlay .tx-receipt-link .ui-icon { width: 17px; height: 17px; }
 
 /* ─── The add sheet, new design (Matan, 11.10) ────────────────────────────
    Four changes, all inside the sheet: receipt scanning in the header row, a
@@ -6325,7 +6348,7 @@ body.tx-screen-open { overflow: hidden; }
 
 /* The amount: large, centred, in the department's colour. The width follows the
    length (`fitAmount`) */
-#modalOverlay .amount-group { text-align: center; margin-bottom: 10px; }
+#modalOverlay .amount-group { text-align: center; margin-bottom: 16px; line-height: normal; }
 #modalOverlay .amount-group .form-label { color: var(--color-text-soft); margin-bottom: 0; }
 #modalOverlay .modal-sheet.expense-mode .amount-group { color: var(--color-expense); }
 #modalOverlay .modal-sheet.income-mode .amount-group { color: var(--color-income); }
@@ -6335,7 +6358,7 @@ body.tx-screen-open { overflow: hidden; }
 #modalOverlay .amount-input {
     flex: none; width: 5ch; min-width: 2ch; max-width: 100%; padding: 0; border: 0; border-radius: 0;
     background: transparent; box-shadow: none; color: inherit;
-    font-size: 2.25rem; font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; text-align: left;
+    font-size: 2.25rem; font-weight: 700; line-height: normal; letter-spacing: -0.02em; text-align: left;
 }
 #modalOverlay .amount-input:focus { box-shadow: none; }
 #modalOverlay .amount-group::after {
@@ -6345,15 +6368,15 @@ body.tx-screen-open { overflow: hidden; }
 #modalOverlay .amount-group:focus-within::after { opacity: 0.7; }
 
 /* The categories: taller, and the full name visible (wrapping if needed) */
-#modalOverlay .cat-btn { min-height: 76px; justify-content: center; padding: 8px 3px; font-size: var(--text-xs); line-height: 1.2; text-align: center; }
-#modalOverlay .cat-btn .cat-emoji { font-size: var(--text-xl); line-height: 1.2; }
+#modalOverlay .cat-btn { min-height: 76px; justify-content: center; padding: 8px 3px; font-size: var(--text-xs); line-height: 1.25; text-align: center; }
+#modalOverlay .cat-btn .cat-emoji { font-size: var(--text-xl); line-height: 1.25; }
 #modalOverlay .cat-btn > span:last-child { overflow-wrap: anywhere; }
 
 /* The details: one block, a row per detail. A row that doesn't fit the width
    drops: the control moves under its label (a large family, "extra large" text) */
 #modalOverlay .tx-details {
     background: var(--color-card); border: 1px solid rgba(var(--ink-rgb), 0.09);
-    border-radius: var(--radius); margin-bottom: 12px;
+    border-radius: var(--radius); margin-bottom: 16px;
 }
 #modalOverlay .tx-details .detail-row {
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
@@ -6371,14 +6394,14 @@ body.tx-screen-open { overflow: hidden; }
    line under the chosen one. No boxes: the grid right under it is all boxes. */
 #modalOverlay .project-pick {
     display: flex; align-items: stretch; gap: 14px;
-    margin-bottom: 14px; border-bottom: 1px solid var(--divider-subtle);
+    margin-bottom: 16px; border-bottom: 1px solid var(--divider-subtle);
 }
 #modalOverlay .project-pick-label {
     flex: none; align-self: center; padding-inline-end: 14px;
     /* Clearly a divider (Matan, 7.12): on the faint hairline "פרויקט" read as
        one more project in the row */
     border-inline-end: 2px solid rgba(var(--ink-rgb), .22);
-    font-size: var(--text-sm); font-weight: 600; color: var(--color-text-soft);
+    font-size: var(--text-md); font-weight: 600; color: var(--color-text-soft);
 }
 #modalOverlay .project-tabs {
     display: flex; gap: 20px; flex: 1; min-width: 0; margin-bottom: -1px;
@@ -6392,7 +6415,7 @@ body.tx-screen-open { overflow: hidden; }
 #modalOverlay .project-tab {
     flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
     min-height: 44px; padding: 0 1px; border: 0; border-bottom: 2px solid transparent; background: none;
-    font: inherit; font-size: var(--text-md); color: var(--color-text-muted); white-space: nowrap;
+    font: inherit; font-size: 1rem; color: var(--color-text-muted); white-space: nowrap;
     cursor: pointer; transition: color .15s ease, border-color .15s ease;
 }
 /* The bold width is reserved, so the row doesn't jump when the choice moves */
@@ -6414,6 +6437,15 @@ body.tx-screen-open { overflow: hidden; }
 }
 #modalOverlay .detail-row .date-row { flex: 1 1 200px; gap: 6px; }
 #modalOverlay .detail-row .date-pick { padding: 5px 12px; }
+/* Editing: the date in words and a gold "שינוי", on the row itself with no box
+   (the app's, 16.12) */
+#modalOverlay .modal-sheet.is-edit .detail-row .date-row { flex: 1 1 0; min-width: 0; }
+#modalOverlay .modal-sheet.is-edit .detail-row .date-pick {
+    flex: 1; min-width: 0; gap: 8px; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-xs);
+    background: none; color: var(--color-text); font-size: 0.9375rem; font-weight: 500;
+}
+#modalOverlay .modal-sheet.is-edit .date-pick-icon { display: none; }
+#modalOverlay .modal-sheet.is-edit .date-pick-text { overflow: hidden; text-overflow: ellipsis; }
 .date-sub { display: none; }
 /* When adding: one bar like "של מי ההוצאה": today | yesterday | other, and the
    date itself under each (Matan, 1.11: "not clear enough", option B) */
@@ -6462,8 +6494,15 @@ body.tx-screen-open { overflow: hidden; }
    sticks to the bottom of the sheet instead. The 12px ring in the sheet's colour
    covers the rows scrolling behind it, so nothing peeks around the button. */
 #modalOverlay label.submit-btn {
-    position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); z-index: 2;
-    box-shadow: 0 0 0 12px var(--color-bg-elevated);
+    /* 10 from the bottom as the app's: the sheet's 8px padding counts too */
+    position: sticky; bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 2;
+    /* The app's footer (16.12): the sheet's colour 10 above Save and to both
+       edges, and a line across above it */
+    box-shadow: 0 0 0 11px var(--color-bg-elevated), -9px 0 0 11px var(--color-bg-elevated), 9px 0 0 11px var(--color-bg-elevated);
+}
+#modalOverlay label.submit-btn::before {
+    content: ""; position: absolute; inset-inline: -20px; top: -11px; height: 1px;
+    background: var(--color-border); pointer-events: none;
 }
 /* Safari measures that `bottom` from inside the sheet's bottom padding, Chrome
    from its edge. So on iPhone, scrolled all the way down, Save still rose by the
@@ -6495,9 +6534,17 @@ body.tx-screen-open { overflow: hidden; }
 /* The 12px ring around Save cut the bottom edge off the project field above it
    (Matan, 21.11, a screenshot): only 8px separated them. 18px (it collapses
    with the error line's 8px margin above), so the ring ends in the gap. */
-#modalOverlay label.submit-btn { margin-top: 18px; }
+/* 14 under the form and 11 above Save, as the app's scroll and footer: 25 */
+#modalOverlay label.submit-btn { margin-top: 25px; }
 #modalOverlay label.submit-btn.is-unchanged,
-:root[data-theme="dark"] #modalOverlay label.submit-btn.is-unchanged { box-shadow: 0 0 0 12px var(--color-bg-elevated); }
+:root[data-theme="dark"] #modalOverlay label.submit-btn.is-unchanged {
+    box-shadow: 0 0 0 11px var(--color-bg-elevated), -9px 0 0 11px var(--color-bg-elevated), 9px 0 0 11px var(--color-bg-elevated);
+    /* The 55% on the button alone, as the app's: an opacity would have let the
+       rows behind show through the footer around it */
+    opacity: 1;
+    background: color-mix(in srgb, var(--toggle-off) 55%, var(--color-bg-elevated));
+    color: color-mix(in srgb, var(--color-button-text) 55%, var(--color-bg-elevated));
+}
 
 /* Keyboard open (touch round, 7.10): the bottom bar and + get out of the way.
    On Android, with `interactive-widget=resizes-content` (in the viewport), the

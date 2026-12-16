@@ -57,7 +57,8 @@ def test_the_badge_opens_the_in_app_viewer_and_voiceover_gets_a_real_link(monkey
         # Every list's rows, home's "recent" included, are filled by one helper (16.12)
         assert "window.sfTxFace(" in js, script
         js = (_ROOT / "frontend/static/js/core.js").read_text(encoding="utf-8")
-        assert "if (r.receipt && !r.projected) receipt.dataset.href = r.receipt; else receipt.remove();" in js
+        assert "if (r.receipt && !r.projected) {\n        receipt.dataset.href = r.receipt;" in js
+        assert "} else receipt.remove();" in js
         assert '<a class="receipt-badge"' not in html
         assert 'data-receipt-id' not in html + js, f"{page}: the old button remained"
     base = (_ROOT / "frontend/templates/base.html").read_text(encoding="utf-8")

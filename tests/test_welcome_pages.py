@@ -287,8 +287,12 @@ def test_the_first_screen_is_one_phone_screen_and_light():
 def test_the_glow_does_not_start_at_the_top_edge():
     """The status bar above the page is the page's colour; a glow from the very
     edge made it a pale strip."""
-    hero = _rule(".lp-hero")
-    assert hero.index("linear-gradient(to bottom, var(--color-bg), transparent 96px)") < hero.index("radial-gradient(")
+    # Since 16.12 only on a wide screen: on a phone the page is plain, as the
+    # app's welcome (`ui/Welcome.tsx`) is
+    assert "radial-gradient(" not in _rule(".lp-hero")
+    wide = _CSS[_CSS.index("    .lp-hero {\n        padding-top: 20px;"):]
+    wide = wide[:wide.index("}")]
+    assert wide.index("linear-gradient(to bottom, var(--color-bg), transparent 96px)") < wide.index("radial-gradient(")
 
 
 def test_the_first_screen_has_the_product_one_sentence_and_both_ways_in():

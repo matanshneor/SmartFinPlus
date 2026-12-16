@@ -16,8 +16,9 @@ _HTML = screen_source("settings")
 
 
 def _accordion(clicks):
-    """Runs the real accordion code in node over four fake boxes. Returns, after each
-    tap, which boxes are open and whether there was a scroll."""
+    """Runs the real accordion code in node over four fake boxes, 100px apart on
+    a page scrolled 50px down. Returns, after each tap, which boxes are open and
+    where the page was scrolled to."""
     code = _JS[_JS.index("// ── Accordion"):_JS.index("// ── Category type tabs")]
     harness = """
     const scrolled = [];
@@ -30,7 +31,7 @@ def _accordion(clicks):
                 contains(c) { return classes.has(c); },
             },
             compareDocumentPosition(o) { return o.i > i ? 4 : 2; },
-            scrollIntoView() { scrolled.push(i); },
+            getBoundingClientRect() { return { top: 100 * i - 50 }; },
         };
         const h = { listeners: {}, attrs: {},
             addEventListener(t, f) { this.listeners[t] = f; },
@@ -40,6 +41,8 @@ def _accordion(clicks):
     }
     const boxes = [0, 1, 2, 3].map(box);
     global.Node = { DOCUMENT_POSITION_FOLLOWING: 4 };
+    global.window = { scrollY: 50, scrollTo(o) { scrolled.push(o.top); } };
+    global.setTimeout = (f) => f();
     global.document = { querySelectorAll() { return boxes.map(b => b.h); } };
     eval(process.argv[1]);
     const out = [];
@@ -70,13 +73,16 @@ def test_tapping_the_open_box_closes_it():
     assert steps[1]["open"] == [] and steps[1]["expanded"] == []
 
 
-def test_scrolls_only_when_an_open_box_above_was_closed():
-    """Closing above makes the page jump; closing below doesn't, and there is no reason
-    to scroll."""
-    steps = _accordion([0, 3, 1])
-    assert steps[0]["scrolled"] == []          # nothing closed
-    assert steps[1]["scrolled"] == [3]         # 0 closed above 3
-    assert steps[2]["scrolled"] == []          # 3 closed below 1
+def test_a_box_that_opens_comes_up_to_the_top():
+    """As the app's settings (`flip` in `(tabs)/settings.tsx`, Matan 9.12): every
+    box that opens is brought up to 16px under the top of the screen, with what
+    it holds under it. Until 16.12 the site scrolled only when an open box above
+    it had closed. Closing a box leaves the page where it is."""
+    steps = _accordion([0, 3, 1, 1])
+    assert steps[0]["scrolled"] == [0]          # its top is at 0: as high as the page goes
+    assert steps[1]["scrolled"] == [284]        # 300 - 16
+    assert steps[2]["scrolled"] == [84]         # 100 - 16, the box above it or not
+    assert steps[3]["scrolled"] == []           # closing it
 
 
 def test_logout_sits_under_all_the_boxes_not_inside_account():
