@@ -7876,8 +7876,8 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 
 /* ─── "Add a family member" on home (Matan, 16.12) ───────────────
    For whoever is alone in the family: a card (as the app's `InviteCard`), the
-   user's initial beside an empty dashed circle, a title, one sentence, "שליחת
-   הזמנה" and "לא עכשיו". Closed, one quiet line in its place opens it again. */
+   user's initial beside an empty dashed circle, a title, one sentence, "הזמנת
+   בן משפחה" and "לא עכשיו". Closed, one quiet line in its place opens it again. */
 .invite-card {
     position: relative; text-align: center; padding: 20px 18px 16px;
     border-radius: var(--radius-card); border: var(--border-subtle);

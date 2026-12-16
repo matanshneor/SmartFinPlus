@@ -172,7 +172,7 @@ function sendInvite(invite, btn) {
         window.copyToClipboard(msg, btn).then(function (copied) {
             if (!copied) return;
             btn.textContent = '✓ ההזמנה הועתקה';
-            setTimeout(function () { btn.textContent = 'שליחת הזמנה'; }, 2500);
+            setTimeout(function () { btn.textContent = 'הזמנת בן משפחה'; }, 2500);
         });
     };
     if (navigator.share) {

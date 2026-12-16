@@ -115,7 +115,7 @@ export function RecapCard({ theme, recap, onClose, children }: {
   );
 }
 
-/** Alone in the family (Matan, 16.12): my initial beside an empty circle, why, "שליחת הזמנה" and "לא עכשיו". */
+/** Alone in the family (Matan, 16.12): my initial beside an empty circle, why, "הזמנת בן משפחה" and "לא עכשיו". */
 export function InviteCard({ theme, invite, onSend, onClose }: {
   theme: Theme; invite: Invite; onSend: () => void; onClose: () => void;
 }) {

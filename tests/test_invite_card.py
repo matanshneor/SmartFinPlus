@@ -1,8 +1,8 @@
 """The invite card on home (Matan, 16.12).
 
 Whoever is alone in the family sees, from the first visit, a card that invites
-someone ("התקציב של כולכם, במקום אחד", "שליחת הזמנה", "לא עכשיו"). Closed, it
-folds to one line ("רק אתם כאן · הוספת בן משפחה לתקציב") that opens it again.
+someone ("מנהלים תקציב ביחד?", "הזמנת בן משפחה", "לא עכשיו"). Closed, it
+folds to one line ("מנהלים תקציב ביחד? הוספת בן משפחה") that opens it again.
 Someone joining removes both: the server sends no `invite`. The code comes with
 the home page's one call (the family row): a valid code costs no extra trip.
 """
@@ -79,8 +79,8 @@ def test_an_expired_code_is_renewed_once(invite, monkeypatch):
 def test_the_page_draws_the_card_and_folds_it_to_a_line():
     assert 'id="homeInvite"' in _PAGE
     assert 'id="tplInviteCard"' in _PAGE and 'id="tplInviteLine"' in _PAGE
-    for words in ("התקציב של כולכם, במקום אחד", ">שליחת הזמנה</button>", ">לא עכשיו</button>",
-                  "רק אתם כאן ·", "הוספת בן משפחה לתקציב"):
+    for words in ("מנהלים תקציב ביחד?", ">הזמנת בן משפחה</button>", ">לא עכשיו</button>",
+                  "מנהלים תקציב ביחד?", "הוספת בן משפחה"):
         assert words in _PAGE, words
     assert "drawInvite(view.invite);" in _JS
     # closed: remembered on this device; the line opens the card again
