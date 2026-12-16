@@ -169,10 +169,14 @@
     function projectsCard(projects, title) {
         let pr = '<ul class="yr-projects">';
         projects.forEach(function (p) {
-            // Says what the amount is (Matan, 7.12): what went out on the
-            // project, what was put aside in it, or each on a line of its own
-            const amounts = (p.spent ? '<b><small>יצאו</small> ' + money(p.spent) + '</b>' : '')
-                          + (p.saved ? '<b class="saved"><small>נחסכו</small> ' + money(p.saved) + '</b>' : '');
+            // One amount (Matan, 16.12): a savings project's savings, or an
+            // expense project's cost after what came in on it, or what it made
+            // when that is more (`cost` below zero)
+            const amounts = p.kind === 'savings'
+                ? '<b class="saved"><small>נחסכו</small> ' + money(p.saved) + '</b>'
+                : p.cost < 0
+                    ? '<b class="gain"><small>רווח</small> ' + money(-p.cost) + '</b>'
+                    : '<b><small>עלות</small> ' + money(p.cost) + '</b>';
             pr += '<li><span>' + esc(p.icon) + ' ' + esc(p.name) + '</span><span class="yr-project-amounts">' + amounts + '</span></li>';
         });
         return card('target', title, pr + '</ul>');

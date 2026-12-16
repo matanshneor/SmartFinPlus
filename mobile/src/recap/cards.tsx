@@ -156,7 +156,7 @@ function NameAmount({ theme, name, note, amount, first, small, soft, parts }: {
           {parts.map((part) => (
             <View key={part.label} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <T weight="medium" style={{ fontSize: 12, color: theme.textSoft }}>{part.label}</T>
-              <T ltr weight="bold" style={{ fontSize: size, fontVariant: ['tabular-nums'], color: part.saved ? theme.goldText : theme.text }}>{part.amount}</T>
+              <T ltr weight="bold" style={{ fontSize: size, fontVariant: ['tabular-nums'], color: part.saved ? theme.goldText : part.good ? theme.income : theme.text }}>{part.amount}</T>
             </View>
           ))}
         </View>

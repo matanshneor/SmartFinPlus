@@ -57,7 +57,8 @@ def test_the_month_in_numbers(monkeypatch):
     assert d["biggest"] == [{"name": "דירה", "icon": "🏠", "day": 7, "total": 5000.0},
                             {"name": "שופרסל", "icon": "🛒", "day": 5, "total": 2000.0},
                             {"name": "סופר", "icon": "🛒", "day": 9, "total": 300.0}]
-    assert d["projects"] == [{"name": "חופשה", "icon": "🏖️", "spent": 3000.0, "saved": 0.0, "total": 3000.0}]
+    assert d["projects"] == [{"name": "חופשה", "icon": "🏖️", "spent": 3000.0, "saved": 0.0, "total": 3000.0,
+                              "income": 0.0, "kind": "expense", "cost": 3000.0}]
     assert d["compare"] is None                         # nothing in October
 
 
@@ -325,10 +326,12 @@ def test_the_years_rows_say_how_many_times_and_what_is_left():
     assert "if (c.more) list += '<li class=\"yr-rank-more\"><span>עוד ' + c.more.count + ' הוצאות</span><b>' + money(c.more.total) + '</b></li>';" in js
 
 
-def test_a_projects_amount_says_it_went_out_and_the_screen_closes_at_the_top_only():
+def test_a_projects_amount_says_what_it_is_and_the_screen_closes_at_the_top_only():
     js = (ROOT / "frontend/static/js/year-recap.js").read_text(encoding="utf-8")
-    assert "(p.spent ? '<b><small>יצאו</small> ' + money(p.spent) + '</b>' : '')" in js
-    assert "(p.saved ? '<b class=\"saved\"><small>נחסכו</small> ' + money(p.saved) + '</b>' : '')" in js
+    # One amount (Matan, 16.12): savings, or the cost after the project's income, or what it made
+    assert "'<b class=\"saved\"><small>נחסכו</small> ' + money(p.saved) + '</b>'" in js
+    assert "'<b class=\"gain\"><small>רווח</small> ' + money(-p.cost) + '</b>'" in js
+    assert "'<b><small>עלות</small> ' + money(p.cost) + '</b>'" in js
     assert "yr-done" not in js and "סגירה</button>" not in js
     assert "e.target.closest('#yrClose, [data-yr-close]')" in js       # the ✕ still closes
 
@@ -341,9 +344,21 @@ def test_a_savings_project_is_in_the_summary_too():
                               row("b", "savings", 500, "קרן"), row("a", "income", 9000, "חופשה"),
                               row("c", "expense", 100, "שיפוץ"), row("c", "savings", 50, "שיפוץ"),
                               row(None, "savings", 7000, "-")])
-    assert got == [{"name": "קרן", "icon": "🎯", "spent": 0.0, "saved": 2000.0, "total": 2000.0},      # biggest first
-                   {"name": "חופשה", "icon": "🎯", "spent": 400.0, "saved": 0.0, "total": 400.0},      # income isn't summed
-                   {"name": "שיפוץ", "icon": "🎯", "spent": 100.0, "saved": 50.0, "total": 100.0}]
+    # Biggest first, by what the summary shows: the cost, or for a savings project what was saved
+    assert [(p["name"], p["kind"], p["cost"], p["saved"]) for p in got] == [
+        ("חופשה", "expense", -8600.0, 0.0), ("קרן", "savings", 0.0, 2000.0), ("שיפוץ", "expense", 100.0, 50.0)]
+    # What the apps already installed read stays as it was: `total` is what went out
+    assert [(p["spent"], p["total"], p["income"]) for p in got] == [(400.0, 400.0, 9000.0), (0.0, 2000.0, 0.0), (100.0, 100.0, 0.0)]
+
+
+def test_a_projects_cost_is_after_its_income():
+    """Matan, 16.12: a project with income and expenses shows one amount, its cost after its income."""
+    def row(typ, amount):
+        return {"project_id": "p", "type": typ, "amount": amount, "projects": {"name": "חתונה", "icon": "💍"}}
+    got = db._recap_projects([row("expense", 50000), row("income", 38000), row("expense", 2000)])
+    assert got[0]["kind"] == "expense" and got[0]["cost"] == 14000.0
+    # Only income so far: it is in the summary, below zero
+    assert db._recap_projects([row("income", 500)])[0]["cost"] == -500.0
 
 
 def test_the_open_list_sits_on_the_cards_white():
