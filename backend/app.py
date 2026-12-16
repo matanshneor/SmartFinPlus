@@ -2453,6 +2453,12 @@ def dashboard():
     return _page("home")
 
 
+# What "שליחה מהירה בוואטסאפ" sends from the invite sheet on home (Matan,
+# 16.12): what it is and what to do, the code on its own line, no link.
+_INVITE_SHORT = ("הצטרפו לתקציב המשפחתי שלנו ב־SmartFin+ 💰\n"
+                 "נרשמים לאפליקציה ומזינים את קוד ההזמנה:\n{code}")
+
+
 def _home_view(user) -> dict:
     """Everything the home page shows for a user with a family, gathered once:
     read by the page built on the server and by `/api/screens/home`. A family
@@ -2558,8 +2564,15 @@ def _home_view(user) -> dict:
             except db.DataUnavailable:
                 family = None      # decoration: a failure doesn't break the home page
         if family and family.get("invite_code") and not _invite_expired(family):
-            invite_card = {"key": f"invite|{family_id}", "code": family["invite_code"],
+            days = _invite_days_left(family)
+            code = family["invite_code"]
+            invite_card = {"key": f"invite|{family_id}", "code": code,
                            "family_name": family.get("name") or "",
+                           # Under the code in the sheet that opens from the card
+                           "expiry": (None if days is None else "בתוקף פחות מיום" if days == 0
+                                      else f"בתוקף עוד {count_of(days, 'יום אחד', 'ימים')}"),
+                           # "שליחה מהירה בוואטסאפ" (Matan, 16.12): short, no link
+                           "message": _INVITE_SHORT.format(code=code),
                            "initial": user.get("avatar_initial") or (user.get("name") or " ")[0],
                            "color": _OWNER_HEX.get((member_colors or {}).get(user["id"]), _OWNER_HEX[0])}
 

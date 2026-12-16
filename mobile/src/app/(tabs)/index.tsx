@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, RefreshControl, ScrollView, Share, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AlertCard, InviteCard, InviteLine, JoinedNote, PinnedCard, RecapCard, UpcomingCard } from '../../home/cards';
+import { onInviteSent } from '../../home/inviteSent';
 import { WeekCard } from '../../home/WeekCard';
 import { tick } from '../../lib/haptics';
 import { alertsShown, announcement, inviteShown, balanceView, HOME_TEXT, joinedSince, shortKey, type Home, type Member } from '../../lib/home';
 import { linkTarget } from '../../lib/links';
 import { RECAP_TEXT } from '../../lib/recap';
 import { SEARCH_TEXT } from '../../lib/search';
-import { inviteMessage } from '../../lib/settings';
 import { dismiss, dismissed, knownMembers, loadPrefs, prefsKnown, prefsRevision, rememberMembers, subscribePrefs } from '../../lib/prefs';
 import { txFromHome } from '../../lib/tx';
 import { useScreen, useWarmTabs } from '../../lib/useScreen';
@@ -47,6 +47,8 @@ export default function HomeScreen() {
   const [joined, setJoined] = useState<Member | null>(null);
   // The invite line was tapped: the card again, until it is closed again
   const [inviteOpen, setInviteOpen] = useState(false);
+  // Copied or sent from the invite sheet: the card folds to its line
+  useEffect(() => onInviteSent(() => setInviteOpen(false)), []);
   const family = info?.family ?? '';
   const members = info ? info.members.map((member) => member.id).join(',') : '';
   useEffect(() => {
@@ -140,7 +142,7 @@ export default function HomeScreen() {
           {invite && inviteView === 'card' ? (
             <InviteCard
               theme={theme} invite={invite}
-              onSend={() => { tick(); Share.share({ message: inviteMessage(invite.code, invite.family_name) }).catch(() => undefined); }}
+              onSend={() => { tick(); router.push('/invite'); }}
               onClose={() => { dismiss(shortKey(invite.key)); setInviteOpen(false); }}
             />
           ) : null}

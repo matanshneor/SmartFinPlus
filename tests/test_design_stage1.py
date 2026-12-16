@@ -176,7 +176,7 @@ def test_all_transactions_moves_focus_in_and_back():
 
 def test_the_invite_sheet_takes_focus_and_lets_go_of_escape():
     js = _js("welcome-invite.js")
-    assert "sendBtn.focus(" in js
+    assert "copyBtn.focus(" in js
     assert "removeEventListener('keydown', onKey)" in js
 
 

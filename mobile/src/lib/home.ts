@@ -121,7 +121,16 @@ export type Home = {
   invite?: Invite | null;
 };
 
-export type Invite = { key: string; code: string; family_name: string; initial: string; color: string };
+export type Invite = {
+  key: string; code: string; family_name: string; initial: string; color: string;
+  /** "בתוקף עוד 5 ימים", under the code in the sheet. */
+  expiry?: string | null;
+  /** What "שליחה מהירה בוואטסאפ" sends: short, no link. */
+  message?: string;
+};
+
+/** "שליחה מהירה בוואטסאפ": WhatsApp, the app if it is there, with the message written in. */
+export const whatsAppLink = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
 
 /**
  * "Add a family member" (Matan, 16.12), for whoever is alone in the family:
@@ -157,6 +166,12 @@ export const HOME_TEXT = {
     later: 'לא עכשיו',
     alone: 'מנהלים תקציב ביחד?',
     line: 'הוספת בן משפחה',
+    sheetTitle: 'איך מצרפים בן משפחה?',
+    sheetText: 'שלחו את הקוד לבן המשפחה, ומיד אחרי שיירשם תנהלו את התקציב ביחד.',
+    codeLabel: 'קוד ההזמנה',
+    copy: 'העתקת הקוד',
+    copied: '✓ הקוד הועתק',
+    whatsapp: 'שליחה מהירה בוואטסאפ',
   },
   closeAlert: 'הבנתי — להסתיר עד סוף החודש',
   weekOlder: 'שבוע קודם',

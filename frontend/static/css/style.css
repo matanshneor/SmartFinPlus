@@ -5897,17 +5897,37 @@ body > .color-sheet { z-index: var(--z-picker); }
 .cat-month-desc { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat-month-amount { flex: none; color: var(--color-expense); font-weight: 600; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
 
-/* "How to add a family member" (Matan, 5.10): in the same bottom sheet as
-   picking a colour */
+/* "How to add a family member" (Matan, 16.12): opens from the invite card, in
+   the same bottom sheet as picking a colour. A title with ✕, one sentence,
+   the code large in a dashed gold box with "העתקת הקוד", and under it, small
+   and green, "שליחה מהירה בוואטסאפ" */
 .welcome-invite { z-index: var(--z-banner); }
-.welcome-steps {
-    margin: 0; padding-inline-start: 22px;
-    display: flex; flex-direction: column; gap: 8px;
-    font-size: var(--text-body); line-height: 1.5;
+.welcome-invite .color-sheet-card { padding-inline: 20px; gap: 14px; }
+.welcome-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.welcome-head .color-sheet-title { font-size: var(--text-lg); }
+.welcome-close {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
+    display: grid; place-items: center; background: var(--color-input); color: var(--color-text-soft);
 }
-.welcome-steps li::marker { color: var(--color-gold-text); font-weight: 700; }
-.welcome-code { font-weight: 700; letter-spacing: 0.08em; color: var(--color-text); }
-.welcome-invite .submit-btn { margin-top: 4px; }
+.welcome-close .home-x { width: 13px; height: 13px; }
+.welcome-text { margin: 0; font-size: var(--text-base); line-height: 1.45; color: var(--color-text-soft); }
+.welcome-code-box {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px;
+    border-radius: 16px; background: var(--color-gold-dim); border: 1px dashed var(--color-gold-border);
+}
+.welcome-code-label, .welcome-expiry { font-size: var(--text-sm); color: var(--color-text-muted); }
+.welcome-code { font-size: 1.75rem; font-weight: 700; letter-spacing: 6px; color: var(--color-gold-text); user-select: all; }
+.welcome-copy {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin: 6px 0 4px; padding: 0 14px;
+    border-radius: 999px; border: 1px solid var(--color-gold-border); background: var(--color-card);
+    color: var(--color-gold-text); font: inherit; font-size: var(--text-md); font-weight: 700; cursor: pointer;
+}
+.welcome-copy svg { width: 18px; height: 18px; }
+.welcome-whatsapp {
+    align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    color: #1FA855; font-size: var(--text-md); font-weight: 600; text-decoration: none;
+}
+.welcome-whatsapp svg { width: 17px; height: 17px; }
 
 /* ─── The projects page (Matan, 5.10) ────────────────────────────────────
    A box per project, in the language of the rest of the app: a white card with

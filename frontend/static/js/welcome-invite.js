@@ -1,55 +1,48 @@
-/* "How to add a family member": one sheet, on the first visit to home after
- * the onboarding wizard (Matan, 5.10). The server renders it only with
- * `?welcome=1` and only when there is nobody else in the family; here it opens,
- * sends the invite, and removes the parameter from the URL, so a refresh
- * doesn't open it again.
+/* "How to add a family member" (Matan, 16.12): the sheet that opens from the
+ * invite card on home (`home.js` fills it: code, how long it holds, the short
+ * message). "העתקת הקוד" copies the six characters only; "שליחה מהירה
+ * בוואטסאפ" opens WhatsApp with a short message and no link. Either one is
+ * the invite gone out: the sheet closes and `onDone` folds the card. ✕, a tap
+ * outside or Escape only close it.
  *
- * A function: the home page that loads its own data (`home.js`) builds the
- * sheet when its data says so, and opens it then. */
-window.sfWelcomeInvite = function (sheet) {
+ * (Before 16.12 this sheet opened by itself on the first visit after the
+ * onboarding wizard; the card on home took that over.) */
+window.sfWelcomeInvite = function (sheet, onDone) {
 
-    if (window.history.replaceState) {
+    if (window.history.replaceState && window.location.search.indexOf('welcome=') !== -1) {
         const url = new URL(window.location.href);
         url.searchParams.delete('welcome');
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
 
-    const sendBtn = document.getElementById('welcomeSendBtn');
     function onKey(e) { if (e.key === 'Escape') close(); }
     const close = function () {
         sheet.hidden = true;
         document.removeEventListener('keydown', onKey);
+        setTimeout(function () { sheet.remove(); }, 400);
     };
-    document.getElementById('welcomeCloseBtn').addEventListener('click', close);
+    const done = function () {
+        close();
+        if (onDone) onDone();
+    };
+    sheet.querySelector('#welcomeCloseBtn').addEventListener('click', close);
     sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
     document.addEventListener('keydown', onKey);
-    // Focus into the sheet: it opens by itself, over the page (design pass, 11.11)
-    requestAnimationFrame(function () { sendBtn.focus({ preventScroll: true }); });
 
-    sendBtn.addEventListener('click', function () {
-        const msg = window.sfInviteMessage(sheet.dataset.code, sheet.dataset.family);
-        // On a phone, the system share sheet (WhatsApp directly). On desktop, or
-        // if sharing failed, copy, as in settings.
-
-        if (navigator.share) {
-            navigator.share({ text: msg }).then(close).catch(function (err) {
-                if (err && err.name === 'AbortError') return;     // the share sheet was closed
-                copy(msg);
-            });
-            return;
-        }
-        copy(msg);
+    const copyBtn = sheet.querySelector('#welcomeCopyBtn');
+    const codeEl = sheet.querySelector('#welcomeCode');
+    copyBtn.addEventListener('click', function () {
+        window.copyToClipboard(sheet.dataset.code, codeEl).then(function (copied) {
+            if (!copied) return;              // a message was already shown, and the code is selected
+            copyBtn.lastElementChild.textContent = '✓ הקוד הועתק';
+            setTimeout(done, 900);
+        });
     });
 
-    function copy(msg) {
-        window.copyToClipboard(msg, document.getElementById('welcomeCode')).then(function (copied) {
-            if (!copied) return;              // a message was already shown, and the code is selected
-            sendBtn.textContent = '✓ ההזמנה הועתקה — הדביקו אותה בוואטסאפ';
-        });
-    }
+    const wa = sheet.querySelector('#welcomeWhatsApp');
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(sheet.dataset.message || '');
+    wa.addEventListener('click', function () { setTimeout(done, 300); });
 
+    // Focus into the sheet: it opens over the page
+    requestAnimationFrame(function () { copyBtn.focus({ preventScroll: true }); });
 };
-(function () {
-    const sheet = document.getElementById('welcomeInvite');
-    if (sheet) window.sfWelcomeInvite(sheet);
-})();

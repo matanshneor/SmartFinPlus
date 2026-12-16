@@ -164,25 +164,18 @@ function foldInvite(key) {
         localStorage.setItem(INVITE_GONE, JSON.stringify(list.slice(-40)));
     } catch (e) { /* no storage: folded for this visit only */ }
 }
-function sendInvite(invite, btn) {
-    const msg = window.sfInviteMessage(invite.code, invite.family_name);
-    // On a phone, the system share sheet (WhatsApp directly); on desktop, or if
-    // sharing failed, copy, as in settings
-    const copy = function () {
-        window.copyToClipboard(msg, btn).then(function (copied) {
-            if (!copied) return;
-            btn.textContent = '✓ ההזמנה הועתקה';
-            setTimeout(function () { btn.textContent = 'הזמנת בן משפחה'; }, 2500);
-        });
-    };
-    if (navigator.share) {
-        navigator.share({ text: msg }).catch(function (err) {
-            if (err && err.name === 'AbortError') return;     // the share sheet was closed
-            copy();
-        });
-        return;
-    }
-    copy();
+/* "הזמנת בן משפחה": the sheet that explains, with the code to copy and a
+ * quick WhatsApp message (`welcome-invite.js`). Sent or copied, `onDone`. */
+function openInviteSheet(invite, onDone) {
+    if (byId('welcomeInvite') || !window.sfWelcomeInvite) return;
+    const sheet = clone('tplWelcomeInvite').firstElementChild;
+    sheet.dataset.code = invite.code;
+    sheet.dataset.message = invite.message || '';
+    sheet.querySelector('#welcomeCode').textContent = invite.code;
+    const expiry = sheet.querySelector('#welcomeExpiry');
+    if (invite.expiry) expiry.textContent = invite.expiry; else expiry.remove();
+    (byId('sfPageExtras') || document.body).appendChild(sheet);
+    window.sfWelcomeInvite(sheet, onDone);
 }
 function drawInvite(invite) {
     const box = byId('homeInvite');
@@ -203,14 +196,15 @@ function drawInvite(invite) {
         const me = slot(node, 'initial');
         me.textContent = invite.initial;
         me.style.background = invite.color;
-        const send = card.querySelector('.invite-card-send');
-        send.addEventListener('click', function () { sendInvite(invite, send); });
         const close = function () {
             foldInvite(invite.key);
             folded = true;
             inviteOpen = false;
             draw(true);
         };
+        const send = card.querySelector('.invite-card-send');
+        // Sent or copied: the invite went out, the card folds to its line
+        send.addEventListener('click', function () { openInviteSheet(invite, close); });
         card.querySelector('.invite-card-close').addEventListener('click', close);
         card.querySelector('.invite-card-later').addEventListener('click', close);
         box.appendChild(node);
@@ -324,7 +318,6 @@ function fill(view) {
 /* Once per document, as the server-built page did as its scripts loaded:
  * "what's new", "a family member joined" and, after the onboarding wizard,
  * "how to add a family member" */
-let welcomed = false;
 function onceAPage(holder, view) {
     const info = byId('sfHomeInfo');
     if (info && info.dataset.pending && window.sfWhatsNew) {
@@ -339,15 +332,8 @@ function onceAPage(holder, view) {
     if (holder.dataset.viewUrl.indexOf('welcome=') !== -1) {
         holder.dataset.viewUrl = holder.dataset.viewUrl.replace(/[?&]welcome=1/, '');
     }
-    if (view.welcome && !welcomed && !byId('welcomeInvite') && window.sfWelcomeInvite) {
-        welcomed = true;
-        const sheet = clone('tplWelcomeInvite').firstElementChild;
-        sheet.dataset.code = view.welcome.code;
-        sheet.dataset.family = view.welcome.family_name;
-        sheet.querySelector('#welcomeCode').textContent = view.welcome.code;
-        (byId('sfPageExtras') || document.body).appendChild(sheet);
-        window.sfWelcomeInvite(sheet);
-    }
+    // (`view.welcome`, the sheet on the first visit after the wizard: the invite
+    // card on home does this since 16.12, and opens the sheet itself)
     // "New: phone notifications" (`js/push.js`), after the page's own sheets.
     // That file loads after this one, and the data can be here first: then it
     // finds `sfHomeShown` and announces by itself.

@@ -58,6 +58,10 @@ def test_alone_in_the_family_home_gets_the_invite_with_the_code(invite):
     assert card["family_name"] == "משפחת שניאור"
     assert card["key"] == f"invite|{_FAM}"
     assert card["initial"] and card["color"].startswith("#")
+    assert card["expiry"].startswith("בתוקף עוד")
+    # The quick WhatsApp message: short, the code on its own line, no link
+    assert card["message"].endswith("\nK4F2QX")
+    assert "http" not in card["message"] and "SmartFin+" in card["message"]
 
 
 def test_not_once_someone_has_joined(invite):
@@ -86,5 +90,5 @@ def test_the_page_draws_the_card_and_folds_it_to_a_line():
     # closed: remembered on this device; the line opens the card again
     assert "foldInvite(invite.key)" in _JS
     assert "inviteOpen = true" in _JS
-    # sent the same way as everywhere else
-    assert "window.sfInviteMessage(invite.code, invite.family_name)" in _JS
+    # "הזמנת בן משפחה" opens the sheet; sent or copied, the card folds
+    assert "openInviteSheet(invite, close)" in _JS

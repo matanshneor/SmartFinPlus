@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import {
   alertsShown, announcement, balanceView, DISMISSED_MAX, isDismissed, joinedSince, joinedText, openDay, pinnedLine,
-  inviteShown, recapLines, shortKey, weekPath, withDismissed, type Home, type Week, type WeekDay,
+  HOME_TEXT, inviteShown, whatsAppLink, recapLines, shortKey, weekPath, withDismissed, type Home, type Week, type WeekDay,
 } from './home.ts';
 
 const said = (pieces: { text: string }[]) => pieces.map((piece) => piece.text).join('');
@@ -184,4 +184,13 @@ test('alone in the family: the invite card, then its line once closed, the card 
   assert.equal(inviteShown(invite, gone, true), 'card');
   assert.equal(inviteShown(null, [], false), null, 'not alone: nothing');
   assert.equal(inviteShown(undefined, [], false), null, 'an older server: nothing');
+});
+
+test('quick WhatsApp send: the message written in, no link of ours', () => {
+  const message = 'הצטרפו לתקציב המשפחתי שלנו ב־SmartFin+ 💰\nנרשמים לאפליקציה ומזינים את קוד ההזמנה:\nK7M2QX';
+  const url = whatsAppLink(message);
+  assert.ok(url.startsWith('https://wa.me/?text='));
+  assert.equal(decodeURIComponent(url.slice('https://wa.me/?text='.length)), message);
+  assert.equal(HOME_TEXT.invite.sheetText, 'שלחו את הקוד לבן המשפחה, ומיד אחרי שיירשם תנהלו את התקציב ביחד.');
+  assert.equal(HOME_TEXT.invite.copy, 'העתקת הקוד');
 });
