@@ -100,7 +100,7 @@ test('the wording Matan approved, screen by screen (6.12.2026)', () => {
   assert.deepEqual([O.readyTitle, O.enter], ['הכל מוכן! מנהלים תקציב ביחד?', 'בואו נתחיל']);
   // Wording 3 (Matan, 16.12): the join choice by its own name
   assert.equal(`${O.readyBefore}"${O.joinTitle}"${O.readyAfter}`,
-    'שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר "הצטרפות למשפחה קיימת" ומזין אותו, ומשם מנהלים את התקציב ביחד.');
+    'שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר "הצטרפות למשפחה קיימת" ומזין אותו, ומתחילים לנהל את התקציב ביחד.');
   // no example inside a field, and nothing left of the step that asked whose is whose
   assert.ok(!Object.keys(O).some((k) => /placeholder|track|legend|tagline/i.test(k)));
 });

@@ -65,7 +65,7 @@ export const ONBOARDING_TEXT = {
   readyTitle: 'הכל מוכן! מנהלים תקציב ביחד?',
   // Around the join choice's own name, in bold (Matan, 16.12, wording 3)
   readyBefore: 'שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר ',
-  readyAfter: ' ומזין אותו, ומשם מנהלים את התקציב ביחד.',
+  readyAfter: ' ומזין אותו, ומתחילים לנהל את התקציב ביחד.',
   enter: 'בואו נתחיל',
   signOut: 'התנתקות',
   loadFailed: 'לא הצלחנו לטעון — נסו לרענן',

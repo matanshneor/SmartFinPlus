@@ -68,7 +68,8 @@ def test_right_after_opening_a_family_the_home_page_explains_how_to_add_someone(
     assert "איך מצרפים בן משפחה?" in _PAGE
     assert "js/welcome-invite.js" in _PAGE
     # One sentence, the code to copy, a quick WhatsApp message
-    assert "שלחו את הקוד לבן המשפחה, ומיד אחרי שיירשם תנהלו את התקציב ביחד." in _PAGE
+    assert ('<p class="welcome-text">שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר <b>"הצטרפות למשפחה קיימת"</b> '
+            'ומזין אותו, ומתחילים לנהל את התקציב ביחד.</p>') in _PAGE
     assert '<span>העתקת הקוד</span>' in _PAGE and "שליחה מהירה בוואטסאפ</a>" in _PAGE
     assert "sheet.dataset.code = invite.code;" in _JS
     assert "sheet.dataset.message = invite.message || '';" in _JS

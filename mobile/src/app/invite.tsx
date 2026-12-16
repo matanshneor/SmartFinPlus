@@ -13,6 +13,7 @@ import { InviteCode } from '../home/InviteCode';
 import { inviteSent } from '../home/inviteSent';
 import { screens } from '../lib/cache';
 import { HOME_TEXT, shortKey, type Home } from '../lib/home';
+import { ONBOARDING_TEXT as O } from '../lib/onboarding';
 import { dismiss } from '../lib/prefs';
 import { useTheme } from '../theme';
 import { Sheet } from '../ui/overlays';
@@ -49,7 +50,12 @@ export default function InviteScreen() {
 
   return (
     <Sheet visible={visible} onClose={close} onGone={leave} title={text.sheetTitle}>
-      <T style={{ fontSize: 16, lineHeight: 23, color: theme.textSoft }}>{text.sheetText}</T>
+      {/* The signup step's own sentence (Matan, 16.12): the join choice by its name */}
+      <T style={{ fontSize: 16, lineHeight: 23, color: theme.textSoft }}>
+        {O.readyBefore}
+        <T weight="bold" style={{ color: theme.text }}>{`"${O.joinTitle}"`}</T>
+        {O.readyAfter}
+      </T>
       <InviteCode
         theme={theme} code={invite.code} expiry={invite.expiry} message={invite.message}
         // "✓ הקוד הועתק" a moment, then closed

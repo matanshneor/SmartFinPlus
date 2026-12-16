@@ -7939,3 +7939,4 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 #stepInvite .welcome-whatsapp { display: flex; justify-content: center; margin-bottom: 14px; }
 #stepInvite .welcome-whatsapp[hidden] { display: none; }
 #stepInvite .onboarding-sub b { font-weight: 700; color: var(--color-text); }
+.welcome-text b { font-weight: 700; color: var(--color-text); }

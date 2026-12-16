@@ -191,6 +191,5 @@ test('quick WhatsApp send: the message written in, no link of ours', () => {
   const url = whatsAppLink(message);
   assert.ok(url.startsWith('https://wa.me/?text='));
   assert.equal(decodeURIComponent(url.slice('https://wa.me/?text='.length)), message);
-  assert.equal(HOME_TEXT.invite.sheetText, 'שלחו את הקוד לבן המשפחה, ומיד אחרי שיירשם תנהלו את התקציב ביחד.');
   assert.equal(HOME_TEXT.invite.copy, 'העתקת הקוד');
 });

@@ -176,7 +176,7 @@ def test_the_last_screen_is_the_code_and_the_way_in():
     the code to copy (only the code), its expiry, a quick WhatsApp send."""
     sec = _section("stepInvite")
     assert ('<p class="onboarding-sub">שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר '
-            '<b>"הצטרפות למשפחה קיימת"</b> ומזין אותו, ומשם מנהלים את התקציב ביחד.</p>') in sec
+            '<b>"הצטרפות למשפחה קיימת"</b> ומזין אותו, ומתחילים לנהל את התקציב ביחד.</p>') in sec
     assert '<span class="onboarding-choice-title">הצטרפות למשפחה קיימת</span>' in _read("frontend/templates/onboarding.html")
     assert re.search(r'id="copyInviteBtn">.*<span>העתקת הקוד</span></button>', sec)
     assert 'id="onboardingInviteExpiry"' in sec and "שליחה מהירה בוואטסאפ</a>" in sec
