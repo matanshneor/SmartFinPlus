@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import {
   alertsShown, announcement, balanceView, DISMISSED_MAX, isDismissed, joinedSince, joinedText, openDay, pinnedLine,
-  recapLines, shortKey, weekPath, withDismissed, type Home, type Week, type WeekDay,
+  HOME_TEXT, inviteShown, whatsAppLink, recapLines, shortKey, weekPath, withDismissed, type Home, type Week, type WeekDay,
 } from './home.ts';
 
 const said = (pieces: { text: string }[]) => pieces.map((piece) => piece.text).join('');
@@ -173,4 +173,23 @@ test('with no income yet there is no bar, and the title is the one the server se
 test('an older server that sends only the widths still gets shares in the words', () => {
   const view = balanceView({ ...BALANCE, bar: { ...BALANCE.bar!, spent: undefined, saved: undefined } });
   assert.deepEqual(view.parts!.map((part) => part.text), ['הוצאות 58%', 'חיסכון 11%', 'נשאר 31%']);
+});
+
+test('alone in the family: the invite card, then its line once closed, the card again when the line is tapped', () => {
+  const invite = { key: 'invite|f1', code: 'K7M2QX', family_name: 'כהן', initial: 'מ', color: '#2E67A8' };
+  assert.equal(inviteShown(invite, null, false), null, 'until what was closed is known: nothing');
+  assert.equal(inviteShown(invite, [], false), 'card');
+  const gone = [shortKey('invite|f1')];
+  assert.equal(inviteShown(invite, gone, false), 'line');
+  assert.equal(inviteShown(invite, gone, true), 'card');
+  assert.equal(inviteShown(null, [], false), null, 'not alone: nothing');
+  assert.equal(inviteShown(undefined, [], false), null, 'an older server: nothing');
+});
+
+test('quick WhatsApp send: the message written in, no link of ours', () => {
+  const message = 'הצטרפו לתקציב המשפחתי שלנו ב־SmartFin+ 💰\nנרשמים לאפליקציה ומזינים את קוד ההזמנה:\nK7M2QX';
+  const url = whatsAppLink(message);
+  assert.ok(url.startsWith('https://wa.me/?text='));
+  assert.equal(decodeURIComponent(url.slice('https://wa.me/?text='.length)), message);
+  assert.equal(HOME_TEXT.invite.copy, 'העתקת הקוד');
 });

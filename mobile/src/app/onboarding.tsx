@@ -14,7 +14,7 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Polyline } from 'react-native-svg';
 
@@ -23,12 +23,14 @@ import { useAuth } from '../lib/auth';
 import { screens } from '../lib/cache';
 import { tick } from '../lib/haptics';
 import { useInvite } from '../lib/invite';
+import { InviteCode } from '../home/InviteCode';
+import { shortKey } from '../lib/home';
+import { dismiss, loadPrefs } from '../lib/prefs';
 import { ICON_GROUPS, suggestIcon } from '../lib/icons';
 import {
   addChip, backFrom, canSignOut, codeReady, completeBody, countText, DEFAULT_ICON, firstChips, ONBOARDING_TEXT as O,
   previewText, stepNumber, toggleChip, waitingText, type Chip, type OnboardingView, type Step,
 } from '../lib/onboarding';
-import { inviteMessage } from '../lib/settings';
 import type { Kind } from '../lib/tx';
 import { useScreen } from '../lib/useScreen';
 import { font, useTheme, type Theme } from '../theme';
@@ -37,6 +39,12 @@ import { ErrorState, hebrewField } from '../ui/kit';
 import { Sheet } from '../ui/overlays';
 import { T } from '../ui/T';
 import { Mark } from '../ui/Top';
+
+/** Copied or sent on the last step: home starts with its invite folded to the line. */
+function inviteGone(key?: string) {
+  // After what the phone remembers was read, so as not to write over it
+  if (key) loadPrefs().then(() => dismiss(shortKey(key))).catch(() => undefined);
+}
 
 const KINDS: Kind[] = ['expense', 'income', 'savings'];
 /** The icons the settings offer, in one grid, after "none yet". */
@@ -327,16 +335,15 @@ export default function Onboarding() {
                 {shown === 'invite' ? (
                   <>
                     <Title>{O.readyTitle}</Title>
-                    <Sub theme={theme}>{O.readySub}</Sub>
-                    <View style={{ alignItems: 'center', gap: 12, padding: 18, borderRadius: 16, backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border }}>
-                      <T weight="bold" selectable style={{ fontSize: 26, letterSpacing: 5, writingDirection: 'ltr' }}>{data.invite_code}</T>
-                      <Pressable
-                        accessibilityRole="button"
-                        onPress={() => { tick(); Share.share({ message: inviteMessage(data.invite_code, familyName.trim()) }).catch(() => undefined); }}
-                        style={({ pressed }) => ({ minHeight: 38, paddingHorizontal: 18, borderRadius: 11, justifyContent: 'center', backgroundColor: theme.field, opacity: pressed ? 0.6 : 1 })}>
-                        <T weight="semibold" style={{ fontSize: 14 }}>{O.share}</T>
-                      </Pressable>
-                    </View>
+                    <Sub theme={theme}>
+                      {O.readyBefore}
+                      <T weight="bold" style={{ color: theme.text }}>{`"${O.joinTitle}"`}</T>
+                      {O.readyAfter}
+                    </Sub>
+                    <InviteCode
+                      theme={theme} code={data.invite_code} expiry={data.invite_expiry} message={data.invite_message}
+                      onCopied={() => inviteGone(data.invite_key)} onSent={() => inviteGone(data.invite_key)}
+                    />
                     <Main theme={theme} label={O.enter} onPress={() => { tick(); home(); }} />
                   </>
                 ) : null}

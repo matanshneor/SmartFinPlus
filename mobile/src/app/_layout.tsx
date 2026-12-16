@@ -95,6 +95,11 @@ function Screens({ fontsReady }: { fontsReady: boolean }) {
             name="member-color"
             options={{ presentation: 'transparentModal', animation: 'none', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }}
           />
+          {/* "איך מצרפים בן משפחה?", over home's invite card */}
+          <Stack.Screen
+            name="invite"
+            options={{ presentation: 'transparentModal', animation: 'none', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }}
+          />
           {/* A category's name and icon, over the settings' categories */}
           <Stack.Screen
             name="category-edit"

@@ -17,6 +17,12 @@ export type OnboardingView = {
   waiting_for: string | null;
   family_name: string;
   invite_code: string;
+  /** "בתוקף עוד 7 ימים", under the code on the last step. */
+  invite_expiry?: string | null;
+  /** "שליחה מהירה בוואטסאפ": short, no link. */
+  invite_message?: string;
+  /** Home's invite key: copied or sent here, home starts with the line. */
+  invite_key?: string;
   /** The starter set, all of it chosen at first. */
   default_categories: StarterCategory[];
 };
@@ -56,10 +62,11 @@ export const ONBOARDING_TEXT = {
   needCategory: 'נא לבחור לפחות קטגוריה אחת',
   finish: 'סיום',
   saveFailed: 'שמירת הקטגוריות נכשלה — נסו שוב',
-  readyTitle: 'הכל מוכן',
-  readySub: 'הזמינו את בני המשפחה עם הקוד הזה',
-  share: 'שליחה',
-  enter: 'כניסה',
+  readyTitle: 'הכל מוכן! מנהלים תקציב ביחד?',
+  // Around the join choice's own name, in bold (Matan, 16.12, wording 3)
+  readyBefore: 'שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר ',
+  readyAfter: ' ומזין אותו, ומתחילים לנהל את התקציב ביחד.',
+  enter: 'בואו נתחיל',
   signOut: 'התנתקות',
   loadFailed: 'לא הצלחנו לטעון — נסו לרענן',
 };

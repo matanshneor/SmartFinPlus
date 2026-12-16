@@ -117,7 +117,32 @@ export type Home = {
     owner?: Owner | null;
   }[] | null;
   info: { new_family: boolean; me: string; family: string; members: Member[] };
+  /** Alone in the family: the card that invites someone (servers before 16.12 don't send it). */
+  invite?: Invite | null;
 };
+
+export type Invite = {
+  key: string; code: string; family_name: string; initial: string; color: string;
+  /** "בתוקף עוד 5 ימים", under the code in the sheet. */
+  expiry?: string | null;
+  /** What "שליחה מהירה בוואטסאפ" sends: short, no link. */
+  message?: string;
+};
+
+/** "שליחה מהירה בוואטסאפ": WhatsApp, the app if it is there, with the message written in. */
+export const whatsAppLink = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+/**
+ * "Add a family member" (Matan, 16.12), for whoever is alone in the family:
+ * the card from the first visit; closed on this phone, one line in its place;
+ * the line tapped, the card again until it is closed again. Nothing until
+ * what was closed is known, so a closed card doesn't flash.
+ */
+export function inviteShown(invite: Invite | null | undefined, gone: string[] | null, reopened: boolean): 'card' | 'line' | null {
+  if (!invite || gone === null) return null;
+  if (reopened) return 'card';
+  return isDismissed(gone, invite.key) ? 'line' : 'card';
+}
 
 export const HOME_TEXT = {
   start: {
@@ -134,6 +159,19 @@ export const HOME_TEXT = {
   noRecentSub: 'לחצו על + להוספת העסקה הראשונה',
   upcoming: 'צפוי השבוע',
   close: 'סגירה',
+  invite: {
+    title: 'מנהלים תקציב ביחד?',
+    text: 'הזמינו את בני המשפחה, ותוכלו לעקוב אחרי התקציב ולנהל אותו יחד.',
+    send: 'הזמנת בן משפחה',
+    later: 'לא עכשיו',
+    alone: 'מנהלים תקציב ביחד?',
+    line: 'הוספת בן משפחה',
+    sheetTitle: 'איך מצרפים בן משפחה?',
+    codeLabel: 'קוד ההזמנה',
+    copy: 'העתקת הקוד',
+    copied: '✓ הקוד הועתק',
+    whatsapp: 'שליחה מהירה בוואטסאפ',
+  },
   closeAlert: 'הבנתי — להסתיר עד סוף החודש',
   weekOlder: 'שבוע קודם',
   weekNewer: 'שבוע הבא',

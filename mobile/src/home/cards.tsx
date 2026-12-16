@@ -9,9 +9,9 @@ import { type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Line, Polyline } from 'react-native-svg';
 
-import { HOME_TEXT, joinedText, pinnedLine, recapLines, type Home, type Member, type Piece, type Pinned, type Recap, type UpcomingPart } from '../lib/home';
+import { HOME_TEXT, type Invite, joinedText, pinnedLine, recapLines, type Home, type Member, type Piece, type Pinned, type Recap, type UpcomingPart } from '../lib/home';
 import { type Theme } from '../theme';
-import { card } from '../ui/kit';
+import { card, Onward } from '../ui/kit';
 import { T } from '../ui/T';
 
 /** The ✕ at the end of a note: a finger's room around a small mark. */
@@ -112,6 +112,56 @@ export function RecapCard({ theme, recap, onClose, children }: {
       ))}
       {children}
     </View>
+  );
+}
+
+/** Alone in the family (Matan, 16.12): my initial beside an empty circle, why, "הזמנת בן משפחה" and "לא עכשיו". */
+export function InviteCard({ theme, invite, onSend, onClose }: {
+  theme: Theme; invite: Invite; onSend: () => void; onClose: () => void;
+}) {
+  const text = HOME_TEXT.invite;
+  return (
+    <View style={[card(theme), { alignItems: 'center', paddingTop: 20, paddingBottom: 16, paddingHorizontal: 18 }]}>
+      <View style={{ position: 'absolute', top: 10, end: 10 }}>
+        <Close color={theme.textMuted} label={text.later} onPress={onClose} />
+      </View>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', marginBottom: 10 }}>
+        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: invite.color, borderWidth: 3, borderColor: theme.card }}>
+          <T weight="bold" style={{ color: '#FFFFFF', fontSize: 18 }}>{invite.initial}</T>
+        </View>
+        <View style={{ width: 44, height: 44, borderRadius: 22, marginStart: -10, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.goldDim, borderWidth: 2, borderStyle: 'dashed', borderColor: theme.gold }}>
+          <T weight="bold" style={{ color: theme.goldText, fontSize: 24 }}>+</T>
+        </View>
+      </View>
+      <T weight="bold" center accessibilityRole="header" style={{ fontSize: 20, marginBottom: 6 }}>{text.title}</T>
+      <T center style={{ fontSize: 14, lineHeight: 20, color: theme.textSoft, marginBottom: 14 }}>{text.text}</T>
+      <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
+        <Pressable
+          accessibilityRole="button" onPress={onSend}
+          style={({ pressed }) => ({ flex: 1, minHeight: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.submit, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          <T weight="bold" style={{ color: theme.submitText }}>{text.send}</T>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button" onPress={onClose}
+          style={({ pressed }) => ({ minHeight: 44, paddingHorizontal: 16, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.field, transform: [{ scale: pressed ? 0.97 : 1 }] })}>
+          <T weight="semibold" style={{ color: theme.textSoft }}>{text.later}</T>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/** The invite card once closed: one quiet line that opens it again. */
+export function InviteLine({ theme, onOpen }: { theme: Theme; onOpen: () => void }) {
+  const text = HOME_TEXT.invite;
+  return (
+    <Pressable
+      accessibilityRole="button" accessibilityLabel={text.line} onPress={onOpen}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 44, opacity: pressed ? 0.55 : 1 })}>
+      <T style={{ fontSize: 13, color: theme.textMuted }}>{text.alone}</T>
+      <T weight="semibold" style={{ fontSize: 13, color: theme.goldText }}>{text.line}</T>
+      <Onward color={theme.goldText} size={12} />
+    </Pressable>
   );
 }
 

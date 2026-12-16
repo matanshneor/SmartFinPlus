@@ -148,6 +148,72 @@ function announcements(view) {
     return out;
 }
 
+/* Alone in the family (Matan, 16.12): a card that invites someone, from the
+ * first visit. "לא עכשיו" or ✕ folds it to one line, remembered on this device
+ * (the closed notes' list, `core.js`); tapping the line opens the card again
+ * for this visit. Someone joining: the server sends no `invite`, and both go. */
+const INVITE_GONE = 'sf_dismissed_alerts';
+let inviteOpen = false;     // the line was tapped: the card, until the next close
+function inviteFolded(key) {
+    try { return JSON.parse(localStorage.getItem(INVITE_GONE) || '[]').indexOf(key) !== -1; } catch (e) { return false; }
+}
+function foldInvite(key) {
+    try {
+        const list = JSON.parse(localStorage.getItem(INVITE_GONE) || '[]');
+        if (list.indexOf(key) === -1) list.push(key);
+        localStorage.setItem(INVITE_GONE, JSON.stringify(list.slice(-40)));
+    } catch (e) { /* no storage: folded for this visit only */ }
+}
+/* "הזמנת בן משפחה": the sheet that explains, with the code to copy and a
+ * quick WhatsApp message (`welcome-invite.js`). Sent or copied, `onDone`. */
+function openInviteSheet(invite, onDone) {
+    if (byId('welcomeInvite') || !window.sfWelcomeInvite) return;
+    const sheet = clone('tplWelcomeInvite').firstElementChild;
+    sheet.dataset.code = invite.code;
+    sheet.dataset.message = invite.message || '';
+    sheet.querySelector('#welcomeCode').textContent = invite.code;
+    const expiry = sheet.querySelector('#welcomeExpiry');
+    if (invite.expiry) expiry.textContent = invite.expiry; else expiry.remove();
+    (byId('sfPageExtras') || document.body).appendChild(sheet);
+    window.sfWelcomeInvite(sheet, onDone);
+}
+function drawInvite(invite) {
+    const box = byId('homeInvite');
+    box.replaceChildren();
+    if (!invite) return;
+    let folded = inviteFolded(invite.key);
+    let wasFolded = folded;
+    function draw(focus) {
+        box.replaceChildren();
+        if (folded && !inviteOpen) {
+            const line = clone('tplInviteLine').firstElementChild;
+            line.addEventListener('click', function () { inviteOpen = true; draw(true); });
+            box.appendChild(line);
+            if (focus) line.focus({ preventScroll: true });
+            return;
+        }
+        const node = clone('tplInviteCard'), card = node.firstElementChild;
+        const me = slot(node, 'initial');
+        me.textContent = invite.initial;
+        me.style.background = invite.color;
+        const close = function () {
+            foldInvite(invite.key);
+            folded = true;
+            inviteOpen = false;
+            draw(true);
+        };
+        const send = card.querySelector('.invite-card-send');
+        // Sent or copied: the invite went out, the card folds to its line
+        send.addEventListener('click', function () { openInviteSheet(invite, close); });
+        card.querySelector('.invite-card-close').addEventListener('click', close);
+        card.querySelector('.invite-card-later').addEventListener('click', close);
+        box.appendChild(node);
+        if (focus && wasFolded) send.focus({ preventScroll: true });
+        wasFolded = folded;
+    }
+    draw(false);
+}
+
 function pinnedCard(p) {
     const node = clone('tplPinned');
     slot(node, 'icon').textContent = p.icon;
@@ -228,6 +294,7 @@ function fill(view) {
     cards.hidden = !view.cards;
     if (view.cards) ['income', 'expense', 'savings'].forEach(function (k) { slot(cards, k).textContent = view.cards[k]; });
 
+    drawInvite(view.invite);
     const ann = byId('homeAnnouncements');
     ann.replaceChildren.apply(ann, announcements(view));
     const pinned = byId('homePinned');
@@ -251,7 +318,6 @@ function fill(view) {
 /* Once per document, as the server-built page did as its scripts loaded:
  * "what's new", "a family member joined" and, after the onboarding wizard,
  * "how to add a family member" */
-let welcomed = false;
 function onceAPage(holder, view) {
     const info = byId('sfHomeInfo');
     if (info && info.dataset.pending && window.sfWhatsNew) {
@@ -266,15 +332,8 @@ function onceAPage(holder, view) {
     if (holder.dataset.viewUrl.indexOf('welcome=') !== -1) {
         holder.dataset.viewUrl = holder.dataset.viewUrl.replace(/[?&]welcome=1/, '');
     }
-    if (view.welcome && !welcomed && !byId('welcomeInvite') && window.sfWelcomeInvite) {
-        welcomed = true;
-        const sheet = clone('tplWelcomeInvite').firstElementChild;
-        sheet.dataset.code = view.welcome.code;
-        sheet.dataset.family = view.welcome.family_name;
-        sheet.querySelector('#welcomeCode').textContent = view.welcome.code;
-        (byId('sfPageExtras') || document.body).appendChild(sheet);
-        window.sfWelcomeInvite(sheet);
-    }
+    // (`view.welcome`, the sheet on the first visit after the wizard: the invite
+    // card on home does this since 16.12, and opens the sheet itself)
     // "New: phone notifications" (`js/push.js`), after the page's own sheets.
     // That file loads after this one, and the data can be here first: then it
     // finds `sfHomeShown` and announces by itself.

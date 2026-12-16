@@ -1,9 +1,9 @@
-""""איך מצרפים בן משפחה" (Matan, 5.10).
+""""איך מצרפים בן משפחה" (Matan, 5.10; 16.12).
 
-When a family is opened, the first visit to the home page explains how to add a
-family member, with a button that sends the invite. Once: only when arriving from
-the opening wizard (?welcome=1), and only when there is no one else in the family
-yet.
+The sheet that explains how to add a family member. Until 16.12 it opened by
+itself on the first visit after the opening wizard (?welcome=1); since then it
+opens from the invite card on home ("הזמנת בן משפחה", `test_invite_card.py`).
+The API still sends `welcome` on that first visit, for apps that read it.
 """
 import re
 from pathlib import Path
@@ -66,10 +66,13 @@ def test_right_after_opening_a_family_the_home_page_explains_how_to_add_someone(
 
     assert 'id="welcomeInvite"' in _PAGE
     assert "איך מצרפים בן משפחה?" in _PAGE
-    assert "sheet.dataset.code = view.welcome.code;" in _JS
-    assert "sheet.dataset.family = view.welcome.family_name;" in _JS
-    assert ">שליחת הזמנה</button>" in _PAGE
     assert "js/welcome-invite.js" in _PAGE
+    # One sentence, the code to copy, a quick WhatsApp message
+    assert ('<p class="welcome-text">שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר <b>"הצטרפות למשפחה קיימת"</b> '
+            'ומזין אותו, ומתחילים לנהל את התקציב ביחד.</p>') in _PAGE
+    assert '<span>העתקת הקוד</span>' in _PAGE and "שליחה מהירה בוואטסאפ</a>" in _PAGE
+    assert "sheet.dataset.code = invite.code;" in _JS
+    assert "sheet.dataset.message = invite.message || '';" in _JS
 
 
 def test_not_on_an_ordinary_visit(home):
@@ -94,4 +97,6 @@ def test_the_wizard_lands_on_it_and_a_refresh_does_not_bring_it_back():
     assert "window.location.href = '/?welcome=1';" in wizard
     js = (_ROOT / "frontend/static/js/welcome-invite.js").read_text(encoding="utf-8")
     assert "url.searchParams.delete('welcome');" in js
-    assert "window.sfInviteMessage(sheet.dataset.code, sheet.dataset.family)" in js
+    # Copy: the six characters only; WhatsApp: the short message, no link
+    assert "window.copyToClipboard(sheet.dataset.code, codeEl)" in js
+    assert "'https://wa.me/?text=' + encodeURIComponent(sheet.dataset.message || '')" in js

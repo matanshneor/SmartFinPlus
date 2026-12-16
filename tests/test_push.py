@@ -334,7 +334,9 @@ def test_the_home_page_announces_after_its_own_sheets():
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
     home = (root / "frontend/static/js/home.js").read_text(encoding="utf-8")
-    assert home.index("window.sfWelcomeInvite(sheet);") < home.index("window.sfPush.announce(")
+    # Since 16.12 no sheet of home's opens by itself (the invite sheet opens
+    # from the invite card), so nothing to wait for
+    assert "view.welcome && " not in home
     assert "window.sfHomeShown = { newFamily: !!view.info.new_family };" in home
     js = (root / "frontend/static/js/push.js").read_text(encoding="utf-8")
     assert "if (window.sfHomeShown) api.announce(window.sfHomeShown.newFamily);" in js

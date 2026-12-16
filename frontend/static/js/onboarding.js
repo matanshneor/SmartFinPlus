@@ -6,6 +6,8 @@ window.escapeHtml = window.escapeHtml || function (s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 };
 (function () {
+    // The family's invite key, from the page's data (`inviteSent` below)
+    let inviteKey = '';
     const errorBox = document.getElementById('onboardingError');
     // Two steps to a new family: its name, then its categories
     const STEPS    = [1, 2];
@@ -74,6 +76,13 @@ window.escapeHtml = window.escapeHtml || function (s) {
                 name.value = name.defaultValue = d.family_name || '';
             }
             document.getElementById('onboardingInviteCode').textContent = d.invite_code || '';
+            document.getElementById('onboardingInviteExpiry').textContent = d.invite_expiry || '';
+            inviteKey = d.invite_key || '';
+            const wa = document.getElementById('onboardingWhatsApp');
+            if (d.invite_message) {
+                wa.href = 'https://wa.me/?text=' + encodeURIComponent(d.invite_message);
+                wa.hidden = false;
+            }
         })
         .catch(function () {
             if (errorBox) errorBox.textContent = window.sfNetError ? window.sfNetError() : 'לא הצלחנו לטעון — נסו לרענן';
@@ -229,19 +238,29 @@ window.escapeHtml = window.escapeHtml || function (s) {
         goToStep(2);
     });
 
-    // Copy invite code
+    // The code was copied or sent here: home starts with the invite folded
+    // to its line, not the whole card again (`foldInvite` in home.js)
+    function inviteSent() {
+        if (!inviteKey) return;
+        try {
+            const list = JSON.parse(localStorage.getItem('sf_dismissed_alerts') || '[]');
+            if (list.indexOf(inviteKey) === -1) list.push(inviteKey);
+            localStorage.setItem('sf_dismissed_alerts', JSON.stringify(list.slice(-40)));
+        } catch (e) { /* no storage: home shows the card */ }
+    }
+
+    // "העתקת הקוד": the six characters only
     document.getElementById('copyInviteBtn').addEventListener('click', function () {
         const el = document.getElementById('onboardingInviteCode');
-        const btn = this;
-        const famEl = document.getElementById('familyName');
-        const msg = window.sfInviteMessage(el.textContent.trim(),
-                                           famEl && famEl.value.trim());
-        window.copyToClipboard(msg, el).then(function (copied) {
+        const label = this.querySelector('span');
+        window.copyToClipboard(el.textContent.trim(), el).then(function (copied) {
             if (!copied) return;          // a message was already shown, and the code is marked
-            btn.textContent = '✓ הועתק';
-            setTimeout(function () { btn.textContent = 'העתקה'; }, 1800);
+            inviteSent();
+            label.textContent = '✓ הקוד הועתק';
+            setTimeout(function () { label.textContent = 'העתקת הקוד'; }, 1800);
         });
     });
+    document.getElementById('onboardingWhatsApp').addEventListener('click', inviteSent);
 
     // Category type tabs
     const typeTabs = document.querySelectorAll('.onboarding-type-tabs .toggle-btn');

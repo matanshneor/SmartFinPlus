@@ -248,8 +248,9 @@ def test_the_home_info_is_what_the_old_page_carried(client):
 def test_the_welcome_invite_travels_with_the_page(client, monkeypatch):
     client.state["view"] = _view(welcome_invite={"code": "K7M2QX", "family_name": "שניאור"})
     assert _api(client)["welcome"] == {"code": "K7M2QX", "family_name": "שניאור"}
-    assert "sheet.dataset.code = view.welcome.code;" in _JS
-    assert "sheet.dataset.family = view.welcome.family_name;" in _JS
+    # The field stays for apps that read it; since 16.12 the site opens the
+    # sheet from the invite card, not by itself
+    assert "view.welcome && " not in _JS
     # The page is one file; it asks with its address's `?welcome=1` (`js/address.js`)
     assert client.get("/?welcome=1").get_data(as_text=True) == client.get("/").get_data(as_text=True)
     assert view_url("/?welcome=1") == "/api/screens/home?welcome=1"
@@ -363,8 +364,8 @@ def test_what_used_to_run_as_the_page_loaded_runs_when_the_data_arrives():
     whats_new = (_ROOT / "frontend/static/js/whats-new.js").read_text(encoding="utf-8")
     assert "window.sfWhatsNew = run;" in whats_new and "!page.dataset.pending" in whats_new
     welcome = (_ROOT / "frontend/static/js/welcome-invite.js").read_text(encoding="utf-8")
-    assert "window.sfWelcomeInvite = function (sheet)" in welcome
-    assert "window.sfWhatsNewDone" in _JS and "window.sfWelcomeInvite(sheet)" in _JS
+    assert "window.sfWelcomeInvite = function (sheet, onDone)" in welcome
+    assert "window.sfWhatsNewDone" in _JS and "window.sfWelcomeInvite(sheet, onDone)" in _JS
     core = (_ROOT / "frontend/static/js/core.js").read_text(encoding="utf-8")
     dismissed = core.index("window.addEventListener('sf:view-entered', applyDismissed);")
     announce = core.index("window.addEventListener('sf:view-entered', oneAnnouncement);")

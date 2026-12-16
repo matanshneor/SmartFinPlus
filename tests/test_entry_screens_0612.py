@@ -86,7 +86,7 @@ def test_back_is_the_pill_in_the_corner_and_keeps_its_place_when_off():
 def test_every_screen_has_one_heading_and_one_wide_button():
     for sid, heading, button in (("step0", "איך תרצו להתחיל?", None), ("stepJoin", "קוד ההזמנה", "הצטרפות"),
                                  ("step1", "שם המשפחה", "המשך"), ("step2", "הקטגוריות שלכם", "סיום"),
-                                 ("stepInvite", "הכל מוכן", "כניסה")):
+                                 ("stepInvite", "הכל מוכן! מנהלים תקציב ביחד?", "בואו נתחיל")):
         sec = _section(sid)
         assert re.findall(r"<h1[^>]*>([^<]+)</h1>", sec) == [heading], sid
         assert re.findall(r'class="submit-btn"[^>]*>([^<]+)<', sec) == ([button] if button else []), sid
@@ -172,10 +172,19 @@ def test_a_new_category_comes_from_a_sheet_with_a_name_and_an_icon():
 
 
 def test_the_last_screen_is_the_code_and_the_way_in():
+    """As home's invite sheet (Matan, 16.12): the join choice by its own name,
+    the code to copy (only the code), its expiry, a quick WhatsApp send."""
     sec = _section("stepInvite")
-    assert re.findall(r'<p class="onboarding-sub">([^<]+)</p>', sec) == ["הזמינו את בני המשפחה עם הקוד הזה"]
-    assert re.search(r'id="copyInviteBtn">העתקה</button>', sec)
-    assert "btn.textContent = 'העתקה';" in _WIZARD_JS and "העתקת ההזמנה" not in _WIZARD_JS
+    assert ('<p class="onboarding-sub">שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר '
+            '<b>"הצטרפות למשפחה קיימת"</b> ומזין אותו, ומתחילים לנהל את התקציב ביחד.</p>') in sec
+    assert '<span class="onboarding-choice-title">הצטרפות למשפחה קיימת</span>' in _read("frontend/templates/onboarding.html")
+    assert re.search(r'id="copyInviteBtn">.*<span>העתקת הקוד</span></button>', sec)
+    assert 'id="onboardingInviteExpiry"' in sec and "שליחה מהירה בוואטסאפ</a>" in sec
+    assert "window.copyToClipboard(el.textContent.trim(), el)" in _WIZARD_JS
+    assert "label.textContent = 'העתקת הקוד';" in _WIZARD_JS and "sfInviteMessage" not in _WIZARD_JS
+    assert "wa.href = 'https://wa.me/?text=' + encodeURIComponent(d.invite_message);" in _WIZARD_JS
+    # Copied or sent: home starts with the invite folded to its line
+    assert "localStorage.setItem('sf_dismissed_alerts'" in _WIZARD_JS and "const INVITE_GONE = 'sf_dismissed_alerts';" in _read("frontend/static/js/home.js")
     done = _WIZARD_JS[_WIZARD_JS.index("stepInvite.style.display = 'block';"):]
     assert "setBack(null);" in done[:120], "a way back from a family that already exists"
 
