@@ -7904,10 +7904,11 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
     background: var(--color-card); box-shadow: var(--shadow-card); line-height: 1.2;
 }
 .invite-card-close {
-    position: absolute; inset-inline-end: 6px; top: 6px; width: 44px; height: 44px;
+    position: absolute; inset-inline-start: 6px; top: 6px; width: 44px; height: 44px;
     display: grid; place-items: center; border: 0; background: none; color: var(--color-text-muted); cursor: pointer;
 }
 .invite-card-close .home-x { width: 14px; height: 14px; }
+/* ✕ in the right corner, on the site as in the app (Matan, 16.12) */
 /* Two people in a soft gold circle (Matan, 16.12): "together" at a glance */
 .invite-card-icon {
     width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;

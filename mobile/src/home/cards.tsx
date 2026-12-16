@@ -122,7 +122,7 @@ export function InviteCard({ theme, onSend, onClose }: {
   const text = HOME_TEXT.invite;
   return (
     <View style={[card(theme), { alignItems: 'center', paddingTop: 20, paddingBottom: 16, paddingHorizontal: 18 }]}>
-      <View style={{ position: 'absolute', top: 10, end: 10 }}>
+      <View style={{ position: 'absolute', top: 10, start: 10 }}>
         <Close color={theme.textMuted} label={text.later} onPress={onClose} />
       </View>
       {/* Two people in a soft gold circle (Matan, 16.12): "together" at a glance */}

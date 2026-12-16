@@ -113,3 +113,13 @@ def test_the_card_shows_two_people_rather_than_faces():
     assert "invite-card-faces" not in tpl and 'data-slot="initial"' not in tpl
     assert "me.textContent = invite.initial" not in (root / "frontend/static/js/home.js").read_text(encoding="utf-8")
     assert '<Circle cx="9" cy="7" r="4" />' in (root / "mobile/src/home/cards.tsx").read_text(encoding="utf-8")
+
+
+def test_the_close_is_in_the_right_corner_on_both():
+    """✕ on the right (Matan, 16.12): the line's start in Hebrew, on the site
+    and in the app (whose screens are right-to-left, `direction: 'rtl'`)."""
+    root = Path(__file__).resolve().parent.parent
+    css = (root / "frontend/static/css/style.css").read_text(encoding="utf-8")
+    rule = css[css.index(".invite-card-close {"):]
+    assert "inset-inline-start: 6px" in rule[:rule.index("}")]
+    assert "position: 'absolute', top: 10, start: 10" in (root / "mobile/src/home/cards.tsx").read_text(encoding="utf-8")
