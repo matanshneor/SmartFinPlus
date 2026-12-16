@@ -86,7 +86,7 @@ def test_back_is_the_pill_in_the_corner_and_keeps_its_place_when_off():
 def test_every_screen_has_one_heading_and_one_wide_button():
     for sid, heading, button in (("step0", "איך תרצו להתחיל?", None), ("stepJoin", "קוד ההזמנה", "הצטרפות"),
                                  ("step1", "שם המשפחה", "המשך"), ("step2", "הקטגוריות שלכם", "סיום"),
-                                 ("stepInvite", "הכל מוכן! מנהלים תקציב ביחד?", "כניסה")):
+                                 ("stepInvite", "הכל מוכן! מנהלים תקציב ביחד?", "בואו נתחיל")):
         sec = _section(sid)
         assert re.findall(r"<h1[^>]*>([^<]+)</h1>", sec) == [heading], sid
         assert re.findall(r'class="submit-btn"[^>]*>([^<]+)<', sec) == ([button] if button else []), sid
