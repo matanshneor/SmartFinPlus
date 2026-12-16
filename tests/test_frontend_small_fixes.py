@@ -224,7 +224,7 @@ def test_the_copy_button_keeps_its_own_label():
     js = _read("frontend/static/js/onboarding.js")
     html = _read("frontend/templates/onboarding.html")
 
-    label = re.search(r'id="copyInviteBtn"[^>]*>([^<]+)<', html).group(1).strip()
+    label = re.search(r'id="copyInviteBtn"[^>]*>.*?<span>([^<]+)</span>', html).group(1).strip()
     assert f"'{label}'" in js, f"the JS restores a label other than {label!r}"
 
 

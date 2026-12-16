@@ -175,13 +175,18 @@
                family in two. No invitation before there is something to invite
                to. #}
             <section class="onboarding-step" id="stepInvite" style="display:none;">
-                <h1 class="auth-form-title">הכל מוכן</h1>
-                <p class="onboarding-sub">הזמינו את בני המשפחה עם הקוד הזה</p>
+                {# As home's invite sheet (Matan, 16.12): the code to copy, the
+                   way in for whoever gets it, and a quick WhatsApp send #}
+                <h1 class="auth-form-title">הכל מוכן! מנהלים תקציב ביחד?</h1>
+                <p class="onboarding-sub">שלחו את הקוד לבן המשפחה. בהרשמה הוא בוחר <b>"הצטרפות למשפחה קיימת"</b> ומזין אותו, ומשם מנהלים את התקציב ביחד.</p>
 
-                <div class="settings-card invite-code-card">
-                    <p class="invite-code-value" id="onboardingInviteCode"></p>
-                    <button type="button" class="btn-sm btn-ghost" id="copyInviteBtn">העתקה</button>
+                <div class="welcome-code-box">
+                    <span class="welcome-code-label">קוד ההזמנה</span>
+                    <span class="welcome-code" id="onboardingInviteCode" dir="ltr"></span>
+                    <button type="button" class="welcome-copy" id="copyInviteBtn"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>העתקת הקוד</span></button>
+                    <span class="welcome-expiry" id="onboardingInviteExpiry"></span>
                 </div>
+                <a class="welcome-whatsapp" id="onboardingWhatsApp" target="_blank" rel="noopener" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.75-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.94.95-3.48-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.23-9.43 9.44-9.43a9.4 9.4 0 0 1 9.43 9.44c0 5.2-4.23 9.43-9.44 9.43zm8.03-17.46A11.3 11.3 0 0 0 12.05.7C5.8.7.7 5.79.7 12.04c0 2 .52 3.95 1.52 5.67L.6 23.3l5.73-1.5a11.3 11.3 0 0 0 5.71 1.46h.01c6.25 0 11.34-5.09 11.34-11.34 0-3.03-1.18-5.88-3.32-8.02z"/></svg>שליחה מהירה בוואטסאפ</a>
 
                 <button type="button" class="submit-btn" id="finishOnboardingBtn">כניסה</button>
             </section>

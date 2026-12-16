@@ -2116,6 +2116,12 @@ def _onboarding_state(user):
         # The default name isn't a name anyone chose: the field starts empty
         "family_name": "" if name == "המשפחה שלי" else (name or ""),
         "invite_code": family.get("invite_code", "") or "",
+        # The last step as home's invite sheet (Matan, 16.12): the expiry under
+        # the code, the short WhatsApp message, and the key that folds home's
+        # invite card once the code was copied or sent here
+        "invite_expiry": _invite_expiry_line(family) if family.get("invite_code") else None,
+        "invite_message": _INVITE_SHORT.format(code=family["invite_code"]) if family.get("invite_code") else "",
+        "invite_key": f"invite|{user['family_id']}",
     }
 
 
@@ -2455,6 +2461,15 @@ def dashboard():
 
 # What "שליחה מהירה בוואטסאפ" sends from the invite sheet on home (Matan,
 # 16.12): what it is and what to do, the code on its own line, no link.
+def _invite_expiry_line(family):
+    """"בתוקף עוד 5 ימים", under the code (home's invite sheet, the wizard's
+    last step). None when the code keeps no date."""
+    days = _invite_days_left(family)
+    if days is None:
+        return None
+    return "בתוקף פחות מיום" if days == 0 else f"בתוקף עוד {count_of(days, 'יום אחד', 'ימים')}"
+
+
 _INVITE_SHORT = ("הצטרפו לתקציב המשפחתי שלנו ב־SmartFin+ 💰\n"
                  "נרשמים לאפליקציה ומזינים את קוד ההזמנה:\n{code}")
 
@@ -2564,13 +2579,11 @@ def _home_view(user) -> dict:
             except db.DataUnavailable:
                 family = None      # decoration: a failure doesn't break the home page
         if family and family.get("invite_code") and not _invite_expired(family):
-            days = _invite_days_left(family)
             code = family["invite_code"]
             invite_card = {"key": f"invite|{family_id}", "code": code,
                            "family_name": family.get("name") or "",
                            # Under the code in the sheet that opens from the card
-                           "expiry": (None if days is None else "בתוקף פחות מיום" if days == 0
-                                      else f"בתוקף עוד {count_of(days, 'יום אחד', 'ימים')}"),
+                           "expiry": _invite_expiry_line(family),
                            # "שליחה מהירה בוואטסאפ" (Matan, 16.12): short, no link
                            "message": _INVITE_SHORT.format(code=code),
                            "initial": user.get("avatar_initial") or (user.get("name") or " ")[0],

@@ -181,7 +181,11 @@ def test_two_families_get_the_same_onboarding_page(page_for, monkeypatch):
     state = c.get("/api/screens/onboarding").get_json()
     # The starter categories too, for the phone app, which has no page to read them from
     assert state.pop("default_categories") == app_module._DEFAULT_CATEGORIES
-    assert state == {"waiting_for": None, "family_name": "משפחת אלמוג", "invite_code": "AAAA11"}
+    assert state == {"waiting_for": None, "family_name": "משפחת אלמוג", "invite_code": "AAAA11",
+                     # The last step as home's invite sheet (16.12): no date on this code
+                     "invite_expiry": None, "invite_key": "invite|fam-a",
+                     "invite_message": "הצטרפו לתקציב המשפחתי שלנו ב־SmartFin+ 💰\n"
+                                       "נרשמים לאפליקציה ומזינים את קוד ההזמנה:\nAAAA11"}
 
 
 def test_the_onboarding_data_sends_on_whoever_has_nothing_to_set_up(page_for, monkeypatch):

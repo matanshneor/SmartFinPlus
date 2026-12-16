@@ -7933,3 +7933,9 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 }
 .invite-line-alone { color: var(--color-text-muted); font-weight: 400; }
 .invite-line .home-onward { width: 12px; height: 12px; }
+
+/* The wizard's last step as home's invite sheet (Matan, 16.12) */
+#stepInvite .welcome-code-box { margin: 18px 0 4px; }
+#stepInvite .welcome-whatsapp { display: flex; justify-content: center; margin-bottom: 14px; }
+#stepInvite .welcome-whatsapp[hidden] { display: none; }
+#stepInvite .onboarding-sub b { font-weight: 700; color: var(--color-text); }
