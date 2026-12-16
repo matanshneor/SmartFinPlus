@@ -7873,3 +7873,43 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 .cmp-line b { color: var(--color-text); }
 .cmp-line b.deficit { color: var(--color-expense); }
 .cmp-line b.surplus { color: var(--color-income); }
+
+/* ─── "Add a family member" on home (Matan, 16.12) ───────────────
+   For whoever is alone in the family: a card (as the app's `InviteCard`), the
+   user's initial beside an empty dashed circle, a title, one sentence, "שליחת
+   הזמנה" and "לא עכשיו". Closed, one quiet line in its place opens it again. */
+.invite-card {
+    position: relative; text-align: center; padding: 20px 18px 16px;
+    border-radius: var(--radius-card); border: var(--border-subtle);
+    background: var(--color-card); box-shadow: var(--shadow-card); line-height: 1.2;
+}
+.invite-card-close {
+    position: absolute; inset-inline-end: 6px; top: 6px; width: 44px; height: 44px;
+    display: grid; place-items: center; border: 0; background: none; color: var(--color-text-muted); cursor: pointer;
+}
+.invite-card-close .home-x { width: 14px; height: 14px; }
+.invite-card-faces { display: flex; justify-content: center; margin-bottom: 10px; }
+.invite-card-faces span {
+    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+}
+.invite-card-me { color: #fff; font-size: var(--text-title); border: 3px solid var(--color-card); }
+.invite-card-new {
+    margin-inline-start: -10px; color: var(--color-gold-text); background: var(--color-gold-dim);
+    border: 2px dashed var(--color-gold); font-size: var(--text-xl);
+}
+.invite-card-title { margin: 0 0 6px; font-size: var(--text-lg); font-weight: 700; color: var(--color-text); }
+.invite-card-text { margin: 0 0 14px; font-size: var(--text-md); line-height: 1.4; color: var(--color-text-soft); }
+.invite-card-actions { display: flex; gap: 10px; }
+.invite-card-actions button {
+    min-height: 44px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.invite-card-send { flex: 1; background: var(--color-button); color: var(--color-button-text); }
+.invite-card-later { padding: 0 16px; background: var(--color-input); color: var(--color-text-soft); font-weight: 600 !important; }
+.invite-card-actions button:active { transform: scale(0.97); }
+.invite-line {
+    display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 44px; width: 100%;
+    border: 0; background: none; font: inherit; font-size: var(--text-sm); font-weight: 600;
+    color: var(--color-gold-text); cursor: pointer;
+}
+.invite-line-alone { color: var(--color-text-muted); font-weight: 400; }
+.invite-line .home-onward { width: 12px; height: 12px; }

@@ -2530,24 +2530,49 @@ def _home_view(user) -> dict:
     # "How to add a family member" (Matan, 5.10): on the first visit, after the
     # onboarding wizard (`?welcome=1` from the "to the app" button), and only
     # while there is nobody else in the family yet
-    welcome_invite = None
+    welcome_invite = welcome_family = None
     if request.args.get("welcome") == "1" and len(batch["members"] or []) == 1:
         try:
-            family = _fresh_invite(db.get_family(family_id), user)
+            welcome_family = _fresh_invite(db.get_family(family_id), user)
         except db.DataUnavailable:
-            family = None          # decoration: a failure doesn't break the home page
+            welcome_family = None  # decoration: a failure doesn't break the home page
+        family = welcome_family
         if family and family.get("invite_code") and not _invite_expired(family):
             welcome_invite = {"code": family["invite_code"], "family_name": family.get("name") or ""}
+
+    # "Add a family member" (Matan, 16.12): a card on home for whoever is alone
+    # in the family, from the first visit, with the code ready to send. Closed,
+    # it folds to one line (on that device); someone joining removes both.
+    member_colors = _member_colors(family_id)
+    # The family row came with the batch (with its code); only an expired code
+    # costs a trip, to renew it.
+    invite_card = None
+    if len(batch["members"] or []) == 1:
+        # (The old way, a query per part, has no family row: no card then, it's
+        # decoration and that way is only for when the one call failed)
+        family = welcome_family or batch.get("family")
+        # A family without a code has none to send; an expired one is renewed (once)
+        if family and family.get("invite_code") and _invite_expired(family):
+            try:
+                family = _fresh_invite(family, user)
+            except db.DataUnavailable:
+                family = None      # decoration: a failure doesn't break the home page
+        if family and family.get("invite_code") and not _invite_expired(family):
+            invite_card = {"key": f"invite|{family_id}", "code": family["invite_code"],
+                           "family_name": family.get("name") or "",
+                           "initial": user.get("avatar_initial") or (user.get("name") or " ")[0],
+                           "color": _OWNER_HEX.get((member_colors or {}).get(user["id"]), _OWNER_HEX[0])}
 
     return dict(
         summary=batch["summary"],
         transactions=transactions,
         week=week,
-        member_colors=_member_colors(family_id),
+        member_colors=member_colors,
         month_label=_month_label(now.year, now.month),
         month=now.month,
         is_new_family=batch["is_new"],
         welcome_invite=welcome_invite,
+        invite_card=invite_card,
         alerts=alerts,
         recap=recap,
         # "Your 2026" (Matan, 1.11): a card on January 1–15; the summary loads
@@ -2726,6 +2751,8 @@ def _home_payload(view: dict, user) -> dict:
         "info": {"new_family": new_family, "me": user["id"], "family": user["family_id"],
                  "members": view["home_members"] or []},
         "welcome": view["welcome_invite"],
+        # Alone in the family: the card that invites someone (additive field)
+        "invite": view.get("invite_card"),
     }
 
 

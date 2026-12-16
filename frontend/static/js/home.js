@@ -148,6 +148,78 @@ function announcements(view) {
     return out;
 }
 
+/* Alone in the family (Matan, 16.12): a card that invites someone, from the
+ * first visit. "לא עכשיו" or ✕ folds it to one line, remembered on this device
+ * (the closed notes' list, `core.js`); tapping the line opens the card again
+ * for this visit. Someone joining: the server sends no `invite`, and both go. */
+const INVITE_GONE = 'sf_dismissed_alerts';
+let inviteOpen = false;     // the line was tapped: the card, until the next close
+function inviteFolded(key) {
+    try { return JSON.parse(localStorage.getItem(INVITE_GONE) || '[]').indexOf(key) !== -1; } catch (e) { return false; }
+}
+function foldInvite(key) {
+    try {
+        const list = JSON.parse(localStorage.getItem(INVITE_GONE) || '[]');
+        if (list.indexOf(key) === -1) list.push(key);
+        localStorage.setItem(INVITE_GONE, JSON.stringify(list.slice(-40)));
+    } catch (e) { /* no storage: folded for this visit only */ }
+}
+function sendInvite(invite, btn) {
+    const msg = window.sfInviteMessage(invite.code, invite.family_name);
+    // On a phone, the system share sheet (WhatsApp directly); on desktop, or if
+    // sharing failed, copy, as in settings
+    const copy = function () {
+        window.copyToClipboard(msg, btn).then(function (copied) {
+            if (!copied) return;
+            btn.textContent = '✓ ההזמנה הועתקה';
+            setTimeout(function () { btn.textContent = 'שליחת הזמנה'; }, 2500);
+        });
+    };
+    if (navigator.share) {
+        navigator.share({ text: msg }).catch(function (err) {
+            if (err && err.name === 'AbortError') return;     // the share sheet was closed
+            copy();
+        });
+        return;
+    }
+    copy();
+}
+function drawInvite(invite) {
+    const box = byId('homeInvite');
+    box.replaceChildren();
+    if (!invite) return;
+    let folded = inviteFolded(invite.key);
+    let wasFolded = folded;
+    function draw(focus) {
+        box.replaceChildren();
+        if (folded && !inviteOpen) {
+            const line = clone('tplInviteLine').firstElementChild;
+            line.addEventListener('click', function () { inviteOpen = true; draw(true); });
+            box.appendChild(line);
+            if (focus) line.focus({ preventScroll: true });
+            return;
+        }
+        const node = clone('tplInviteCard'), card = node.firstElementChild;
+        const me = slot(node, 'initial');
+        me.textContent = invite.initial;
+        me.style.background = invite.color;
+        const send = card.querySelector('.invite-card-send');
+        send.addEventListener('click', function () { sendInvite(invite, send); });
+        const close = function () {
+            foldInvite(invite.key);
+            folded = true;
+            inviteOpen = false;
+            draw(true);
+        };
+        card.querySelector('.invite-card-close').addEventListener('click', close);
+        card.querySelector('.invite-card-later').addEventListener('click', close);
+        box.appendChild(node);
+        if (focus && wasFolded) send.focus({ preventScroll: true });
+        wasFolded = folded;
+    }
+    draw(false);
+}
+
 function pinnedCard(p) {
     const node = clone('tplPinned');
     slot(node, 'icon').textContent = p.icon;
@@ -228,6 +300,7 @@ function fill(view) {
     cards.hidden = !view.cards;
     if (view.cards) ['income', 'expense', 'savings'].forEach(function (k) { slot(cards, k).textContent = view.cards[k]; });
 
+    drawInvite(view.invite);
     const ann = byId('homeAnnouncements');
     ann.replaceChildren.apply(ann, announcements(view));
     const pinned = byId('homePinned');

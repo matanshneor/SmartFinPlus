@@ -1,16 +1,17 @@
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, Share, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AlertCard, JoinedNote, PinnedCard, RecapCard, UpcomingCard } from '../../home/cards';
+import { AlertCard, InviteCard, InviteLine, JoinedNote, PinnedCard, RecapCard, UpcomingCard } from '../../home/cards';
 import { WeekCard } from '../../home/WeekCard';
 import { tick } from '../../lib/haptics';
-import { alertsShown, announcement, balanceView, HOME_TEXT, joinedSince, shortKey, type Home, type Member } from '../../lib/home';
+import { alertsShown, announcement, inviteShown, balanceView, HOME_TEXT, joinedSince, shortKey, type Home, type Member } from '../../lib/home';
 import { linkTarget } from '../../lib/links';
 import { RECAP_TEXT } from '../../lib/recap';
 import { SEARCH_TEXT } from '../../lib/search';
+import { inviteMessage } from '../../lib/settings';
 import { dismiss, dismissed, knownMembers, loadPrefs, prefsKnown, prefsRevision, rememberMembers, subscribePrefs } from '../../lib/prefs';
 import { txFromHome } from '../../lib/tx';
 import { useScreen, useWarmTabs } from '../../lib/useScreen';
@@ -44,6 +45,8 @@ export default function HomeScreen() {
   const remembered = prefsKnown();
   const info = state.kind === 'ready' ? state.data.info : null;
   const [joined, setJoined] = useState<Member | null>(null);
+  // The invite line was tapped: the card again, until it is closed again
+  const [inviteOpen, setInviteOpen] = useState(false);
   const family = info?.family ?? '';
   const members = info ? info.members.map((member) => member.id).join(',') : '';
   useEffect(() => {
@@ -92,6 +95,8 @@ export default function HomeScreen() {
   const gone = dismissed();
   const note = remembered ? announcement(home, gone, joined !== null) : null;
   const alerts = remembered ? alertsShown(home.alerts, gone) : [];
+  const invite = home.invite ?? null;
+  const inviteView = inviteShown(invite, remembered ? gone : null, inviteOpen);
   return (
     <View style={{ flex: 1, backgroundColor: theme.bg }}>
       <StatusBar style="auto" />
@@ -130,6 +135,16 @@ export default function HomeScreen() {
               <Stat theme={theme} label="חיסכון" value={home.cards.savings} color={theme.goldText} onPress={() => go('/month#savings-breakdown')} />
             </View>
           ) : null}
+
+          {/* Alone in the family: the invite card, or once closed, its one line */}
+          {invite && inviteView === 'card' ? (
+            <InviteCard
+              theme={theme} invite={invite}
+              onSend={() => { tick(); Share.share({ message: inviteMessage(invite.code, invite.family_name) }).catch(() => undefined); }}
+              onClose={() => { dismiss(shortKey(invite.key)); setInviteOpen(false); }}
+            />
+          ) : null}
+          {invite && inviteView === 'line' ? <InviteLine theme={theme} onOpen={() => { tick(); setInviteOpen(true); }} /> : null}
 
           {/* One announcement a visit; the budget alerts are not announcements, and all show */}
           {note === 'joined' && joined ? (

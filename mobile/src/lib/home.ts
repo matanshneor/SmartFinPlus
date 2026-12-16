@@ -117,7 +117,23 @@ export type Home = {
     owner?: Owner | null;
   }[] | null;
   info: { new_family: boolean; me: string; family: string; members: Member[] };
+  /** Alone in the family: the card that invites someone (servers before 16.12 don't send it). */
+  invite?: Invite | null;
 };
+
+export type Invite = { key: string; code: string; family_name: string; initial: string; color: string };
+
+/**
+ * "Add a family member" (Matan, 16.12), for whoever is alone in the family:
+ * the card from the first visit; closed on this phone, one line in its place;
+ * the line tapped, the card again until it is closed again. Nothing until
+ * what was closed is known, so a closed card doesn't flash.
+ */
+export function inviteShown(invite: Invite | null | undefined, gone: string[] | null, reopened: boolean): 'card' | 'line' | null {
+  if (!invite || gone === null) return null;
+  if (reopened) return 'card';
+  return isDismissed(gone, invite.key) ? 'line' : 'card';
+}
 
 export const HOME_TEXT = {
   start: {
@@ -134,6 +150,14 @@ export const HOME_TEXT = {
   noRecentSub: 'לחצו על + להוספת העסקה הראשונה',
   upcoming: 'צפוי השבוע',
   close: 'סגירה',
+  invite: {
+    title: 'התקציב של כולכם, במקום אחד',
+    text: 'הזמינו את בן או בת הזוג. כל אחד מוסיף את מה שהוציא, ושניכם רואים את אותו תקציב.',
+    send: 'שליחת הזמנה',
+    later: 'לא עכשיו',
+    alone: 'רק אתם כאן ·',
+    line: 'הוספת בן משפחה לתקציב',
+  },
   closeAlert: 'הבנתי — להסתיר עד סוף החודש',
   weekOlder: 'שבוע קודם',
   weekNewer: 'שבוע הבא',
