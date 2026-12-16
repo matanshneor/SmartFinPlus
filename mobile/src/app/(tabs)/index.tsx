@@ -141,7 +141,7 @@ export default function HomeScreen() {
           {/* Alone in the family: the invite card, or once closed, its one line */}
           {invite && inviteView === 'card' ? (
             <InviteCard
-              theme={theme} invite={invite}
+              theme={theme}
               onSend={() => { tick(); router.push('/invite'); }}
               onClose={() => { dismiss(shortKey(invite.key)); setInviteOpen(false); }}
             />

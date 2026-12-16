@@ -193,9 +193,6 @@ function drawInvite(invite) {
             return;
         }
         const node = clone('tplInviteCard'), card = node.firstElementChild;
-        const me = slot(node, 'initial');
-        me.textContent = invite.initial;
-        me.style.background = invite.color;
         const close = function () {
             foldInvite(invite.key);
             folded = true;

@@ -7904,19 +7904,17 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
     background: var(--color-card); box-shadow: var(--shadow-card); line-height: 1.2;
 }
 .invite-card-close {
-    position: absolute; inset-inline-end: 6px; top: 6px; width: 44px; height: 44px;
+    position: absolute; inset-inline-start: 6px; top: 6px; width: 44px; height: 44px;
     display: grid; place-items: center; border: 0; background: none; color: var(--color-text-muted); cursor: pointer;
 }
 .invite-card-close .home-x { width: 14px; height: 14px; }
-.invite-card-faces { display: flex; justify-content: center; margin-bottom: 10px; }
-.invite-card-faces span {
-    width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+/* ✕ in the right corner, on the site as in the app (Matan, 16.12) */
+/* Two people in a soft gold circle (Matan, 16.12): "together" at a glance */
+.invite-card-icon {
+    width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--color-gold-dim); color: var(--color-gold-text);
 }
-.invite-card-me { color: #fff; font-size: var(--text-title); border: 3px solid var(--color-card); }
-.invite-card-new {
-    margin-inline-start: -10px; color: var(--color-gold-text); background: var(--color-gold-dim);
-    border: 2px dashed var(--color-gold); font-size: var(--text-xl);
-}
+.invite-card-icon svg { width: 30px; height: 30px; }
 .invite-card-title { margin: 0 0 6px; font-size: var(--text-lg); font-weight: 700; color: var(--color-text); }
 .invite-card-text { margin: 0 0 14px; font-size: var(--text-md); line-height: 1.4; color: var(--color-text-soft); }
 .invite-card-actions { display: flex; gap: 10px; }

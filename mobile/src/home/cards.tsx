@@ -7,7 +7,7 @@
  */
 import { type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Line, Polyline } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Polyline } from 'react-native-svg';
 
 import { HOME_TEXT, type Invite, joinedText, pinnedLine, recapLines, type Home, type Member, type Piece, type Pinned, type Recap, type UpcomingPart } from '../lib/home';
 import { type Theme } from '../theme';
@@ -116,22 +116,25 @@ export function RecapCard({ theme, recap, onClose, children }: {
 }
 
 /** Alone in the family (Matan, 16.12): my initial beside an empty circle, why, "הזמנת בן משפחה" and "לא עכשיו". */
-export function InviteCard({ theme, invite, onSend, onClose }: {
-  theme: Theme; invite: Invite; onSend: () => void; onClose: () => void;
+export function InviteCard({ theme, onSend, onClose }: {
+  theme: Theme; onSend: () => void; onClose: () => void;
 }) {
   const text = HOME_TEXT.invite;
   return (
     <View style={[card(theme), { alignItems: 'center', paddingTop: 20, paddingBottom: 16, paddingHorizontal: 18 }]}>
-      <View style={{ position: 'absolute', top: 10, end: 10 }}>
+      <View style={{ position: 'absolute', top: 10, start: 10 }}>
         <Close color={theme.textMuted} label={text.later} onPress={onClose} />
       </View>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', marginBottom: 10 }}>
-        <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: invite.color, borderWidth: 3, borderColor: theme.card }}>
-          <T weight="bold" style={{ color: '#FFFFFF', fontSize: 18 }}>{invite.initial}</T>
-        </View>
-        <View style={{ width: 44, height: 44, borderRadius: 22, marginStart: -10, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.goldDim, borderWidth: 2, borderStyle: 'dashed', borderColor: theme.gold }}>
-          <T weight="bold" style={{ color: theme.goldText, fontSize: 24 }}>+</T>
-        </View>
+      {/* Two people in a soft gold circle (Matan, 16.12): "together" at a glance */}
+      <View
+        accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{ width: 56, height: 56, borderRadius: 28, marginBottom: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.goldDim }}>
+        <Svg width={30} height={30} viewBox="0 0 24 24" fill="none" stroke={theme.goldText} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <Path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <Circle cx="9" cy="7" r="4" />
+          <Path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <Path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </Svg>
       </View>
       <T weight="bold" center accessibilityRole="header" style={{ fontSize: 20, marginBottom: 6 }}>{text.title}</T>
       <T center style={{ fontSize: 14, lineHeight: 20, color: theme.textSoft, marginBottom: 14 }}>{text.text}</T>
