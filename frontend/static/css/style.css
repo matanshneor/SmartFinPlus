@@ -5214,6 +5214,19 @@ body.settings-page #settingsView, body.settings-page #settingsBody { flex: 1 0 a
    bar of actions, which sits where the menu was. */
 body.no-nav:has(> .bottom-nav)::after { content: none; }
 
+/* A project's page is a screen stacked over the tabs in the app (16.12, the
+   site like the app): on a phone no tab bar and no fade for it, only the gold
+   +, 20 from the left edge and 16 from the bottom (`app/project/[id].tsx`),
+   and room under the content for it. The back arrow at the top leads out.
+   The wide screen keeps the site's own arrangement. */
+@media (max-width: 719px) {
+    body.stacked-screen .bottom-nav { display: none; }
+    body.stacked-screen:has(> .bottom-nav)::after { content: none; }
+    body.stacked-screen .fab { left: 20px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    body.stacked-screen .main-content { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--fab-size) + 40px); }
+    body.stacked-screen .install-bar { bottom: calc(var(--dock-height) + 16px + env(safe-area-inset-bottom, 0px) + 10px); }
+}
+
 /* Pull down to refresh in the installed app (Matan, 30.9, idea 14; like on
    iPhone, 13.10): the dark band revealed above the page as it comes down, and
    iOS's loading spinner inside it */
@@ -6561,6 +6574,7 @@ body.tx-screen-open { overflow: hidden; }
 .receipt-viewer[hidden] { display: none; }
 .receipt-viewer-stage { max-width: 100%; max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
 .receipt-viewer-stage img { display: block; max-width: 100%; max-height: 100dvh; cursor: zoom-in; }
+.receipt-viewer-stage img[hidden] { display: none; }
 .receipt-viewer.zoomed .receipt-viewer-stage { width: 100%; height: 100%; }
 .receipt-viewer.zoomed .receipt-viewer-stage img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
 .receipt-viewer-close {

@@ -14,6 +14,9 @@
 
 {% block title %}SmartFin+&lrm; – פרויקט{% endblock %}
 
+{# A screen stacked over the tabs, as the app's (`app/project/[id].tsx`, 16.12):
+   on a phone no tab bar, only the gold + (back is the arrow at the top) #}
+{% block body_class %}stacked-screen{% endblock %}
 {% block soft_reload %} data-soft-reload{% endblock %}
 
 {% block hero %}
