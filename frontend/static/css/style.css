@@ -7397,6 +7397,7 @@ html.small-sheet-typing body > :not(.color-sheet):not(.toast) { visibility: hidd
    row that sums up what a category's list left out */
 .yr-projects .yr-project-amounts { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; overflow: visible; }
 .yr-projects b.saved { color: var(--color-savings); }
+.yr-projects b.gain { color: var(--color-income); }
 .yr-projects b small { margin-inline-end: 4px; font-size: var(--text-xs); font-weight: 500; color: var(--color-text-soft); }
 .yr-rank .yr-rank-rows .yr-rank-more span { color: var(--color-text-soft); }
 
@@ -7724,3 +7725,118 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
     margin-top: 22px;
 }
 .app-download-note a { color: var(--color-gold-text); }
+
+/* ─── The comparison page, reorganised (Matan, 15.12; the app's `months.tsx`) ─── */
+
+/* The range of every chart: a card of its own at the top, over the top's curve,
+   that stays at the top while the page scrolls */
+.range-chips.range-bar {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    z-index: 5;
+    display: flex;
+    gap: 4px;
+    margin: 0 0 14px;
+    padding: 5px;
+    background: var(--color-card);
+    border: var(--border-subtle);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lift);
+}
+.range-chips.range-bar[hidden] { display: none; }
+.range-bar .range-chip {
+    flex: 1;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--color-text-soft);
+}
+.range-bar .range-chip.active {
+    background: var(--color-button, var(--gradient-gold));
+    color: var(--color-button-text, #fff);
+    font-weight: 600;
+}
+/* No range (three months or fewer): the first card rides over the curve itself */
+#monthsBody:not(.has-range) { padding-top: 0; }
+
+/* The numbers under a chart: what each is, the amount, and the month under it */
+.cmp-stats {
+    display: flex;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+}
+.cmp-stats:empty { display: none; }
+.cmp-stats > div {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 0 4px;
+    text-align: center;
+}
+.cmp-stats > div + div { border-inline-start: 1px solid var(--color-border); }
+.cmp-stats .k, .cmp-stats .s {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.cmp-stats .s { font-size: var(--text-2xs); }
+.cmp-stats b {
+    font-size: 1rem;
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+    white-space: nowrap;
+}
+.cmp-stats b.expense { color: var(--color-expense); }
+.cmp-stats b.income { color: var(--color-income); }
+
+.line-chart-wrap.left-chart-wrap { height: 200px; margin-inline: -10px; }
+
+/* Expenses or income, inside the family members' card */
+.cmp-switch {
+    display: flex;
+    gap: 4px;
+    margin: 0 0 12px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--color-input);
+}
+.cmp-switch[hidden] { display: none; }
+.cmp-switch button {
+    flex: 1;
+    min-height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-md);
+    font-weight: 500;
+    color: var(--color-text-soft);
+    cursor: pointer;
+}
+.cmp-switch button.active {
+    background: var(--color-card);
+    color: var(--color-text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* The sentence over a category's chart */
+.cmp-line { margin: 0 0 10px; font-size: var(--text-md); line-height: 1.5; color: var(--color-text-soft); }
+.cmp-line[hidden] { display: none; }
+.cmp-line b { color: var(--color-text); }
+.cmp-line b.deficit { color: var(--color-expense); }
+.cmp-line b.surplus { color: var(--color-income); }

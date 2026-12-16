@@ -12,6 +12,9 @@
    The rows of the archive are `<template>`s: the HTML stays here, where the
    rest of the page's HTML is, and the script only copies it and writes text. #}
 
+{# The first card rides over the top's curve, as in the app #}
+{% block main_attrs %} style="--top-overlap: 40px"{% endblock %}
+
 {% block title %}SmartFin+&lrm; – השוואה בין חודשים{% endblock %}
 
 {% block hero %}
@@ -37,35 +40,51 @@
 
 <div id="monthsBody" hidden>
 
+{# The range of every chart on the page (Matan, 15.12): at the top, and it
+   stays there while the page scrolls (`position: sticky`) #}
+<div class="range-chips range-bar" role="group" aria-label="טווח הגרפים" hidden>
+    <button type="button" class="date-chip range-chip" data-range="3" aria-pressed="false">3 חודשים</button>
+    <button type="button" class="date-chip range-chip active" data-range="6" aria-pressed="true">חצי שנה</button>
+    <button type="button" class="date-chip range-chip" data-range="12" aria-pressed="false">שנה</button>
+</div>
+
 <!-- Comparison chart -->
 <section class="chart-card">
     <h2 class="chart-title">הכנסות · הוצאות · חיסכון</h2>
-    <p class="trend-verdict" id="trendVerdict" hidden></p>
-    <div class="range-chips" role="group" aria-label="טווח הגרפים" hidden>
-        <button type="button" class="date-chip range-chip" data-range="3" aria-pressed="false">3 חודשים</button>
-        <button type="button" class="date-chip range-chip active" data-range="6" aria-pressed="true">חצי שנה</button>
-        <button type="button" class="date-chip range-chip" data-range="12" aria-pressed="false">שנה</button>
-    </div>
     <div class="line-chart-wrap compare-chart-wrap">
         <canvas id="compareChart" role="img" aria-label="השוואת הכנסות, הוצאות וחיסכון בין חודשים"></canvas>
     </div>
+    <div class="cmp-stats" id="totalsStats"></div>
+</section>
+
+<section class="chart-card left-card" id="leftCard">
+    <h2 class="chart-title">כמה נשאר בכל חודש</h2>
+    <div class="line-chart-wrap left-chart-wrap">
+        <canvas id="leftChart" role="img" aria-label="כמה נשאר בכל חודש אחרי הוצאות וחיסכון"></canvas>
+    </div>
+    <div class="cmp-stats" id="leftStats"></div>
 </section>
 
 <section class="chart-card cat-trend-card" id="cat-trend" hidden>
     <h2 class="chart-title">הוצאות לפי קטגוריה</h2>
     <div class="tx-cat-chips cat-trend-chips" role="group" aria-label="בחירת קטגוריה"></div>
-    <div class="cat-trend-stats" id="catTrendStats" aria-live="polite"></div>
+    <p class="cmp-line" id="catTrendLine" aria-live="polite" hidden></p>
     <div class="line-chart-wrap cat-trend-wrap">
         <canvas id="categoryChart" role="img" aria-label="הוצאה בקטגוריה שנבחרה בכל חודש"></canvas>
     </div>
+    <div class="cmp-stats" id="catTrendStats" aria-live="polite"></div>
 </section>
 
 <section class="chart-card member-trend-card" id="memberTrendCard" hidden>
-    <h2 class="chart-title">הוצאות לפי בן משפחה</h2>
+    <h2 class="chart-title">לפי בן משפחה</h2>
+    <div class="cmp-switch" id="memberKinds" role="group" aria-label="הוצאות או הכנסות" hidden>
+        <button type="button" class="active" data-kind="expense" aria-pressed="true">הוצאות</button>
+        <button type="button" data-kind="income" aria-pressed="false">הכנסות</button>
+    </div>
     <div class="line-chart-wrap member-trend-wrap">
         <canvas id="memberTrendChart" role="img" aria-label="הוצאות של כל בן משפחה בכל חודש"></canvas>
     </div>
-    <p class="member-trend-avgs" id="memberTrendAvgs" aria-live="polite"></p>
+    <div class="cmp-stats" id="memberStats" aria-live="polite"></div>
 </section>
 
 {# The year so far comes before the tables (Matan, 7.12): under twelve rows of

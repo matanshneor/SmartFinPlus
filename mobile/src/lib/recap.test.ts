@@ -241,7 +241,20 @@ test("a year's category opens to its expenses by name, with how many times and t
   assert.deepEqual(top.rows[1].items, []);
 });
 
-test("a project's amount says what it is: what went out, what was saved, or both", () => {
+test("a project shows one amount: its savings, or its cost after its income, or what it made", () => {
+  const rows = card(yearStory(year({ projects: [
+    { icon: '💍', name: 'חתונה', total: 52000, spent: 52000, saved: 0, kind: 'expense', cost: 14000 },
+    { icon: '🎪', name: 'יריד', total: 300, spent: 300, saved: 0, kind: 'expense', cost: -1200 },
+    { icon: '🚗', name: 'רכב חדש', total: 3000, spent: 0, saved: 3000, kind: 'savings', cost: 0 },
+  ] }), NOW).cards, 'list').rows;
+  assert.deepEqual(rows.map((r) => r.parts), [
+    [{ label: 'עלות', amount: '₪14,000' }],
+    [{ label: 'רווח', amount: '₪1,200', good: true }],
+    [{ label: 'נחסכו', amount: '₪3,000', saved: true }],
+  ]);
+});
+
+test("from a server before 16.12, a project's amount says what went out, what was saved, or both", () => {
   const rows = card(yearStory(year(), NOW).cards, 'list').rows;
   assert.deepEqual(rows.map((r) => r.parts), [
     [{ label: 'יצאו', amount: '₪9,400' }],
