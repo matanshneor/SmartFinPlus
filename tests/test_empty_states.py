@@ -98,8 +98,8 @@ def test_every_page_that_can_be_empty_says_so():
                  "projects_view.html", "project_detail_view.html", "settings_view.html"):
         html = (_TPL / page).read_text(encoding="utf-8")
         # On projects the empty state is an invitation to start, with ideas
-        # (Matan, 5.10)
-        marker = "project-ideas-title" if page == "projects_view.html" else "empty-state"
+        # (Matan, 5.10); since 15.12 the app's `Ideas`, a row per idea
+        marker = 'class="project-row project-idea' if page == "projects_view.html" else "empty-state"
         assert marker in html, f"{page} has no empty state"
 
 

@@ -103,4 +103,8 @@ def test_the_month_script_opens_member_rows():
     from pathlib import Path
     js = (Path(__file__).resolve().parent.parent / "frontend/static/js/month.js").read_text(encoding="utf-8")
     assert js.count("e.target.closest('.legend-item.clickable, .member-bar.clickable')") == 2
-    assert '.member-bar.clickable[aria-expanded="true"]' in js
+    # Each row opens and closes by itself, as the app's `MemberRow` and
+    # `LegendRow` (16.12): opening one no longer closes the others
+    assert "closeOtherCategories" not in js
+    toggle = js[js.index("function toggleExpand(trigger) {"):]
+    assert "trigger.setAttribute('aria-expanded', isOpen);" in toggle[:toggle.index("\n}\n")]

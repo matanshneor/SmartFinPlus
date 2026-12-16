@@ -18,7 +18,9 @@ _TEMPLATES = sorted((_ROOT / "frontend/templates").glob("*.html"))
 
 
 def _rule(selector):
-    i = _CSS.index(selector + " {")
+    # The rule whose selector starts a line, not a screen's own narrower one
+    # (`#txScreen .tx-screen-body`, 16.12)
+    i = re.search(r"(?m)^" + re.escape(selector) + r" \{", _CSS).start()
     return _CSS[i:_CSS.index("}", i)]
 
 

@@ -477,8 +477,10 @@ def test_the_project_value_sits_above_the_squares_with_its_short_name():
     """Matan (30.9): only "the project's cost / value", at the top, and below it
     expenses and income, equal."""
     html = screen_source("project_detail")
-    assert "<p class=\"kpi-label\">עלות / שווי הפרויקט</p>" in html
-    assert html.index('class="project-net') < html.index('<div class="hero-totals"')
+    # Since the app's Ivory top (15.12): the net with no box, then the totals
+    # as plain columns (`project/[id].tsx`)
+    assert "<p class=\"project-net-label\">עלות / שווי הפרויקט</p>" in html
+    assert html.index('class="project-net') < html.index('<div class="project-cols"')
 
 
 @pytest.mark.parametrize("target,spent,pct,danger", [
@@ -493,7 +495,8 @@ def test_the_target_bar_sits_under_the_squares(project_client, target, spent, pc
     html = screen_page("project_detail")
     assert "התקדמות מול היעד</h2>" not in html
     hero = html.index("{% block hero %}")
-    assert hero < html.index('class="hero-totals"') < html.index('class="hero-bar"') < html.index("{% endblock %}", hero)
+    # The app's columns and bar (Ivory, 15.12), still on the top in that order
+    assert hero < html.index('class="project-cols"') < html.index('class="project-bar"') < html.index("{% endblock %}", hero)
     p = _project([], track_income=False, track_savings=False, budget_target=target)
     p.update(spent=spent, remaining=(target - spent) if target else None)
     project_client.state["project"] = p
@@ -775,7 +778,11 @@ def test_the_month_header_stays_on_top_once_the_balance_scrolls_away():
     assert "window.sfMoney(valueEl.dataset.countup)" in js
     assert "window.addEventListener('sf:refreshed', build);" in js
     css = _read("frontend/static/css/style.css")
-    assert "padding: calc(env(safe-area-inset-top, 0px) + 10px) 18px 8px;" in css
+    # As the app's `StickyBar` (16.12): a 44px row under the clock
+    sticky = css[css.index(".month-sticky-top {"):]
+    sticky = sticky[:sticky.index("}")]
+    assert "min-height: calc(env(safe-area-inset-top, 0px) + 44px);" in sticky
+    assert "padding: env(safe-area-inset-top, 0px) 18px 0;" in sticky
 
 
 def test_a_slow_page_change_shows_a_skeleton_and_a_fast_one_does_not():
@@ -874,10 +881,14 @@ def test_jumping_to_a_department_clears_the_sticky_bar():
     rule = rule[:rule.index("}")]
     # 104px since 22.11: the bar carries a row of section shortcuts under the title
     assert "scroll-margin-top: calc(104px + env(safe-area-inset-top, 0px));" in rule
+    # The bar as the app's `StickyBar` (`stickyHeight`, 16.12): 44 for the
+    # month and its balance, 46 for the shortcuts, and room under it
     sticky = css[css.index(".month-sticky-top {"):]
     sticky = sticky[:sticky.index("}")]
-    assert "padding: calc(env(safe-area-inset-top, 0px) + 10px) 18px 8px;" in sticky, \
+    assert "min-height: calc(env(safe-area-inset-top, 0px) + 44px);" in sticky, \
         "the sticky header's height changed: update the 104px"
+    nav = css[css.index(".month-sticky-nav {"):]
+    assert "height: 46px;" in nav[:nav.index("}")], "the sticky header's height changed: update the 104px"
 
 
 def test_only_the_settings_list_edits_a_series_from_now():
@@ -954,7 +965,8 @@ def test_the_projects_page_says_projects_are_outside_the_month_balance():
     are no projects. In the app's term: "מאזן החודש"."""
     html = screen_source("projects")
     hero = html[html.index("{% block hero %}"):html.index("{% endblock %}", html.index("{% block hero %}"))]
-    assert '<p class="hero-note">העסקאות של הפרויקטים לא נכללות במאזן החודש' in hero
+    # In the app's words since 15.12 (`PROJECTS_TEXT.note`): the site says what the app says
+    assert '<p class="projects-note">מעקב אחרי עסקאות של פרויקט, בנפרד מהמאזן החודשי</p>' in hero
 
 
 def test_the_compare_page_has_a_range_for_both_charts():

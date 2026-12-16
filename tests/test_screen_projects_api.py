@@ -147,13 +147,18 @@ def test_one_project_shows_its_own_numbers_as_on_the_old_page(client, project, r
     assert api["hero"]["count"] is None
 
 
-def test_no_active_project_is_an_invitation_and_no_new_button_up_top(client):
+def test_no_active_project_is_an_invitation_and_the_new_button_stays_up_top(client):
     client.state["active"] = []
     api = _as_proven(client, "none-active", "hero", "tiles", "finished")
     assert api["tiles"] == [] and api["single_id"] is None
+    # The answer is the same as ever (installed apps read it)...
     assert api["hero"] == {"new_button": False, "count": None, "summary": None}
-    # There are finished ones: "פרויקט חדש", not "the first"
-    assert "view.finished.length ? 'פרויקט חדש' : 'הפרויקט הראשון שלכם'" in _JS
+    # ...but the page draws it as the app does (15.12): "＋ פרויקט חדש" up top
+    # whatever `new_button` says, and the ideas below instead of a "first
+    # project" box
+    assert "byId('newProjectBtn').hidden = false;" in _JS
+    assert "הפרויקט הראשון שלכם" not in _JS
+    assert "list.replaceChildren(byId('tplNoProjects').content.cloneNode(true));" in _JS
 
 
 # ─── Finished projects ──────────────────────────────────────────────────────
@@ -210,8 +215,8 @@ def test_nothing_in_the_fixed_page_belongs_to_a_family():
 
 def test_what_the_styles_and_the_add_window_hold_on_to_is_in_the_page():
     for hook in ('id="activeProjects"', 'id="finishedProjects"', 'id="projectsList"', 'id="sfPageProject"',
-                 'id="newProjectBtn"', 'class="project-tile-foot"', 'class="project-tile-tags"',
-                 'class="finished-row"', 'class="hero-note"', "data-soft-reload", "project-idea tint-"):
+                 'id="newProjectBtn"', 'class="project-tile-end"', 'class="project-tile-tags"',
+                 'class="project-row finished-row"', 'class="projects-note"', "data-soft-reload", "project-idea tint-"):
         assert hook in _VIEW, f"{hook} is missing from the page that loads its own data"
     assert "dataset.addToProject = p.id" in _JS, "the + on a tile opens the add window on its project"
 

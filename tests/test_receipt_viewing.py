@@ -54,13 +54,10 @@ def test_the_badge_opens_the_in_app_viewer_and_voiceover_gets_a_real_link(monkey
         assert '<span class="receipt-badge" title="צפייה בקבלה" aria-hidden="true"' in html, \
             f"{page}: the icon is still a link"
         js = (_ROOT / "frontend/static/js" / script).read_text(encoding="utf-8")
-        if script != "home.js":
-            # The month's and a project's rows are filled by one helper (16.12)
-            assert "window.sfTxFace(" in js, script
-            js = (_ROOT / "frontend/static/js/core.js").read_text(encoding="utf-8")
-            assert "if (r.receipt && !r.projected) receipt.dataset.href = r.receipt; else receipt.remove();" in js
-        else:
-            assert "if (r.receipt) receipt.dataset.href = r.receipt; else receipt.remove();" in js, script
+        # Every list's rows, home's "recent" included, are filled by one helper (16.12)
+        assert "window.sfTxFace(" in js, script
+        js = (_ROOT / "frontend/static/js/core.js").read_text(encoding="utf-8")
+        assert "if (r.receipt && !r.projected) receipt.dataset.href = r.receipt; else receipt.remove();" in js
         assert '<a class="receipt-badge"' not in html
         assert 'data-receipt-id' not in html + js, f"{page}: the old button remained"
     base = (_ROOT / "frontend/templates/base.html").read_text(encoding="utf-8")

@@ -126,9 +126,12 @@ def test_no_active_projects_invites_to_start_one(client, fake):
     invite = invite[invite.index('<template id="tplNoProjects">'):]
     invite = invite[:invite.index("</template>")]
     assert "רעיונות להתחלה" in invite
-    assert invite.count('class="project-tile project-idea') == 1, "one written in a loop over the four ideas"
+    # As the app's `Ideas` (15.12): a row per idea, written once in a loop;
+    # no "your first project" box any more, the button up top starts an empty one
+    assert invite.count('class="project-row project-idea') == 1, "one written in a loop over the four ideas"
     assert "('✈️', 'טיול'), ('🔨', 'שיפוץ'), ('🎉', 'אירוע'), ('🚗', 'רכב')" in invite
-    assert "view.finished.length ? 'פרויקט חדש' : 'הפרויקט הראשון שלכם'" in screen_js("projects")
+    assert "הפרויקט הראשון שלכם" not in screen_js("projects")
+    assert "byId('newProjectBtn').hidden = false;" in screen_js("projects")
 
 
 def test_one_active_project_is_the_default_for_plus(client):
@@ -169,7 +172,8 @@ def test_finished_projects_are_small_but_still_open(client):
     page = screen_page("projects")
     row = page[page.index('<template id="tplFinishedRow">'):]
     row = row[:row.index("</template>")]
-    assert 'class="finished-row"' in row and "project-tile" not in row
+    # A row in a card as in the app (15.12), the same shape as an idea's: not a tile
+    assert 'class="project-row finished-row"' in row and "project-tile" not in row
 
 
 def test_settings_says_no_recurring_instead_of_zero():

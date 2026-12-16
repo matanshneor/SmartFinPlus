@@ -70,18 +70,23 @@ def test_fixed_and_variable_sit_small_beside_the_donut():
     small at the side of the chart"."""
     tpl = screen_source("month")
     assert "fixed-split" not in tpl
-    corner = tpl[tpl.index('<div class="split-corner">'):]
+    # Since 16.12 as the app (`Pair`): small, side by side under the ring
+    corner = tpl[tpl.index('<div class="split-pairs">'):]
     corner = corner[:corner.index("</div>")]
-    assert "קבועות" in corner and "משתנות" in corner          # both on the same side
+    assert "קבועות" in corner and "משתנות" in corner          # both in one line
     src = (_ROOT / "backend/app.py").read_text(encoding="utf-8")
     assert 'fixed_split = {"fixed": fixed_total, "variable": round(exp_total - fixed_total, 2)}' in src
 
 
 def test_opening_a_category_closes_the_others():
-    """Matan (13.10): "when one category is tapped, the others close immediately"."""
-    for name in ("month.js", "project-detail.js"):
-        js = (_ROOT / "frontend/static/js" / name).read_text(encoding="utf-8")
-        assert "if (isOpen) closeOtherCategories(trigger, wrap);" in js, name
+    """Matan (13.10): "when one category is tapped, the others close immediately".
+    The project page still does. The month page follows the app since 16.12: its
+    `LegendRow` opens and closes each line by itself, so there the others stay
+    as they were."""
+    js = (_ROOT / "frontend/static/js/project-detail.js").read_text(encoding="utf-8")
+    assert "if (isOpen) closeOtherCategories(trigger, wrap);" in js
+    month = (_ROOT / "frontend/static/js/month.js").read_text(encoding="utf-8")
+    assert "closeOtherCategories" not in month and "function toggleExpand(trigger) {" in month
 
 
 def test_the_split_is_separated_from_the_list_and_budgets_have_no_bar():

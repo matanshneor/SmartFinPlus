@@ -30,17 +30,20 @@ settingsHeaders.forEach(function (header) {
         const isOpen = group.classList.toggle('open');
         header.setAttribute('aria-expanded', isOpen);
         if (!isOpen) return;
-        let closedAbove = false;
         settingsHeaders.forEach(function (other) {
             const otherGroup = other.closest('.settings-group');
             if (otherGroup === group || !otherGroup.classList.contains('open')) return;
             otherGroup.classList.remove('open');
             other.setAttribute('aria-expanded', 'false');
-            if (otherGroup.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING) closedAbove = true;
         });
-        // An open box above it closed: the page jumped and the new box escaped upwards.
-
-        if (closedAbove) group.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        // A box that opens comes up to the top of the screen, 16px under it,
+        // with what it holds below it, as the app's `flip` does (Matan, 9.12:
+        // it used to open where it stood, often half below the fold). Once the
+        // layout has settled: a box above it may have closed and moved it.
+        setTimeout(function () {
+            const at = group.getBoundingClientRect().top + window.scrollY - 16;
+            window.scrollTo({ top: Math.max(0, at), behavior: 'smooth' });
+        }, 60);
         // Opens with a slide (motion round, 7.10). Only the opening: the group
         // closing above closes right away, otherwise the scroll to the new one is
         // calculated while the page is still moving

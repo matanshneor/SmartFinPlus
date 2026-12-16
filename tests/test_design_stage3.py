@@ -32,10 +32,14 @@ def test_the_month_balance_matches_home():
     assert '<p class="month-net-value" id="monthNetValue"></p>' in screen_page("month")
     # Whole shekels, worded by the server (`whole`: `| round | int | money`)
     assert '"text": ("-" if deficit else "") + whole(abs(summary["remaining"])),' in screen_server("month")
-    for rule in (".hero-amount.surplus", ".month-net.surplus .month-net-value", ".month-sticky-value.surplus"):
-        assert "var(--color-income-light)" in _rule(rule)
-    for rule in (".hero-amount.deficit", ".month-net.deficit .month-net-value", ".month-sticky-value.deficit"):
-        assert "var(--color-expense-light)" in _rule(rule)
+    assert "var(--color-income-light)" in _rule(".hero-amount.surplus")
+    assert "var(--color-expense-light)" in _rule(".hero-amount.deficit")
+    # The month's balance and its sticky bar as the app's month tab (16.12):
+    # in the top's ink, red only in a deficit, never green
+    assert ".month-net.surplus" not in _CSS and ".month-sticky-value.surplus" not in _CSS
+    assert "color: var(--hero-text)" in _rule(".month-net-value")
+    for rule in (".month-net.deficit .month-net-value", ".month-sticky-value.deficit"):
+        assert "var(--color-expense)" in _rule(rule)
     assert "gold" not in _rule(".hero-amount")               # no income yet: neutral
     home = _tpl("index.html")
     assert '{% if deficit %}deficit{% elif not no_income_yet %}surplus{% endif %}' in home
@@ -178,7 +182,10 @@ def test_project_actions_live_in_the_header():
 def test_the_projects_header_is_one_line_of_explanation():
     tpl = screen_page("projects")
     assert '<p class="hero-subtitle">' not in tpl
-    assert '<p class="hero-note">העסקאות של הפרויקטים לא נכללות במאזן החודש</p>' in tpl
+    # The app's line under the title (`PROJECTS_TEXT.note`, Matan 15.12: the
+    # site exactly like the app), still one line and still saying the projects
+    # stand apart from the month
+    assert '<p class="projects-note">מעקב אחרי עסקאות של פרויקט, בנפרד מהמאזן החודשי</p>' in tpl
 
 
 def test_the_month_recap_tiles_are_whole_shekels_too():

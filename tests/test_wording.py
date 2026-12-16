@@ -100,16 +100,16 @@ def test_a_sequence_of_steps_reads_right_to_left():
     assert '"שייך לפרויקט" ←' in html
 
 
-@pytest.mark.parametrize("is_future,arrow", [(False, "חזרה לחודש הנוכחי ←"),
-                                              (True, "→ חזרה לחודש הנוכחי")],
-                         ids=["from-the-past", "from-the-future"])
-def test_back_to_this_month_points_the_right_way(is_future, arrow):
+@pytest.mark.parametrize("is_future", [False, True], ids=["from-the-past", "from-the-future"])
+def test_back_to_this_month_points_the_right_way(is_future):
     """From November, when September is the current month, returning is backwards in
-    time."""
+    time. The words carry no arrow, as the app's month tab says them (16.12,
+    `MONTH_TEXT.backToCurrent`): the way back is told by the side the month
+    slides in from, which `older` decides."""
     from _address import month_page
     today = date(2026, 11, 15)
     m = month_page("year=2027&month=1" if is_future else "year=2026&month=9", today)
-    assert m["back"]["text"] == arrow and m["back"]["older"] is is_future
+    assert m["back"]["text"] == "חזרה לחודש הנוכחי" and m["back"]["older"] is is_future
 
 
 def test_the_route_knows_a_future_month():

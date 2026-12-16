@@ -17,7 +17,9 @@ _CSS = (Path(__file__).resolve().parent.parent / "frontend/static/css/style.css"
 
 
 def _rule(selector: str) -> str:
-    return re.search(re.escape(selector) + r"\s*\{(.*?)\}", _CSS, re.S).group(1)
+    # The rule whose selector starts a line: not a page's own narrower one, such
+    # as `.home-recent .cat-tx-row.swipe-ready > .swipe-content` (16.12)
+    return re.search(r"(?m)^" + re.escape(selector) + r"\s*\{(.*?)\}", _CSS, re.S).group(1)
 
 
 def test_the_row_is_taller_than_its_content_which_is_why_this_matters():

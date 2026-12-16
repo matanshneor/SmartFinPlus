@@ -197,11 +197,17 @@ def test_the_save_button_is_gold_for_every_type():
 
 
 def test_the_summary_is_one_card_with_dividers():
+    """Since Ivory (16.12, the site like the app) the three are plain columns
+    with no card: a hairline under them and one between each two that stops
+    12px short of the top and the bottom (`Stat` in the app's `(tabs)/index.tsx`).
+    Still one unit with dividers, and still not three separate cards."""
     cards = _rule(".summary-cards")
-    assert "gap" not in cards and "box-shadow: var(--shadow-card)" in cards and "overflow: hidden" in cards
+    assert "gap" not in cards and "box-shadow" not in cards
+    assert "border-bottom: 1px solid var(--divider-subtle)" in cards
     cell = _rule(".summary-card")
     assert "box-shadow" not in cell and "border-radius" not in cell
-    assert "border-inline-start" in _rule(".summary-card + .summary-card")
+    line = _rule(".summary-card + .summary-card::before")
+    assert "inset-block: 12px" in line and "width: 1px" in line and "background: var(--divider-subtle)" in line
     motion = (_ROOT / "frontend/static/js/motion.js").read_text(encoding="utf-8")
     assert "'.summary-cards, .chart-card," in motion      # the card rises as one unit, not three cells
 

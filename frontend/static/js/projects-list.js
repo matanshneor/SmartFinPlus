@@ -45,14 +45,14 @@ function tile(p) {
     name.href = p.href;
     name.textContent = p.name;
     // What the tile says, in one sentence for a screen reader, as the app reads it
-    const numbers = p.numbers ? p.numbers.lead + ' ' + p.numbers.amount + ' ' + p.numbers.tail : null;
-    name.setAttribute('aria-label', [p.name, p.pct != null ? p.pct + '%' : null, p.description, numbers, p.over_tag,
+    const said = p.numbers ? p.numbers.lead + ' ' + p.numbers.amount + ' ' + p.numbers.tail : null;
+    name.setAttribute('aria-label', [p.name, p.pct != null ? p.pct + '%' : null, p.description, said, p.over_tag,
         p.personal ? 'אישי' : null, p.savings ? 'חיסכון' : null, p.last].filter(Boolean).join(', '));
     put(slot(node, 'description'), p.description);
 
-    const nums = slot(node, 'numbers');
-    if (p.numbers) nums.append(p.numbers.lead + ' ', make('b', '', p.numbers.amount), ' ' + p.numbers.tail);
-    else nums.remove();
+    const numbers = slot(node, 'numbers');
+    if (p.numbers) numbers.append(p.numbers.lead + ' ', make('b', '', p.numbers.amount), ' ' + p.numbers.tail);
+    else numbers.remove();
 
     // How far along: a ring with the share inside; none, an empty place above the +
     const ring = slot(node, 'ring');

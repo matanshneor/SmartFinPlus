@@ -162,8 +162,12 @@ def test_the_projects_section_is_one_row_per_project():
     js = (_JS / "month-view.js").read_text(encoding="utf-8")
     block = js[js.index("function projectsCard(projects) {"):js.index("// ── The hero ──")]
     assert "projects.forEach(function (p) {" in block
-    assert "rows: [true], chevron: 'tplChevron'" in block, "the row doesn't open"
-    assert "li.appendChild(rowList(p.rows, { href: p.href, text: 'לעמוד הפרויקט ←' }));" in block
+    # As the app's `Project` (16.12): the row opens to its transactions when it
+    # has any, with the chevron that comes with opening (`legend`), and nothing
+    # under them leads elsewhere
+    assert "rows: p.rows" in block, "the row doesn't open"
+    assert "if (p.rows.length) opened(li, p.rows);" in block
+    assert "לעמוד הפרויקט" not in block
     assert "פרויקטים החודש" in card
 
 
