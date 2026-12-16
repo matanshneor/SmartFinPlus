@@ -1,12 +1,10 @@
-"""Entrance on scroll (Matan, 11.10): "what comes in should start coming in
-slowly with the scroll".
+"""No entrance on scroll (16.12: the site like the app, which has none).
 
-A card below the screen comes in when you scroll to it, tied to the scroll
-position: not a time-based animation that runs on load when nobody is looking. In
-the browser (Chrome, sample data): opacity rises gradually with the scroll (0.30 →
-0.51 → 0.73 → 0.94 → 1), at the end of every page no card is faded, and on the
-fallback path (without animation-timeline) a card that was skipped over appears
-when you scroll to it.
+Until then a card below the screen came in when it was scrolled to, tied to the
+scroll position (Matan, 11.10: "what comes in should start coming in slowly
+with the scroll"). The app shows what is below the screen as it is, so the site
+does too: only what is on screen at load still enters (the stagger), and a card
+below the fold is never left faded.
 """
 from pathlib import Path
 
@@ -19,37 +17,26 @@ _CSS = (_ROOT / "frontend/static/css/style.css").read_text(encoding="utf-8")
 _MOTION = (_ROOT / "frontend/static/js/motion.js").read_text(encoding="utf-8")
 
 
-def test_cards_below_the_fold_enter_with_the_scroll():
-    block = _CSS[_CSS.index("@supports (animation-timeline: view()) {"):]
-    block = block[:block.index("}\n}")]
-    assert "animation-timeline: view(block);" in block
-    assert "animation-range: entry 0% entry 140px;" in block      # the same distance for every card
+def test_nothing_enters_with_the_scroll():
+    assert "animation-timeline: view(" not in _CSS
+    assert "@keyframes reveal-in" not in _CSS
+    assert ".reveal-scroll" not in _CSS and ".reveal-fallback" not in _CSS
+    assert "setupReveal" not in _MOTION and "reveal-scroll" not in _MOTION and "reveal-fallback" not in _MOTION
+    assert "new IntersectionObserver(" not in _MOTION
 
 
-def test_the_reveal_moves_with_translate_not_transform():
-    """transform overrides the swipes (the "השבוע" card writes transform)."""
-    keyframes = _CSS[_CSS.index("@keyframes reveal-in {"):]
-    keyframes = keyframes[:keyframes.index("}\n}")]
-    assert "translate:" in keyframes and "transform" not in keyframes
-
-
-def test_only_cards_below_the_fold_wait_for_the_scroll():
-    assert "if (!belowTheFold(el)) return;" in _MOTION
+def test_only_what_is_on_screen_at_load_enters():
+    """A card below the fold takes no part in the stagger, so it is never
+    waiting at `opacity: 0` for a scroll."""
     assert "const below = all.filter(belowTheFold);" in _MOTION
+    assert "return below.indexOf(el) === -1" in _MOTION
 
 
-def test_older_browsers_get_a_soft_entrance_instead():
-    assert "CSS.supports('animation-timeline: view()')" in _MOTION
-    assert "new IntersectionObserver(" in _MOTION
-    assert ".reveal-fallback.is-in { opacity: 1; translate: 0 0; }" in _CSS
+def test_reduced_motion_still_has_no_entrance():
+    block = _MOTION[_MOTION.index("function runStagger"):]
+    assert "if (reduceMotion) return;" in block[:200]
 
 
-def test_reduced_motion_shows_everything_at_once():
-    assert "if (reduceMotion) return;" in _MOTION[_MOTION.index("function setupReveal"):]
-    rm = _CSS[_CSS.rindex("@media (prefers-reduced-motion: reduce) {", 0, _CSS.index(".reveal-fallback.is-in")+400):]
-    assert ".reveal-scroll { animation: none; }" in rm
-
-
-def test_new_content_after_a_soft_swap_also_enters_with_the_scroll():
+def test_new_content_after_a_soft_swap_is_simply_there():
     hook = _MOTION[_MOTION.index("window.addEventListener('sf:refreshed'"):]
-    assert "setupReveal(" in hook[:hook.index("});")]
+    assert "runBars();" in hook[:hook.index("});")]

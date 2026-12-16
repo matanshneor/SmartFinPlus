@@ -19,7 +19,10 @@
         box.setAttribute('aria-label', 'קבלה');
         box.hidden = true;
         box.innerHTML =
-            '<button type="button" class="receipt-viewer-close" aria-label="סגירה">✕</button>' +
+            // The app's ✕ (`ui/ReceiptViewer.tsx`, 16.12): two lines, not a letter
+            '<button type="button" class="receipt-viewer-close" aria-label="סגירה">' +
+                '<svg viewBox="0 0 24 24" width="18" height="18" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">' +
+                '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>' +
             '<div class="receipt-viewer-stage"><img alt="הקבלה המצורפת"></div>' +
             '<p class="receipt-viewer-fail" hidden>לא הצלחנו להציג את הקבלה כאן. ' +
             '<a target="_blank" rel="noopener">פתיחה בלשונית</a></p>';

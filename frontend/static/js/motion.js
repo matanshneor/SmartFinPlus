@@ -75,44 +75,14 @@
     /* 2. Cards entering.
      *
      * What is on screen at load enters gradually (stagger), as always. What is
-     * below it enters **with the scroll** (Matan, 11.10: "what comes in should
-     * start coming in slowly with the scroll"): until then the cards below the
-     * screen also "entered" on load, when nobody saw, and scrolling to them they
-     * just stood there.
-     *
-     * The entrance is tied to the scroll position and not to time: fast is fast,
-     * slow is slow, stopping stops, and scrolling back reverses. In a browser
-     * that supports it (`animation-timeline: view()`, Safari 26 and Chrome) this
-     * is CSS only, with no JS during scrolling. In an old browser: a soft
-     * entrance the moment the card appears (`IntersectionObserver`). */
+     * below it doesn't enter at all any more: it is simply there when scrolled
+     * to, as in the app, which has no entrance on scroll (16.12, the site like
+     * the app; Matan's 11.10 entrance with the scroll is gone). */
     const REVEAL = '.summary-cards, .chart-card, .transaction-item, .settings-card, ' +
                    '.month-item, .alert-card, .kpi-card, .empty-state, .settings-group, ' +
                    '.empty-row, .project-tile';
-    const scrollTimeline = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
-    let revealObserver = null;
 
     function belowTheFold(el) { return el.getBoundingClientRect().top > window.innerHeight - 40; }
-
-    function setupReveal(els) {
-        if (reduceMotion) return;
-        els.forEach(function (el) {
-            if (el.classList.contains('reveal-scroll') || el.classList.contains('reveal-fallback')) return;
-            if (!belowTheFold(el)) return;
-            if (scrollTimeline) { el.classList.add('reveal-scroll'); return; }
-            if (!('IntersectionObserver' in window)) return;
-            if (!revealObserver) {
-                revealObserver = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (en) {
-                        if (!en.isIntersecting) return;
-                        en.target.classList.add('is-in');
-                        revealObserver.unobserve(en.target);
-                    });
-                }, { rootMargin: '0px 0px -60px 0px', threshold: 0.05 });
-            }
-            el.classList.add('reveal-fallback');
-            revealObserver.observe(el);
-        });
-    }
 
     /* A page that loads its own data (the frontend/backend split) has nothing
      * to bring in when the document is ready: its cards are still hidden, or
@@ -138,7 +108,6 @@
         const items = all.filter(function (el) {
             return below.indexOf(el) === -1 && !el.matches('.settings-group, .empty-row, .project-tile');
         });
-        setupReveal(below);
         items.forEach(function (el, i) {
             el.style.animationDelay = Math.min(i * 55, 600) + 'ms';
             el.classList.add('anim-rise');
@@ -197,9 +166,5 @@
     window.addEventListener('sf:refreshed', function () {
         runCountUps();
         runBars();
-        // New content (soft refresh, month switch): what is below the screen
-        // enters with the scroll
-
-        setupReveal(Array.prototype.slice.call(document.querySelectorAll(REVEAL)));
     });
 })();

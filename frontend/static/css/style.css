@@ -1487,38 +1487,6 @@ a.alert-card:active { transform: scale(0.98); }
     animation: rise-in 0.55s var(--ease-out) forwards;
 }
 
-/* ─── Entering with the scroll (Matan, 11.10) ──────────────────────
-   A card below the screen enters as you scroll to it, tied to the scroll: it
-   rises and brightens exactly at the finger's pace, over its first 140 pixels on
-   screen: the same distance for a short row and a tall card. `translate` and not
-   `transform`, so as not to override the swipes, which write `transform` (the
-   "this week" card). The first part of the entrance happens behind the
-   translucent bar; at the end of the page even the last row is already whole
-   (the bottom of `main` is taller than 140 minus a row height). */
-@keyframes reveal-in {
-    from { opacity: 0; translate: 0 28px; }
-    to   { opacity: 1; translate: 0 0; }
-}
-@supports (animation-timeline: view()) {
-    .reveal-scroll {
-        animation: reveal-in linear both;
-        animation-timeline: view(block);
-        animation-range: entry 0% entry 140px;
-    }
-}
-/* A browser without scroll-driven animations: a soft entrance the moment the
-   card appears */
-.reveal-fallback {
-    opacity: 0;
-    translate: 0 26px;
-    transition: opacity 0.5s ease-out, translate 0.6s var(--ease-out);
-}
-.reveal-fallback.is-in { opacity: 1; translate: 0 0; }
-@media (prefers-reduced-motion: reduce) {
-    .reveal-scroll { animation: none; }
-    .reveal-fallback { opacity: 1; translate: none; transition: none; }
-}
-
 /* ─── Toast + confirm dialog ─────────────────────────────────────── */
 
 /* A locked "recurring transaction" checkbox: an occurrence already belonging to
@@ -6582,23 +6550,26 @@ body.tx-screen-open { overflow: hidden; }
 }
 
 
-/* ─── Viewing a receipt inside the app (`js/receipt-viewer.js`, Matan 12.10) ─── */
+/* ─── Viewing a receipt inside the app (`js/receipt-viewer.js`, Matan 12.10) ───
+   As the app's (`ui/ReceiptViewer.tsx`, 16.12): a dark screen, the picture
+   over its whole width, and a round ✕ at the top left, 8 under the clock */
 .receipt-viewer {
-    position: fixed; inset: 0; z-index: 400; background: rgba(8, 6, 3, 0.94);
+    position: fixed; inset: 0; z-index: 400; background: #0B0906;
     display: flex; align-items: center; justify-content: center;
-    padding: calc(56px + env(safe-area-inset-top, 0px)) 12px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
 }
 .receipt-viewer[hidden] { display: none; }
 .receipt-viewer-stage { max-width: 100%; max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; }
-.receipt-viewer-stage img { display: block; max-width: 100%; max-height: calc(100dvh - 90px); border-radius: var(--radius-xs); cursor: zoom-in; }
+.receipt-viewer-stage img { display: block; max-width: 100%; max-height: 100dvh; cursor: zoom-in; }
 .receipt-viewer.zoomed .receipt-viewer-stage { width: 100%; height: 100%; }
 .receipt-viewer.zoomed .receipt-viewer-stage img { max-width: none; max-height: none; width: 220%; cursor: zoom-out; }
 .receipt-viewer-close {
-    position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline-start: 12px;
-    width: 40px; height: 40px; border-radius: 50%; border: 0;
-    background: rgba(255, 255, 255, 0.14); color: #fff; font-size: var(--text-title); cursor: pointer;
+    position: absolute; z-index: 1; top: calc(8px + env(safe-area-inset-top, 0px)); inset-inline-end: 16px;
+    width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.25); cursor: pointer;
 }
-.receipt-viewer-fail { color: #E7E0D2; text-align: center; }
+.receipt-viewer-close:active { opacity: 0.6; }
+.receipt-viewer-fail { padding: 28px; color: #FFFFFF; font-size: 1rem; font-weight: 500; text-align: center; }
 .receipt-viewer-fail a { color: #E3BE55; }
 
 
