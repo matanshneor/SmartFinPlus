@@ -100,3 +100,16 @@ def test_the_card_says_the_shared_budget_on_the_site_and_in_the_app():
     root = Path(__file__).resolve().parent.parent
     assert sentence in (root / "frontend/templates/index_view.html").read_text(encoding="utf-8")
     assert f"text: '{sentence}'" in (root / "mobile/src/lib/home.ts").read_text(encoding="utf-8")
+
+
+def test_the_card_shows_two_people_rather_than_faces():
+    """One icon, two people in a soft gold circle (Matan, 16.12), in place of
+    my initial and a dashed "+": the same on the site and in the app."""
+    root = Path(__file__).resolve().parent.parent
+    page = (root / "frontend/templates/index_view.html").read_text(encoding="utf-8")
+    tpl = page[page.index('<template id="tplInviteCard">'):]
+    tpl = tpl[:tpl.index("</template>")]
+    assert '<span class="invite-card-icon" aria-hidden="true">' in tpl
+    assert "invite-card-faces" not in tpl and 'data-slot="initial"' not in tpl
+    assert "me.textContent = invite.initial" not in (root / "frontend/static/js/home.js").read_text(encoding="utf-8")
+    assert '<Circle cx="9" cy="7" r="4" />' in (root / "mobile/src/home/cards.tsx").read_text(encoding="utf-8")
