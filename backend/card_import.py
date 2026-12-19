@@ -26,6 +26,8 @@ import re
 from datetime import date, datetime, timedelta
 from html.parser import HTMLParser
 
+from .ai_model import OPENAI_ARGS
+
 logger = logging.getLogger(__name__)
 
 MAX_FILE_BYTES = 5 * 1024 * 1024
@@ -939,8 +941,8 @@ def _openai():
 
 def _call_tool(client, tool, prompt, max_tokens):
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        max_tokens=max_tokens,
+        **OPENAI_ARGS,
+        max_completion_tokens=max_tokens,
         tools=[tool],
         tool_choice={"type": "function", "function": {"name": tool["function"]["name"]}},
         messages=[{"role": "user", "content": prompt}],
