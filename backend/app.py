@@ -2313,6 +2313,7 @@ STATIC_PAGES = {
     "privacy":        ("privacy.html",             {}),
     "terms":          ("terms.html",               {}),
     "app":            ("app_download.html",        {"app_store_url": APP_STORE_URL}),
+    "moved":          ("moved.html",               {"app_store_url": APP_STORE_URL}),
 }
 
 
@@ -4670,6 +4671,18 @@ def archive_project_route(project_id):
     return jsonify({"status": "ok", "archived": archived})
 
 
+# The site's first address; it now shows only the "we moved" screen (`moved.html`)
+_FIRST_HOST = "smartfin.up.railway.app"
+
+
+def _open_source() -> str:
+    """Where an open came from (Matan, 20.12): the phone app, the first Railway
+    address, or the site."""
+    if _app_client():
+        return "app"
+    return "old_address" if request.host.split(":")[0].lower() == _FIRST_HOST else "site"
+
+
 @app.route("/api/app-open", methods=["POST"])
 @limiter.limit("30 per minute")
 @login_required
@@ -4679,7 +4692,7 @@ def app_open_route():
     Called in the background by `core.js`; the database skips a repeat within 5
     minutes. Always 204: the page doesn't wait for it and shows nothing either
     way, and whether it was recorded is not the browser's business."""
-    db.log_app_open()
+    db.log_app_open(_open_source())
     return "", 204
 
 
@@ -7500,6 +7513,13 @@ def app_download():
     """The link to share for the iPhone app: a preview of our own on WhatsApp,
     then the App Store (`app_download.html`)."""
     return _page("app")
+
+
+@app.route("/moved")
+def moved():
+    """What the first Railway address shows in place of the site's pages: the
+    App Store for an iPhone, the site's own address for everything else."""
+    return _page("moved")
 
 
 # WhatsApp, the iPhone and search engines request these at a fixed URL without

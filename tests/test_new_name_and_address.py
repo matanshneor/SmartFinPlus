@@ -229,7 +229,7 @@ def caddy(tmp_path_factory):
         pytest.skip("caddy isn't installed; CI runs these against the version the frontend ships")
     site = tmp_path_factory.mktemp("site")
     (site / "pages").mkdir()
-    for page in ("terms", "privacy", "reset-password"):
+    for page in ("terms", "privacy", "reset-password", "moved"):
         (site / "pages" / f"{page}.html").write_text(f"<!DOCTYPE html><title>{page}</title>", encoding="utf-8")
     (site / "static" / "css").mkdir(parents=True)
     (site / "static" / "sw.js").write_text("// worker\n", encoding="utf-8")
@@ -323,15 +323,45 @@ def test_the_first_address_stays_as_it_is_until_the_switch(caddy, switch):
         assert _ask(port, path, "frontend.railway.internal", forwarded=_FIRST) == (200, None), path
 
 
-def test_with_the_switch_the_first_address_sends_its_pages_to_the_site(caddy):
-    """307: temporary, so a browser doesn't remember it and the switch can be
-    turned back off."""
+_SITES_OWN = ["/", "/?welcome=1", "/login?reset=1", "/signup", "/month?year=2026&month=9", "/months", "/projects",
+              "/projects/new", "/projects/abc/edit", "/settings", "/import", "/onboarding", "/moved"]
+_SENT_ON = ["/join/K4F2QX", "/signup/x", "/terms", "/privacy", "/reset-password?x=1", "/app"]
+
+
+def _page_at(port, path, **headers):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    try:
+        conn.request("GET", path, headers=headers)
+        res = conn.getresponse()
+        return res.status, res.getheader("Cache-Control"), res.read().decode("utf-8")
+    finally:
+        conn.close()
+
+
+def test_with_the_switch_the_first_address_says_where_the_site_moved(caddy):
+    """Matan, 20.12: one screen in place of every page of the site, and never
+    kept by a browser, so the switch can be turned back off."""
     port = caddy("true")
-    for path in _PAGES:
+    for path in _SITES_OWN:
+        for headers in ({"Host": _FIRST}, {"Host": "x.internal", "X-Forwarded-Host": "SmartFin.up.railway.app:443"}):
+            status, kept, body = _page_at(port, path, **headers)
+            assert (status, kept) == (200, "no-store") and "<title>moved</title>" in body, (path, headers)
+        assert "<title>moved</title>" not in _page_at(port, path, Host="smartfinplus.com")[2] or path == "/moved", path
+
+
+def test_with_the_switch_links_to_the_first_address_still_lead_where_they_led(caddy):
+    """An invitation, a reset link, the terms: sent on with the path and query.
+    307: temporary."""
+    port = caddy("true")
+    for path in _SENT_ON:
         assert _ask(port, path, _FIRST) == (307, _SITE + path)
         assert _ask(port, path, _FIRST, method="HEAD") == (307, _SITE + path)
-        assert _ask(port, path, "frontend.railway.internal", forwarded=_FIRST) == (307, _SITE + path)
-        assert _ask(port, path, "x.internal", forwarded="SmartFin.up.railway.app:443") == (307, _SITE + path)
+        assert _ask(port, path, "x.internal", forwarded=_FIRST) == (307, _SITE + path)
+
+
+def test_the_screen_leads_to_the_app_store_and_to_the_site():
+    page = app.test_client().get("/moved").get_data(as_text=True)
+    assert f'href="{app_module.APP_STORE_URL}"' in page and f'href="{app_module.PUBLIC_SITE_URL}/"' in page
 
 
 def test_what_is_already_running_is_still_answered_at_the_first_address(caddy):

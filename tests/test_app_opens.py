@@ -37,19 +37,19 @@ def client():
 @pytest.mark.unit
 def test_a_signed_in_open_is_recorded(client, monkeypatch):
     calls = []
-    monkeypatch.setattr(app_module.db, "log_app_open", lambda: calls.append(1) or True)
+    monkeypatch.setattr(app_module.db, "log_app_open", lambda source: calls.append(source) or True)
     monkeypatch.setattr(app_module.db, "set_auth_token", lambda t: None)
     with client.session_transaction() as s:
         s["user_id"], s["access_token"] = "u1", "tok"
     res = client.post("/api/app-open", headers={"Accept": "application/json"})
     assert res.status_code == 204
-    assert calls == [1]
+    assert calls == ["site"]
 
 
 @pytest.mark.unit
 def test_without_a_session_nothing_is_recorded(client, monkeypatch):
     monkeypatch.setattr(app_module.db, "log_app_open",
-                        lambda: pytest.fail("recorded without a user"))
+                        lambda source: pytest.fail("recorded without a user"))
     res = client.post("/api/app-open", headers={"Accept": "application/json"})
     assert res.status_code == 401
 
@@ -57,7 +57,7 @@ def test_without_a_session_nothing_is_recorded(client, monkeypatch):
 @pytest.mark.unit
 def test_a_database_failure_is_not_the_users_problem(client, monkeypatch):
     """The page shows nothing either way, so the answer doesn't change either."""
-    monkeypatch.setattr(app_module.db, "log_app_open", lambda: False)
+    monkeypatch.setattr(app_module.db, "log_app_open", lambda source: False)
     monkeypatch.setattr(app_module.db, "set_auth_token", lambda t: None)
     with client.session_transaction() as s:
         s["user_id"], s["access_token"] = "u1", "tok"
@@ -69,7 +69,7 @@ def test_an_open_from_the_phone_app_is_recorded(client, monkeypatch):
     """The phone app (15.12.2026) sends its session as `Authorization: Bearer`,
     not a cookie. The same route records it for the same user."""
     calls = []
-    monkeypatch.setattr(app_module.db, "log_app_open", lambda: calls.append(1) or True)
+    monkeypatch.setattr(app_module.db, "log_app_open", lambda source: calls.append(source) or True)
     monkeypatch.setattr(app_module.db, "set_auth_token", lambda t: None)
     token = app.session_interface.get_signing_serializer(app).dumps(
         {"user_id": "u1", "access_token": "tok"})
@@ -77,13 +77,35 @@ def test_an_open_from_the_phone_app_is_recorded(client, monkeypatch):
                       headers={"X-SF-Client": "ios/1.0.0", "Authorization": f"Bearer {token}",
                                "Accept": "application/json"})
     assert res.status_code == 204
-    assert calls == [1]
+    assert calls == ["app"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("host,source", [
+    ("smartfin.up.railway.app", "old_address"), ("SmartFin.up.railway.app:443", "old_address"),
+    ("smartfinplus.com", "site"), ("localhost", "site")])
+def test_an_open_says_which_address_it_came_from(client, monkeypatch, host, source):
+    """As Railway's edge and the frontend pass it on: in `X-Forwarded-Host`."""
+    calls = []
+    monkeypatch.setattr(app_module.db, "log_app_open", lambda source: calls.append(source) or True)
+    monkeypatch.setattr(app_module.db, "set_auth_token", lambda t: None)
+    with client.session_transaction() as s:
+        s["user_id"], s["access_token"] = "u1", "tok"
+    client.post("/api/app-open", headers={"Accept": "application/json", "X-Forwarded-Host": host})
+    assert calls == [source]
+
+
+@pytest.mark.unit
+def test_the_old_addresss_screen_records_the_open():
+    html = (_ROOT / "frontend/templates/moved.html").read_text(encoding="utf-8")
+    js = (_ROOT / "frontend/static/js/moved.js").read_text(encoding="utf-8")
+    assert "js/moved.js" in html and "fetch('/api/app-open'" in js
 
 
 @pytest.mark.unit
 def test_the_phone_app_without_a_session_records_nothing(client, monkeypatch):
     monkeypatch.setattr(app_module.db, "log_app_open",
-                        lambda: pytest.fail("recorded without a user"))
+                        lambda source: pytest.fail("recorded without a user"))
     res = client.post("/api/app-open", json={},
                       headers={"X-SF-Client": "ios/1.0.0", "Accept": "application/json"})
     assert res.status_code == 401

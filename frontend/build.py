@@ -56,6 +56,8 @@ ROUTES = [
     {"path": "/privacy",                "gate": False, "pages": ["privacy"]},
     {"path": "/terms",                  "gate": False, "pages": ["terms"]},
     {"path": "/app",                    "gate": False, "pages": ["app"]},
+    # Also what the first Railway address shows (`@moved_*` in the Caddyfile)
+    {"path": "/moved",                  "gate": False, "pages": ["moved"]},
 ]
 
 # Pages the server sends with `Cache-Control: no-store` (`dashboard` and

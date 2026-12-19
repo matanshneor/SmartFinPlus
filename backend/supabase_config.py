@@ -1430,8 +1430,9 @@ def receipt_scans_this_month(family_id: str) -> int:
         raise DataUnavailable("receipt_scans_this_month") from e
 
 
-def log_app_open() -> bool:
-    """Records that the signed-in user opened the app (Matan, 10.11.2026).
+def log_app_open(source: str | None = None) -> bool:
+    """Records that the signed-in user opened the app (Matan, 10.11.2026), and
+    from where: `old_address`, `site` or `app` (20.12).
 
     Runs with the user's token, so the database records the caller and nobody
     else; it skips a repeat within 5 minutes by itself. A failure is a warning,
@@ -1441,7 +1442,7 @@ def log_app_open() -> bool:
     if not client:
         return False
     try:
-        client.rpc("log_app_open", {}).execute()
+        client.rpc("log_app_open", {"p_source": source}).execute()
         return True
     except Exception as e:
         logger.warning("log_app_open failed: %s", type(e).__name__)

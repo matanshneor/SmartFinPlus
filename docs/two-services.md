@@ -96,14 +96,15 @@ Even then it is no worse than today.
 
 The site is SmartFin+ at `https://smartfinplus.com`. The frontend service also
 holds `www.smartfinplus.com` and the first address, `smartfin.up.railway.app`,
-and the Caddyfile sends both to the one address, keeping the path and the
-query. It reads the address the visitor asked for from `X-Forwarded-Host`, and
+and the Caddyfile sends `www.` to the one address, keeping the path and the
+query, and shows at the first address where the site moved. It reads the address the visitor asked for from `X-Forwarded-Host`, and
 from `Host` when that header is missing.
 
 | asked for | answer | when |
 | --- | --- | --- |
 | `www.smartfinplus.com`, any path and method | 308 to `https://smartfinplus.com` | always |
-| `smartfin.up.railway.app`, a page (`GET`/`HEAD`) | 307 to `https://smartfinplus.com` | only with `ENABLE_LEGACY_REDIRECT=true` |
+| `smartfin.up.railway.app`, a page of the site (home, sign-in, month…) | the "we moved" screen (`moved.html`: App Store, or the site), 200, never cached | only with `ENABLE_LEGACY_REDIRECT=true` |
+| `smartfin.up.railway.app`, any other page (`/join/<code>`, `/reset-password`, the terms…) | 307 to `https://smartfinplus.com` | only with `ENABLE_LEGACY_REDIRECT=true` |
 | `smartfin.up.railway.app`: `/api/*`, `/internal/*`, `/static/*`, `/receipts/*`, `/sw.js`, anything that is not `GET`/`HEAD` | served as before | always |
 | `/frontend_health`, `/health` on any address | served as before | always |
 
