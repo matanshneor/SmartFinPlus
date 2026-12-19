@@ -13,6 +13,7 @@ from . import clock
 from .money import format_money
 from .wording import HEBREW_MONTHS as _FULL_MONTHS
 from . import logs
+from .ai_model import OPENAI_ARGS
 
 logger = logs.get("smartfin.db")
 
@@ -1731,8 +1732,8 @@ def scan_receipt(image_bytes: bytes, content_type: str, category_names: list):
     try:
         client = OpenAI(api_key=api_key)
         response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            max_tokens=300,
+            **OPENAI_ARGS,
+            max_completion_tokens=300,
             tools=[tool],
             tool_choice={"type": "function", "function": {"name": "extract_receipt"}},
             messages=[{

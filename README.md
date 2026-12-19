@@ -12,7 +12,7 @@ restrained charts and motion.
 - **Backend:** Python 3.11 + Flask (Jinja2 templates, served by gunicorn)
 - **Database & auth:** Supabase (PostgreSQL + GoTrue), RLS enforced on every table
 - **Frontend:** HTML + hand-written CSS + vanilla JS + Chart.js (no build step)
-- **Receipt scanning:** OpenAI (`gpt-4o-mini`, vision)
+- **Receipt scanning:** OpenAI (`gpt-6-luna`, vision; set in `backend/ai_model.py`)
 - **Credit-card import:** `openpyxl` / `xlrd` / `pdfplumber` for the statement file, OpenAI only for unknown layouts and new merchants
 - **Rate limiting:** Flask-Limiter — shared storage via `RATELIMIT_STORAGE_URI`
   (Redis in production), falling back to in-memory counters if it is unreachable
