@@ -7779,6 +7779,19 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 }
 .app-download-note a { color: var(--color-gold-text); }
 
+/* The first address's screen (`moved.html`): the two ways on */
+.moved-ways { display: grid; gap: 14px; max-width: 360px; margin: 0 auto; }
+.moved-way {
+    background: var(--color-card);
+    border: var(--border-subtle);
+    border-radius: 18px;
+    padding: 18px;
+}
+.moved-way-title { font-size: var(--text-base); font-weight: 600; margin: 0 0 12px; }
+.moved-way .app-download-button { display: block; padding: 14px 16px; }
+/* Dark mode's gold is light: dark letters on it, white ones can't be read */
+[data-theme="dark"] .moved-way .app-download-button { color: #1c160a; }
+
 /* ─── The comparison page, reorganised (Matan, 15.12; the app's `months.tsx`) ─── */
 
 /* The range of every chart: a card of its own at the top, over the top's curve,

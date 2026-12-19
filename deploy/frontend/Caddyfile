@@ -12,8 +12,8 @@
 #   PORT                     where to listen (Railway sets it)
 #   BACKEND_URL              the backend, e.g. http://smartfin.railway.internal:8080
 #   SITE_ROOT                the built site (default /srv)
-#   ENABLE_LEGACY_REDIRECT   `true`: the first Railway address sends its pages
-#                            to the site's own address (see "One address")
+#   ENABLE_LEGACY_REDIRECT   `true`: the first Railway address shows the "we
+#                            moved" screen (see "One address")
 {
 	admin off
 	auto_https off
@@ -54,6 +54,14 @@
 	}
 }
 
+# The first address's screen, whatever page was asked for. Never kept: the
+# switch can be turned back off.
+(moved) {
+	header Cache-Control "no-store"
+	rewrite * /pages/moved.html
+	import page
+}
+
 :{$PORT:8080} {
 	# The security headers (generated from the backend's `security_headers()`):
 	# on everything served here, and on the backend's responses where it set none
@@ -83,8 +91,8 @@
 	# ── One address ──
 	#
 	# The site is https://smartfinplus.com. This service also answers at
-	# `www.` and at the first Railway address, and both lead there, with the
-	# same path and query.
+	# `www.`, which leads there with the same path and query, and at the first
+	# Railway address, which says where it moved.
 	#
 	# Which address the visitor asked for: `X-Forwarded-Host`, as Railway's
 	# edge wrote it, and `Host` only where the edge wrote none (hence two
@@ -103,19 +111,41 @@
 	redir @www_forwarded https://smartfinplus.com{uri} 308
 	redir @www_host https://smartfinplus.com{uri} 308
 
-	# The first Railway address: only with ENABLE_LEGACY_REDIRECT=true, and
-	# 307 (temporary: a browser must not remember it, so the switch can be
-	# turned back off). Only a page being opened is sent on. What something
-	# already running still asks this address for is answered here as before:
-	# the phone app's `/api/` (a redirect to another host drops its
-	# `Authorization`), the daily push cron's POST to `/internal/`, and the
-	# data, files and receipts of a page already open in someone's browser
-	# (a cross-site answer there is refused, and the session cookie belongs
-	# to this address).
+	# The first Railway address: only with ENABLE_LEGACY_REDIRECT=true. In place
+	# of the site's own pages it shows one screen, "we moved", with the App
+	# Store and the site (Matan, 20.12; pages/moved.html). Any other page
+	# (an invitation's link, a password reset, the terms) is sent on as it was
+	# asked: 307, temporary, so a browser doesn't remember it and the switch can
+	# be turned back off. What something already running still asks this address
+	# for is answered here as before: the phone app's `/api/` (a redirect to
+	# another host drops its `Authorization`), the daily push cron's POST to
+	# `/internal/`, and the data, files and receipts of a page already open in
+	# someone's browser (a cross-site answer there is refused, and the session
+	# cookie belongs to this address).
+	@moved_forwarded {
+		method GET HEAD
+		header_regexp X-Forwarded-Host (?i)^smartfin\.up\.railway\.app(:\d+)?$
+		path_regexp ^/(login|signup|month|months|projects|projects/.+|settings|import|onboarding|complete-profile|verify-email|moved)?$
+		expression `"{$ENABLE_LEGACY_REDIRECT:false}" in ["true", "True", "TRUE"]`
+	}
+	@moved_host {
+		method GET HEAD
+		header !X-Forwarded-Host
+		host smartfin.up.railway.app
+		path_regexp ^/(login|signup|month|months|projects|projects/.+|settings|import|onboarding|complete-profile|verify-email|moved)?$
+		expression `"{$ENABLE_LEGACY_REDIRECT:false}" in ["true", "True", "TRUE"]`
+	}
+	handle @moved_forwarded {
+		import moved
+	}
+	handle @moved_host {
+		import moved
+	}
 	@legacy_forwarded {
 		method GET HEAD
 		header_regexp X-Forwarded-Host (?i)^smartfin\.up\.railway\.app(:\d+)?$
 		not path /api/* /internal/* /static/* /receipts/* /sw.js /frontend_health /frontend-health /health /health/*
+		not path_regexp ^/(login|signup|month|months|projects|projects/.+|settings|import|onboarding|complete-profile|verify-email|moved)?$
 		expression `"{$ENABLE_LEGACY_REDIRECT:false}" in ["true", "True", "TRUE"]`
 	}
 	@legacy_host {
@@ -123,6 +153,7 @@
 		header !X-Forwarded-Host
 		host smartfin.up.railway.app
 		not path /api/* /internal/* /static/* /receipts/* /sw.js /frontend_health /frontend-health /health /health/*
+		not path_regexp ^/(login|signup|month|months|projects|projects/.+|settings|import|onboarding|complete-profile|verify-email|moved)?$
 		expression `"{$ENABLE_LEGACY_REDIRECT:false}" in ["true", "True", "TRUE"]`
 	}
 	redir @legacy_forwarded https://smartfinplus.com{uri} 307
@@ -189,7 +220,7 @@ Disallow: /receipts/
 	# ── Pages that are the same whoever asks ──
 	@open {
 		method GET HEAD
-		path /reset-password /privacy /terms /app
+		path /reset-password /privacy /terms /app /moved
 	}
 	handle @open {
 		rewrite * /pages{path}.html

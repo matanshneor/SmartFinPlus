@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#141007">
+    <meta name="robots" content="noindex">
+    <title>SmartFin+&lrm; – עברנו</title>
+    <link rel="icon" href="{{ url_for('static', filename='icons/icon-192.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='fonts/rubik.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/moved.js') }}" defer></script>
+</head>
+{# What the first Railway address shows in place of the site's pages
+   (Matan, 20.12; `@moved_*` in deploy/frontend/Caddyfile). Both ways on are
+   always shown: nothing here guesses the phone. #}
+<body class="legal-body">
+<main class="legal-page app-download">
+    <img class="app-download-icon" src="{{ url_for('static', filename='icons/app-store-icon.png') }}" alt="" width="96" height="96">
+    <h1 class="legal-title">SmartFin+&lrm; עבר לכתובת חדשה</h1>
+    <p class="app-download-lead">החשבון והנתונים שלכם מחכים שם.<br>רק צריך להתחבר שוב, עם אותם פרטים.</p>
+    <div class="moved-ways">
+        <section class="moved-way">
+            <h2 class="moved-way-title">לאייפון</h2>
+            <a class="app-download-button" href="{{ app_store_url }}">להורדה ב-<bdi>App Store</bdi></a>
+        </section>
+        <section class="moved-way">
+            <h2 class="moved-way-title">לאנדרואיד ולמחשב</h2>
+            <a class="app-download-button" href="{{ public_url }}/">כניסה ל-<bdi>smartfinplus.com</bdi></a>
+        </section>
+    </div>
+</main>
+</body>
+</html>

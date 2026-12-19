@@ -24,13 +24,13 @@ restrained charts and motion.
 ```
 SmartFin/
 ├── backend/
-│   ├── app.py                  # all 120 routes: pages, API, auth, hardening
+│   ├── app.py                  # all 121 routes: pages, API, auth, hardening
 │   ├── clock.py                # Asia/Jerusalem — every "today" in the app comes from here
 │   ├── money.py                # the one rule for showing an amount (agorot only when present)
 │   ├── wording.py              # Hebrew counts, percentages that sum to 100, day labels, month names
 │   ├── logs.py                 # logging setup
 │   ├── supabase_config.py      # data layer: queries, auth, analytics, recurring engine
-│   └── supabase/migrations/    # source of truth for the database schema (91 migrations)
+│   └── supabase/migrations/    # source of truth for the database schema (92 migrations)
 ├── frontend/
 │   ├── templates/              # base, login, onboarding, reset_password, landing,
 │   │                           # privacy, terms, error, import, project_new, index
@@ -219,7 +219,7 @@ flask --app backend.app run --port 8080
 | `RESEND_API_KEY`, `OWNER_NOTIFY_EMAIL` | an email to the site owner when a family finishes onboarding or someone joins one (family name, member count, and the name, email and phone of whoever registered or joined). Without both, nothing is sent |
 | `EMAIL_FROM` | the sender of every mail sent through Resend, and the address replies go to. Default `SmartFin+ <info@smartfinplus.com>` |
 | `PUBLIC_SITE_URL` | the site's public address, default `https://smartfinplus.com`. Every link the server writes for somebody to open later comes from it and never from the request's host: the password-reset and email-change links, `og:url`/`og:image`, the family invite link. Set it on both services (the frontend reads it at build) |
-| `ENABLE_LEGACY_REDIRECT` | frontend service only. `true` sends page opens on `smartfin.up.railway.app` to `https://smartfinplus.com` (307). Off by default. `www.smartfinplus.com` always redirects (308). See `docs/two-services.md` |
+| `ENABLE_LEGACY_REDIRECT` | frontend service only. `true`: `smartfin.up.railway.app` shows the "we moved" screen (`moved.html`) in place of the site's pages, and sends invite, reset and legal links on to `https://smartfinplus.com` (307). Off by default. `www.smartfinplus.com` always redirects (308). See `docs/two-services.md` |
 | `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | phone notifications. The key is generated once (`backend.push.generate_vapid_keys`); the public half is derived from it. Without it the Settings toggle is hidden and nothing is sent |
 | `PUSH_CRON_SECRET` | must match the `push_cron_secret` Vault secret; guards `/internal/push/daily` and the `push_daily` RPC |
 | `LOGIN_LOOKUP_SECRET` | must match the `login_lookup_secret` Vault secret. Signing in with a phone number needs it: the `email_for_phone` RPC returns nothing without it, so the anon key alone can't be used to collect users' emails. Without it, phone sign-in fails (email sign-in still works) |
