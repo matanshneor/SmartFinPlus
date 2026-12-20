@@ -2314,6 +2314,7 @@ STATIC_PAGES = {
     "terms":          ("terms.html",               {}),
     "app":            ("app_download.html",        {"app_store_url": APP_STORE_URL}),
     "moved":          ("moved.html",               {"app_store_url": APP_STORE_URL}),
+    "app-only":       ("app_only.html",            {"app_store_url": APP_STORE_URL}),
 }
 
 
@@ -7520,6 +7521,13 @@ def moved():
     """What the first Railway address shows in place of the site's pages: the
     App Store for an iPhone, the site's own address for everything else."""
     return _page("moved")
+
+
+@app.route("/app-only")
+def app_only():
+    """What the site shows in place of its own pages until APP_ONLY_UNTIL
+    (`@app_only` in deploy/frontend/Caddyfile): the App Store (Matan, 20.12)."""
+    return _page("app-only")
 
 
 # WhatsApp, the iPhone and search engines request these at a fixed URL without

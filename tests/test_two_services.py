@@ -497,8 +497,8 @@ def test_every_text_file_is_compressed_once_at_build(dist):
 
 
 def test_the_frontend_serves_the_compressed_copies():
-    servers = re.findall(r"file_server(?: \{\n\s*precompressed br gzip\n\s*\})?", _CADDY)
-    assert len(servers) == 4 and all("precompressed br gzip" in s for s in servers)
+    servers = re.findall(r"file_server(?: \{\n(?:\s*status 503\n)?\s*precompressed br gzip\n\s*\})?", _CADDY)
+    assert len(servers) == 5 and all("precompressed br gzip" in s for s in servers)
     assert "requirements.txt brotli" in (_ROOT / "deploy/frontend/Dockerfile").read_text(encoding="utf-8")
 
 
