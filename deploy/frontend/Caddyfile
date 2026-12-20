@@ -14,6 +14,8 @@
 #   SITE_ROOT                the built site (default /srv)
 #   ENABLE_LEGACY_REDIRECT   `true`: the first Railway address shows the "we
 #                            moved" screen (see "One address")
+#   APP_ONLY_UNTIL           a time in Unix seconds: until then the site's pages
+#                            show the "now in the app" screen (see "App only")
 {
 	admin off
 	auto_https off
@@ -159,6 +161,31 @@
 	redir @legacy_forwarded https://smartfinplus.com{uri} 307
 	redir @legacy_host https://smartfinplus.com{uri} 307
 
+	# ── App only ──
+	#
+	# Until APP_ONLY_UNTIL (Unix seconds; not set: never) the site's own pages
+	# show one screen that sends people to the app (Matan, 20.12). It ends by
+	# itself at that time. 503 with Retry-After, so search engines keep the
+	# site as it was. Everything else is answered as always: `/api/` (the phone
+	# app's too), `/internal/`, files, password reset, the terms.
+	@app_only {
+		method GET HEAD
+		path_regexp ^/(login|signup|month|months|projects|projects/.+|settings|import|onboarding|complete-profile|verify-email)?$
+		expression `int({time.now.unix}) < {$APP_ONLY_UNTIL:0}`
+	}
+	handle @app_only {
+		root * {$SITE_ROOT:/srv}
+		rewrite * /pages/app-only.html
+		header Cache-Control "no-store"
+		header Retry-After "3600"
+		header -ETag
+		header -Last-Modified
+		file_server {
+			status 503
+			precompressed br gzip
+		}
+	}
+
 	# ── Static files: as `/static` on the backend ──
 	@static path /static/*
 	handle @static {
@@ -220,7 +247,7 @@ Disallow: /receipts/
 	# ── Pages that are the same whoever asks ──
 	@open {
 		method GET HEAD
-		path /reset-password /privacy /terms /app /moved
+		path /reset-password /privacy /terms /app /moved /app-only
 	}
 	handle @open {
 		rewrite * /pages{path}.html

@@ -7790,7 +7790,7 @@ body.settings-page .settings-contact-link { padding: 0; margin-inline-start: 4px
 .moved-way-title { font-size: var(--text-base); font-weight: 600; margin: 0 0 12px; }
 .moved-way .app-download-button { display: block; padding: 14px 16px; }
 /* Dark mode's gold is light: dark letters on it, white ones can't be read */
-[data-theme="dark"] .moved-way .app-download-button { color: #1c160a; }
+[data-theme="dark"] .app-download-button { color: #1c160a; }
 
 /* ─── The comparison page, reorganised (Matan, 15.12; the app's `months.tsx`) ─── */
 
