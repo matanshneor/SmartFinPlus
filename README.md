@@ -29,8 +29,9 @@ SmartFin/
 │   ├── money.py                # the one rule for showing an amount (agorot only when present)
 │   ├── wording.py              # Hebrew counts, percentages that sum to 100, day labels, month names
 │   ├── logs.py                 # logging setup
+│   ├── scrub.py                # what an error report may not carry (Sentry)
 │   ├── supabase_config.py      # data layer: queries, auth, analytics, recurring engine
-│   └── supabase/migrations/    # source of truth for the database schema (92 migrations)
+│   └── supabase/migrations/    # source of truth for the database schema (93 migrations)
 ├── frontend/
 │   ├── templates/              # base, login, onboarding, reset_password, landing,
 │   │                           # privacy, terms, error, import, project_new, index

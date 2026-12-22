@@ -214,6 +214,13 @@ class FakeSupabase:
 
     def rpc(self, name, params=None):
         self.rpcs.append((name, dict(params or {})))
+        if name == "reset_family_transactions" and name not in self.rpc_results:
+            # What the function does: every transaction of that family, no other
+            kept = [r for r in self.tables.get("transactions", [])
+                    if r.get("family_id") != params["p_family_id"]]
+            gone = len(self.tables.get("transactions", [])) - len(kept)
+            self.tables["transactions"] = kept
+            return _Rpc(gone)
         return _Rpc(self.rpc_results.get(name))
 
     # ─── Conveniences for tests ─────────────────────────────────────────
