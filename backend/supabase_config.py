@@ -489,6 +489,11 @@ def log_login_event(event: str = "login"):
         logger.exception("log_login_event")
 
 
+def _function_missing(error) -> bool:
+    """PostgREST's "no such function": code that shipped before its migration."""
+    return getattr(error, "code", None) == "PGRST202" or "PGRST202" in str(error)
+
+
 def reset_transactions(family_id: str, only_user_id: str = None):
     """Transaction reset: deletes all of the family's transactions (including
     recurring templates), or, if only_user_id is given, only the transactions
@@ -498,6 +503,17 @@ def reset_transactions(family_id: str, only_user_id: str = None):
     if not client:
         return False, "Database not configured"
     try:
+        if not only_user_id:
+            # The whole family's, another member's personal project included:
+            # the database hides those rows from everyone but their owner
+            # (20261222200000), so a plain delete would leave them behind.
+            try:
+                return int(client.rpc("reset_family_transactions",
+                                      {"p_family_id": family_id}).execute().data or 0), None
+            except Exception as e:
+                if not _function_missing(e):
+                    raise
+                # The migration hasn't run yet: nothing is hidden, delete as before
         query = client.table("transactions").delete().eq("family_id", family_id)
         if only_user_id:
             query = query.eq("user_id", only_user_id)
@@ -1680,6 +1696,9 @@ def get_transaction_receipt_path(transaction_id: str, family_id: str):
         return None
 
 
+_SCAN_TIMEOUT_SECONDS = 25
+
+
 def scan_receipt(image_bytes: bytes, content_type: str, category_names: list):
     """Sends a receipt image to OpenAI (a vision model) and extracts amount,
     business, date and a suggested category, from the family's expense
@@ -1731,7 +1750,11 @@ def scan_receipt(image_bytes: bytes, content_type: str, category_names: list):
     }
 
     try:
-        client = OpenAI(api_key=api_key)
+        # A sync worker waits here, and there are four of them: with the
+        # library's defaults (ten minutes, two retries) four scans during an
+        # OpenAI outage take the site down for everyone. A scan takes 2-6
+        # seconds, so past this it isn't coming, and the form can be filled by hand.
+        client = OpenAI(api_key=api_key, timeout=_SCAN_TIMEOUT_SECONDS, max_retries=0)
         response = client.chat.completions.create(
             **OPENAI_ARGS,
             max_completion_tokens=300,
@@ -2745,8 +2768,29 @@ def next_due_date(templates: list, today):
     return min(dates) if dates else None
 
 
+def _has_hidden_recurring(family_id: str) -> bool:
+    """Whether the family has a recurring transaction this member can't see
+    (another member's personal project). Unknown counts as yes: that costs one
+    more check a day, and "no" could cost a missing charge."""
+    client = get_client()
+    if not client:
+        return True
+    try:
+        return bool(client.rpc("has_hidden_recurring", {"p_family_id": family_id}).execute().data)
+    except Exception as e:
+        if _function_missing(e):
+            return False            # the migration hasn't run: nothing is hidden
+        logger.exception("has_hidden_recurring")
+        return True
+
+
 def _remember_next_due(family_id: str, templates: list, today) -> None:
     due = next_due_date(templates, today)
+    if _has_hidden_recurring(family_id):
+        # The date is the family's, but this member doesn't see every series:
+        # one in another member's personal project is hidden from them. "Today"
+        # means nobody skips the check, so its owner's own visit creates it.
+        due = today
     update_family_settings(family_id, {"recurring_next": {
         "due": due.isoformat() if due else None, "checked": today.isoformat()}})
 

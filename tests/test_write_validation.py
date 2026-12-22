@@ -221,7 +221,7 @@ def test_a_reset_reports_how_many_rows_it_removed(monkeypatch):
     nothing was deleted and when hundreds were."""
     monkeypatch.setattr(db, "get_client", lambda: _Deleted([{"id": 1}, {"id": 2}, {"id": 3}]))
 
-    assert db.reset_transactions(_FAM) == (3, None)
+    assert db.reset_transactions(_FAM, only_user_id="me") == (3, None)
 
 
 def test_an_empty_reset_is_not_an_error(monkeypatch):
@@ -229,4 +229,4 @@ def test_an_empty_reset_is_not_an_error(monkeypatch):
     not a failure."""
     monkeypatch.setattr(db, "get_client", lambda: _Deleted([]))
 
-    assert db.reset_transactions(_FAM) == (0, None)
+    assert db.reset_transactions(_FAM, only_user_id="me") == (0, None)

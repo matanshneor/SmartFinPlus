@@ -4547,7 +4547,6 @@ li.transaction-item.swipe-ready > .swipe-content {
 .edit-cat-btn::before,
 .delete-cat-btn::before,
 .receipt-badge::before,
-.stats-nav-btn::before,
 .pref-switch::before {
     content: '';
     position: absolute;

@@ -90,6 +90,7 @@ def test_the_engine_remembers_the_next_charge_for_the_whole_family(monkeypatch):
     patches = []
     monkeypatch.setattr(db, "update_family_settings", lambda fam, patch: patches.append((fam, patch)))
     monkeypatch.setattr(db.clock, "today", lambda: TODAY)
+    monkeypatch.setattr(db, "_has_hidden_recurring", lambda fam: False)
     db._remember_next_due(_FAM, [_tpl("2026-01-20")], TODAY)
     assert patches == [(_FAM, {"recurring_next": {"due": "2026-11-20", "checked": "2026-11-03"}})]
 
