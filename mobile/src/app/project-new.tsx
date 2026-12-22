@@ -209,7 +209,7 @@ function KindCard({ theme, kind, on, onPress }: { theme: Theme; kind: ProjectKin
         borderColor: on ? theme.gold : theme.border, backgroundColor: theme.card,
       }}>
       <T weight="semibold" style={{ fontSize: 15, color: on ? theme.goldText : theme.text }}>{words.short}</T>
-      <T style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{words.examples}</T>
+      <T style={{ color: theme.textMuted, fontSize: 13, marginTop: 2 }}>{words.examples}</T>
     </Pressable>
   );
 }

@@ -220,7 +220,7 @@ export function WhoCard({
                 style={{ flexGrow: Number(p.pct) || 0, flexBasis: 0, minWidth: 4, backgroundColor: p.color,
                          alignItems: 'center', justifyContent: 'center' }}>
                 {Number(p.pct) >= WHO_LABEL_MIN ? (
-                  <T weight="bold" style={{ color: '#fff', fontSize: 12, fontVariant: ['tabular-nums'] }}>{p.pct}%</T>
+                  <T weight="bold" style={{ color: '#fff', fontSize: 13, fontVariant: ['tabular-nums'] }}>{p.pct}%</T>
                 ) : null}
               </View>
             ))}

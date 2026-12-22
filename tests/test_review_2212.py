@@ -115,3 +115,38 @@ def test_the_rule_only_hides_and_the_functions_are_closed():
     assert _MIGRATION.count("create policy") == 3
     for name in ("has_hidden_recurring", "reset_family_transactions"):
         assert f"revoke all on function public.{name}(uuid) from public, anon;" in _MIGRATION
+
+
+# ─── The phone isn't required (22.12) ───────────────────────────────────────
+
+def _sign_up_with(monkeypatch, phone):
+    from backend import app as app_module
+    sent = []
+    monkeypatch.setattr(db, "sign_up", lambda *a, **k: (sent.append(a), (None, "stop here"))[1])
+    with app_module.app.test_request_context():
+        error, _, _ = app_module._sign_up("א", "ב", "a@example.com", phone, "abcd1234", "")
+    return sent, error
+
+
+def test_signing_up_without_a_phone_stores_nothing(monkeypatch):
+    """`None` and not "": the phone is unique, so a second "" would be refused."""
+    sent, _ = _sign_up_with(monkeypatch, "  ")
+    assert sent and sent[0][3] is None
+
+
+def test_a_phone_that_was_typed_is_still_checked(monkeypatch):
+    sent, error = _sign_up_with(monkeypatch, "123")
+    assert not sent and "אינו תקין" in error
+    sent, _ = _sign_up_with(monkeypatch, "+972-50-123-4567")
+    assert sent[0][3] == "0501234567"
+
+
+def test_the_short_screen_after_google_is_not_asked_forever():
+    from datetime import timedelta
+    from backend import app as app_module, clock
+    now = clock.now_utc()
+    named = {"name": "אור שניאור", "phone": None}
+    assert app_module._needs_profile({**named, "created_at": now.isoformat()})
+    assert not app_module._needs_profile({**named, "created_at": (now - timedelta(days=2)).isoformat()})
+    assert not app_module._needs_profile(named)
+    assert app_module._needs_profile({"name": app_module._DEFAULT_NAME, "phone": "0501234567"})

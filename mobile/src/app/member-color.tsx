@@ -84,7 +84,7 @@ export default function MemberColorScreen() {
               <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: tone.bg }}>
                 <T weight="semibold" style={{ color: tone.fg, fontSize: 14 }}>{o.name}</T>
               </View>
-              {o.note ? <T style={{ color: theme.textMuted, fontSize: 12 }}>{o.note}</T> : null}
+              {o.note ? <T style={{ color: theme.textMuted, fontSize: 13 }}>{o.note}</T> : null}
             </Pressable>
           );
         })}

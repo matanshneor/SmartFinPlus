@@ -360,7 +360,7 @@ function StatsRow({ theme, stats, live = false }: { theme: Theme; stats: Stat[];
           key={`${stat.label}-${i}`} accessible
           accessibilityLabel={`${stat.label}: ${stat.value}${stat.sub ? `, ${stat.sub}` : ''}`}
           style={{ flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 4, borderRightWidth: i ? 1 : 0, borderRightColor: theme.divider }}>
-          <T center numberOfLines={1} style={{ color: theme.textMuted, fontSize: 12 }}>{stat.label}</T>
+          <T center numberOfLines={1} style={{ color: theme.textMuted, fontSize: 13 }}>{stat.label}</T>
           <T
             weight="bold" ltr center numberOfLines={1}
             style={{
@@ -369,7 +369,7 @@ function StatsRow({ theme, stats, live = false }: { theme: Theme; stats: Stat[];
             }}>
             {stat.value}
           </T>
-          {stat.sub ? <T center numberOfLines={1} style={{ color: theme.textMuted, fontSize: 11 }}>{stat.sub}</T> : null}
+          {stat.sub ? <T center numberOfLines={1} style={{ color: theme.textMuted, fontSize: 12 }}>{stat.sub}</T> : null}
         </View>
       ))}
     </View>
@@ -433,14 +433,14 @@ function YearBlock({
       {open ? (
         <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingHorizontal: 2 }}>
-            <T weight="medium" style={{ width: '23%', color: theme.textMuted, fontSize: 12 }}>{COMPARE_TEXT.month}</T>
+            <T weight="medium" style={{ width: '23%', color: theme.textMuted, fontSize: 13 }}>{COMPARE_TEXT.month}</T>
             {[COMPARE_TEXT.income, COMPARE_TEXT.expense, COMPARE_TEXT.savings].map((name) => (
               <View key={name} style={cell}>
-                <T weight="medium" style={{ color: theme.textMuted, fontSize: 12 }}>{name}</T>
+                <T weight="medium" style={{ color: theme.textMuted, fontSize: 13 }}>{name}</T>
               </View>
             ))}
             <View style={last}>
-              <T weight="medium" style={{ color: theme.textMuted, fontSize: 12 }}>{COMPARE_TEXT.balance}</T>
+              <T weight="medium" style={{ color: theme.textMuted, fontSize: 13 }}>{COMPARE_TEXT.balance}</T>
             </View>
           </View>
           {months.map((m) => (
@@ -454,7 +454,7 @@ function YearBlock({
               })}>
               <View style={{ width: '23%' }}>
                 <T weight="bold" numberOfLines={1} style={{ fontSize: 15 }}>{m.name}</T>
-                {m.current ? <T weight="semibold" style={{ color: theme.goldText, fontSize: 12 }}>{COMPARE_TEXT.thisMonth}</T> : null}
+                {m.current ? <T weight="semibold" style={{ color: theme.goldText, fontSize: 13 }}>{COMPARE_TEXT.thisMonth}</T> : null}
               </View>
               <View style={cell}><T weight="semibold" ltr numberOfLines={1} style={[number, { color: theme.income }]}>{m.income}</T></View>
               <View style={cell}><T weight="semibold" ltr numberOfLines={1} style={[number, { color: theme.expense }]}>{m.expense}</T></View>

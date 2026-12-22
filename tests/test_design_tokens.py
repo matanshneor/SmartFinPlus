@@ -17,7 +17,7 @@ _CSS = (Path(__file__).resolve().parent.parent / "frontend/static/css/style.css"
 _SCALES = {
     "z-dock": "50", "z-sheet": "100", "z-dialog": "150", "z-toast": "200", "z-install": "950",
     "radius-xs": "8px", "radius-lg": "20px", "radius-sheet": "26px", "radius-pill": "999px",
-    "text-xs": "0.75rem", "text-sm": "0.8125rem", "text-md": "0.875rem", "text-base": "1rem",
+    "text-xs": "0.8125rem", "text-sm": "0.8125rem", "text-md": "0.875rem", "text-base": "1rem",
     "text-lg": "1.25rem", "text-xl": "1.5rem",
     "dur-fast": "120ms", "dur-quick": "0.15s", "dur-base": "0.2s", "dur-medium": "0.25s", "dur-slow": "0.3s",
 }

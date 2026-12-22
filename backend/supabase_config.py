@@ -1958,6 +1958,22 @@ def week_from_rows(rows: list, has_older: bool, today, offset: int = 0) -> dict:
             "offset": offset, "has_older": bool(has_older)}
 
 
+def has_entered_transactions(family_id: str, at_least: int) -> bool:
+    """Whether the family entered this many transactions by itself (what a
+    recurring one created isn't counted). For the invite card, decoration: a
+    failure is "no"."""
+    client = get_client()
+    if not client:
+        return False
+    try:
+        rows = client.table("transactions").select("id").eq("family_id", family_id) \
+            .is_("recurring_parent_id", "null").limit(at_least).execute().data
+        return len(rows or []) >= at_least
+    except Exception:
+        logger.exception("has_entered_transactions")
+        return False
+
+
 def _filter_hidden_personal_projects(rows: list, viewer_user_id: str) -> list:
     """Filters out transaction rows belonging to another family member's personal
     project, for privacy: only the personal project's owner sees its individual

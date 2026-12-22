@@ -280,7 +280,7 @@ export default function ImportScreenView() {
                     <View key={r} style={{ flexDirection: 'row', backgroundColor: r === 0 ? theme.track : undefined }}>
                       {cells.map((cell, c) => (
                         <T key={c} weight={r === 0 ? 'semibold' : 'regular'} numberOfLines={1}
-                          style={{ width: 120, paddingVertical: 6, paddingHorizontal: 8, fontSize: 12 }}>
+                          style={{ width: 120, paddingVertical: 6, paddingHorizontal: 8, fontSize: 13 }}>
                           {String(cell ?? '')}
                         </T>
                       ))}
@@ -296,7 +296,7 @@ export default function ImportScreenView() {
                     borderWidth: 1, borderColor: theme.inputBorder, backgroundColor: theme.input, opacity: pressed ? 0.6 : 1,
                   })}>
                   <T weight="semibold" style={{ flex: 1, fontSize: 14 }}>
-                    {f.label}{f.required ? '' : <T style={{ color: theme.textMuted, fontSize: 12 }}> {I.ifAny}</T>}
+                    {f.label}{f.required ? '' : <T style={{ color: theme.textMuted, fontSize: 13 }}> {I.ifAny}</T>}
                   </T>
                   <T style={{ color: theme.textSoft, fontSize: 14 }}>
                     {mapping[f.key] === undefined ? I.none : columnName(candidate.headers, mapping[f.key]!)}
@@ -506,7 +506,7 @@ function Row({ theme, row, choice, importable, flagged, categories, thisYear, on
             </Pressable>
           ) : null}
         </View>
-        {note ? <T style={{ fontSize: 12, color: row.status === 'maybe' ? theme.warnInk : theme.textMuted }}>{note}</T> : null}
+        {note ? <T style={{ fontSize: 13, color: row.status === 'maybe' ? theme.warnInk : theme.textMuted }}>{note}</T> : null}
         {importable && row.recurring_offer ? (
           <Pressable
             accessibilityRole="checkbox" accessibilityState={{ checked: Boolean(choice?.recurring) }}
@@ -515,7 +515,7 @@ function Row({ theme, row, choice, importable, flagged, categories, thisYear, on
             <T style={{ flex: 1, fontSize: 13 }}>{I.recurringOffer}</T>
           </Pressable>
         ) : importable && row.already_recurring ? (
-          <T style={{ color: theme.textMuted, fontSize: 12 }}>{I.alreadyRecurring}</T>
+          <T style={{ color: theme.textMuted, fontSize: 13 }}>{I.alreadyRecurring}</T>
         ) : null}
       </View>
     </View>

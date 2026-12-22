@@ -28,6 +28,7 @@ _ME_ROW = {"id": _ME, "name": "מתן"}
 def home(monkeypatch):
     app.config["TESTING"] = True
     monkeypatch.setattr(db, "set_auth_token", lambda t: None)
+    monkeypatch.setattr(db, "has_entered_transactions", lambda fam, n: False)
     monkeypatch.setattr(db, "materialize_recurring", lambda fid: (0, True))
     monkeypatch.setattr(app_module, "family_settings", lambda: dict(db.DEFAULT_FAMILY_SETTINGS))
     summary = {"income": 0.0, "expense": 0.0, "savings": 0.0, "balance": 0.0,

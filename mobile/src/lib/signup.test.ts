@@ -30,7 +30,7 @@ test('the email says what is missing: the @, the ending, or that it is not an ad
 test('an Israeli phone, written any way, +972 as a leading 0', () => {
   assert.equal(phoneDigits('+972-50-123-4567'), '0501234567');
   assert.equal(phoneDigits('050 123 4567'), '0501234567');
-  assert.equal(fieldProblem('phone', ''), 'נא למלא טלפון');
+  assert.equal(fieldProblem('phone', ''), '', 'not required (22.12)');
   assert.equal(fieldProblem('phone', '+972 50 123 4567'), '');
   assert.equal(fieldProblem('phone', '03-1234567'), '', 'a landline too');
   assert.equal(fieldProblem('phone', '077-1234567'), '');

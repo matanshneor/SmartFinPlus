@@ -193,6 +193,9 @@ function drawInvite(invite) {
             return;
         }
         const node = clone('tplInviteCard'), card = node.firstElementChild;
+        // After ten transactions the card comes back once, with its own words
+        if (invite.title) card.querySelector('.invite-card-title').textContent = invite.title;
+        if (invite.text) card.querySelector('.invite-card-text').textContent = invite.text;
         const close = function () {
             foldInvite(invite.key);
             folded = true;

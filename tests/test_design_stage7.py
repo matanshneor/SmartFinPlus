@@ -110,10 +110,10 @@ def test_text_sizes_come_from_one_scale():
     import re
     sizes = set(re.findall(r"font-size:\s*([0-9.]+)rem;", _CSS))
     # The app's own sizes (Ivory, 15.12: the site exactly like the app), in
-    # px there: 11 (the bar's names), 15 (a sheet's ✕), 17 (the main button),
+    # px there: 12 (the bar's names, 22.12; was 11), 15 (a sheet's ✕), 17 (the main button),
     # 18 (a card's title), 21 (a screen's title on the top), 28 (the month's
     # savings total), 42 (a balance large on the top)
-    app = {"0.6875", "0.9375", "1.0625", "1.125", "1.3125", "1.75", "2.625"}
+    app = {"0.75", "0.9375", "1.0625", "1.125", "1.3125", "1.75", "2.625"}
     assert sizes <= {"1", "1.9", "2.1", "2.25", "2.4", "2.7", "4", "0.7", "0.62", "0.56"} | app, sizes
     steps = re.findall(r"--text-(\w+):\s+([0-9.]+)rem;", _CSS)
     assert len(steps) == 10

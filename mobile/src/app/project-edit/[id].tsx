@@ -581,7 +581,7 @@ function KindCard({ theme, kind, on, locked, onPress }: { theme: Theme; kind: Pr
         borderColor: on ? theme.gold : theme.border, backgroundColor: theme.card,
       }}>
       <T weight="semibold" style={{ fontSize: 15, color: on ? theme.goldText : theme.text }}>{words.short}</T>
-      <T style={{ color: theme.textMuted, fontSize: 12, marginTop: 2 }}>{words.examples}</T>
+      <T style={{ color: theme.textMuted, fontSize: 13, marginTop: 2 }}>{words.examples}</T>
     </Pressable>
   );
 }
@@ -600,7 +600,7 @@ function CatRow({ theme, cat, tag, onEdit, onDelete, onUndo }: {
       <T style={{ fontSize: 20, opacity: gone ? 0.5 : 1 }}>{cat.icon}</T>
       <View style={{ flex: 1, paddingVertical: 6 }}>
         <T numberOfLines={1} style={{ fontSize: 15, textDecorationLine: gone ? 'line-through' : 'none', opacity: gone ? 0.6 : 1 }}>{cat.name}</T>
-        {tag ? <T weight="semibold" style={{ color: gone ? theme.expense : theme.goldText, fontSize: 12 }}>{tag}</T> : null}
+        {tag ? <T weight="semibold" style={{ color: gone ? theme.expense : theme.goldText, fontSize: 13 }}>{tag}</T> : null}
       </View>
       {gone ? (
         <Small theme={theme} label={EDIT_TEXT.cancel} onPress={onUndo} />

@@ -91,7 +91,7 @@ export function RecapCard({ theme, recap, onClose, children }: {
           <View
             key={figure.label} accessible accessibilityLabel={`${figure.label}: ${figure.value}`}
             style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: theme.bg }}>
-            <T center style={{ color: theme.textMuted, fontSize: 11 }}>{figure.label}</T>
+            <T center style={{ color: theme.textMuted, fontSize: 12 }}>{figure.label}</T>
             <T center weight="bold" ltr style={{ color: figure.color, fontSize: 16, marginTop: 2, fontVariant: ['tabular-nums'] }}>
               {figure.value}
             </T>
@@ -116,8 +116,8 @@ export function RecapCard({ theme, recap, onClose, children }: {
 }
 
 /** Alone in the family (Matan, 16.12): my initial beside an empty circle, why, "הזמנת בן משפחה" and "לא עכשיו". */
-export function InviteCard({ theme, onSend, onClose }: {
-  theme: Theme; onSend: () => void; onClose: () => void;
+export function InviteCard({ theme, invite, onSend, onClose }: {
+  theme: Theme; invite: Invite; onSend: () => void; onClose: () => void;
 }) {
   const text = HOME_TEXT.invite;
   return (
@@ -136,8 +136,8 @@ export function InviteCard({ theme, onSend, onClose }: {
           <Path d="M16 3.13a4 4 0 0 1 0 7.75" />
         </Svg>
       </View>
-      <T weight="bold" center accessibilityRole="header" style={{ fontSize: 20, marginBottom: 6 }}>{text.title}</T>
-      <T center style={{ fontSize: 14, lineHeight: 20, color: theme.textSoft, marginBottom: 14 }}>{text.text}</T>
+      <T weight="bold" center accessibilityRole="header" style={{ fontSize: 20, marginBottom: 6 }}>{invite.title ?? text.title}</T>
+      <T center style={{ fontSize: 14, lineHeight: 20, color: theme.textSoft, marginBottom: 14 }}>{invite.text ?? text.text}</T>
       <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch' }}>
         <Pressable
           accessibilityRole="button" onPress={onSend}
@@ -259,7 +259,7 @@ export function UpcomingCard({ theme, parts, onOpen }: { theme: Theme; parts: Up
       {parts.map((part) => (
         <View key={`${part.kind}-${part.title}`} style={{ marginTop: 12 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-            <T style={{ color: theme.textMuted, fontSize: 12 }}>{part.title}</T>
+            <T style={{ color: theme.textMuted, fontSize: 13 }}>{part.title}</T>
             <T
               weight="bold" ltr
               style={{
@@ -290,7 +290,7 @@ export function UpcomingCard({ theme, parts, onOpen }: { theme: Theme; parts: Up
                 />
                 <T
                   weight={item.soon ? 'bold' : 'regular'} numberOfLines={1}
-                  style={{ minWidth: 38, fontSize: 12, color: item.soon ? theme.goldText : theme.textMuted }}>
+                  style={{ minWidth: 38, fontSize: 13, color: item.soon ? theme.goldText : theme.textMuted }}>
                   {item.day}
                 </T>
                 <T numberOfLines={1} style={{ flex: 1, fontSize: 15 }}>{item.icon} {item.name}</T>

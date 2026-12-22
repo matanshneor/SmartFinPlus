@@ -368,7 +368,7 @@ export default function MonthScreen() {
                           flex: 1, paddingVertical: 6, alignItems: 'center', opacity: pressed ? 0.6 : 1,
                           borderStartWidth: at ? 1 : 0, borderColor: theme.topOutline,
                         })}>
-                        <T center style={{ color: theme.heroTextMuted, fontSize: 12, letterSpacing: 0.5 }}>{chip.label}</T>
+                        <T center style={{ color: theme.heroTextMuted, fontSize: 13, letterSpacing: 0.5 }}>{chip.label}</T>
                         <T
                           center weight="medium" ltr
                           style={{
@@ -475,7 +475,7 @@ export default function MonthScreen() {
                                 }}
                               />
                             </View>
-                            <T style={{ fontSize: 12, color: item.budget.over ? theme.expense : theme.textMuted }}>
+                            <T style={{ fontSize: 13, color: item.budget.over ? theme.expense : theme.textMuted }}>
                               {item.budget.text}
                             </T>
                           </View>

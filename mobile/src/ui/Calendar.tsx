@@ -112,7 +112,7 @@ export function Calendar({
             <>
               <View style={{ flexDirection: 'row' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
                 {WEEK.map((w) => (
-                  <T key={w} weight="semibold" center style={{ width: '14.2857%', paddingVertical: 4, fontSize: 12, color: theme.textSoft, opacity: 0.8 }}>{w}</T>
+                  <T key={w} weight="semibold" center style={{ width: '14.2857%', paddingVertical: 4, fontSize: 13, color: theme.textSoft, opacity: 0.8 }}>{w}</T>
                 ))}
               </View>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>

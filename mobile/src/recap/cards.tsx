@@ -109,7 +109,7 @@ function Balance({ theme, card }: { theme: Theme; card: Extract<Card, { kind: 'b
             <View
               key={figure.kind} accessible accessibilityLabel={`${figure.label}: ${figure.value}`}
               style={{ flex: 1, alignItems: 'center', paddingVertical: 8, paddingHorizontal: 4, borderRadius: 12, backgroundColor: theme.bg }}>
-              <T center style={{ color: theme.textMuted, fontSize: 12 }}>{figure.label}</T>
+              <T center style={{ color: theme.textMuted, fontSize: 13 }}>{figure.label}</T>
               <T center weight="bold" ltr numberOfLines={1} adjustsFontSizeToFit style={{ color: colors[figure.kind], fontSize: 16, marginTop: 2, fontVariant: ['tabular-nums'] }}>
                 {figure.value}
               </T>
@@ -149,13 +149,13 @@ function NameAmount({ theme, name, note, amount, first, small, soft, parts }: {
       {/* A long name is cut short; the day after it stays whole */}
       <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
         <T numberOfLines={1} weight={small ? 'medium' : 'semibold'} style={{ flexShrink: 1, fontSize: size, color: soft ? theme.textSoft : theme.text }}>{name}</T>
-        {note ? <T style={{ fontSize: 12, color: theme.textMuted, fontVariant: ['tabular-nums'] }}>{note}</T> : null}
+        {note ? <T style={{ fontSize: 13, color: theme.textMuted, fontVariant: ['tabular-nums'] }}>{note}</T> : null}
       </View>
       {parts ? (
         <View style={{ alignItems: 'flex-end', gap: 2 }}>
           {parts.map((part) => (
             <View key={part.label} style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
-              <T weight="medium" style={{ fontSize: 12, color: theme.textSoft }}>{part.label}</T>
+              <T weight="medium" style={{ fontSize: 13, color: theme.textSoft }}>{part.label}</T>
               <T ltr weight="bold" style={{ fontSize: size, fontVariant: ['tabular-nums'], color: part.saved ? theme.goldText : part.good ? theme.income : theme.text }}>{part.amount}</T>
             </View>
           ))}
@@ -369,7 +369,7 @@ function Peaks({ theme, card }: { theme: Theme; card: Extract<Card, { kind: 'pea
             <T weight="semibold" numberOfLines={1} style={{ flex: 1, fontSize: 16 }}>{row.answer}</T>
             <T ltr weight="bold" style={{ fontSize: 16, color: colors[row.of], fontVariant: ['tabular-nums'] }}>{row.amount}</T>
           </View>
-          {row.hint ? <T style={{ color: theme.textMuted, fontSize: 12 }}>{row.hint}</T> : null}
+          {row.hint ? <T style={{ color: theme.textMuted, fontSize: 13 }}>{row.hint}</T> : null}
         </View>
       ))}
     </>

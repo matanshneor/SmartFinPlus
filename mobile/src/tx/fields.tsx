@@ -62,7 +62,7 @@ export function Segments<K extends string>({
               {option.icon}
               <T weight={on ? 'bold' : 'medium'} numberOfLines={1} style={{ color, fontSize: 14 }}>{option.label}</T>
             </View>
-            {option.sub ? <T ltr weight="medium" style={{ color, fontSize: 12, opacity: 0.75 }}>{option.sub}</T> : null}
+            {option.sub ? <T ltr weight="medium" style={{ color, fontSize: 13, opacity: 0.75 }}>{option.sub}</T> : null}
           </Pressable>
         );
       })}
@@ -92,7 +92,7 @@ export function AmountField({
       {/* No "סכום" heading (Matan, 7.12): the large number under the type says it */}
       {tag ? (
         <View style={{ paddingHorizontal: 8, paddingVertical: 1, borderRadius: 999, backgroundColor: theme.goldDim }}>
-          <T weight="bold" style={{ color: theme.goldText, fontSize: 11 }}>{tag}</T>
+          <T weight="bold" style={{ color: theme.goldText, fontSize: 12 }}>{tag}</T>
         </View>
       ) : null}
       {/* Left to right whatever the screen's direction: the sign, then the number */}
@@ -244,7 +244,7 @@ export function CategoryGrid({
                 transform: [{ scale: pressed ? 0.96 : 1 }],
               })}>
               <T style={{ fontSize: 24, lineHeight: 30 }}>{cat.icon}</T>
-              <T weight={on ? 'bold' : 'medium'} center style={{ fontSize: 12, lineHeight: 15, color: on ? theme.goldText : theme.textSoft }}>
+              <T weight={on ? 'bold' : 'medium'} center style={{ fontSize: 13, lineHeight: 15, color: on ? theme.goldText : theme.textSoft }}>
                 {cat.name}
               </T>
             </Pressable>

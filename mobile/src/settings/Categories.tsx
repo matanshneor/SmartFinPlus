@@ -229,7 +229,7 @@ export function Categories({ theme, cats, manager, onChanged, onDragging }: {
                 <T style={{ fontSize: 20, minWidth: 26, textAlign: 'center' }}>{c.icon}</T>
                 <View style={{ flex: 1 }}>
                   <T weight="medium" numberOfLines={1} style={{ fontSize: 15 }}>{c.name}</T>
-                  {c.avg ? <T numberOfLines={1} style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{c.avg}</T> : null}
+                  {c.avg ? <T numberOfLines={1} style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{c.avg}</T> : null}
                 </View>
                 {managing ? (
                   c.custom ? (

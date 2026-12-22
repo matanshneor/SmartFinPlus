@@ -136,7 +136,7 @@ function Dock({ state, navigateToTab }: BottomTabBarProps) {
                       {place.icon}
                     </Svg>
                   </View>
-                  <T weight={active ? 'semibold' : 'medium'} numberOfLines={1} style={{ color, fontSize: 11 }}>
+                  <T weight={active ? 'semibold' : 'medium'} numberOfLines={1} style={{ color, fontSize: 12 }}>
                     {place.label}
                   </T>
                 </>

@@ -1372,11 +1372,11 @@ def _sign_up(first_name, last_name, email, phone, password, invite_code, passwor
     first_name, last_name, email = first_name.strip(), last_name.strip(), email.strip()
     phone, invite_code = _normalize_phone(phone), invite_code.strip()
     error = None
-    if not first_name or not last_name or not email or not password or not phone:
-        error = "נא למלא את כל השדות"
+    if not first_name or not last_name or not email or not password:
+        error = "נא למלא את כל שדות החובה"
     elif not _looks_like_email(email):
         error = "כתובת המייל אינה תקינה — בדקו שהיא מלאה, למשל israel@gmail.com"
-    elif not _looks_like_phone(phone):
+    elif phone and not _looks_like_phone(phone):
         error = "מספר הטלפון אינו תקין — למשל 050-1234567"
     elif passwords.problem(password):
         error = passwords.problem(password)
@@ -1384,7 +1384,7 @@ def _sign_up(first_name, last_name, email, phone, password, invite_code, passwor
         error = "הסיסמאות אינן תואמות"
     else:
         name = f"{first_name} {last_name}"
-        response, err = db.sign_up(email, password, name, phone, invite_code=invite_code or None,
+        response, err = db.sign_up(email, password, name, phone or None, invite_code=invite_code or None,
                                    email_redirect_to=PUBLIC_SITE_URL + "/login?confirmed=1")
         if err:
             # Map known Supabase errors to a Hebrew message. In the past every
@@ -1715,7 +1715,20 @@ _DEFAULT_NAME = "משתמש"
 
 def _needs_profile(profile) -> bool:
     profile = profile or {}
-    return not profile.get("phone") or (profile.get("name") or _DEFAULT_NAME) == _DEFAULT_NAME
+    if (profile.get("name") or _DEFAULT_NAME) == _DEFAULT_NAME:
+        return True
+    # The phone isn't required (Matan, 22.12), so its absence can't mean "ask
+    # again" forever: a new account is asked once, on its first day. The same
+    # screen is where a family's invite code is typed.
+    return not profile.get("phone") and _created_in_the_last_day(profile)
+
+
+def _created_in_the_last_day(profile) -> bool:
+    try:
+        created = datetime.fromisoformat(str(profile.get("created_at")).replace("Z", "+00:00"))
+        return clock.now_utc() - created < timedelta(days=1)
+    except (TypeError, ValueError):
+        return False
 
 
 def _oauth_begin(data, given_name: str = ""):
@@ -1770,13 +1783,13 @@ def _complete_profile(first_name, last_name, phone, invite_code):
     user = get_current_user()
     first_name, last_name = " ".join(first_name.split()), " ".join(last_name.split())
     phone = _normalize_phone(phone)
-    if not first_name or not last_name or not phone:
-        return "נא למלא שם פרטי, שם משפחה וטלפון"
-    if not _looks_like_phone(phone):
+    if not first_name or not last_name:
+        return "נא למלא שם פרטי ושם משפחה"
+    if phone and not _looks_like_phone(phone):
         return "מספר הטלפון אינו תקין — למשל 050-1234567"
     profile = db.get_profile(user["id"]) or {}
     full_name = f"{first_name} {last_name}"
-    ok, err = db.update_profile(user["id"], full_name, phone, profile.get("workplace"))
+    ok, err = db.update_profile(user["id"], full_name, phone or None, profile.get("workplace"))
     if not ok:
         return _user_message(err, "שמירת הפרטים נכשלה")
     session["user_name"] = db.first_name(full_name)
@@ -2410,6 +2423,13 @@ _INVITE_SHORT = ("הצטרפו לתקציב המשפחתי שלנו ב־SmartFin
                  "נרשמים לאפליקציה ומזינים את קוד ההזמנה:\n{code}")
 
 
+_INVITE_AGAIN_AFTER = 10
+_INVITE_AGAIN = {
+    "title": f"כבר רשמתם {_INVITE_AGAIN_AFTER} עסקאות 👏",
+    "text": "רוצים שגם בן או בת הזוג יראו את התמונה המלאה? ההוצאות של שניכם יופיעו כאן ביחד.",
+}
+
+
 def _home_view(user) -> dict:
     """Everything the home page shows for a user with a family, gathered once:
     read by the page built on the server and by `/api/screens/home`. A family
@@ -2516,7 +2536,14 @@ def _home_view(user) -> dict:
                 family = None      # decoration: a failure doesn't break the home page
         if family and family.get("invite_code") and not _invite_expired(family):
             code = family["invite_code"]
-            invite_card = {"key": f"invite|{family_id}", "code": code,
+            # Once there is something to show a partner, the card is offered
+            # again, once: a new key, so a card closed before doesn't count
+            # (Matan, 22.12). An app from before the words sends its own.
+            again = db.has_entered_transactions(family_id, _INVITE_AGAIN_AFTER)
+            invite_card = {"key": f"invite{_INVITE_AGAIN_AFTER}|{family_id}" if again else f"invite|{family_id}",
+                           "title": _INVITE_AGAIN["title"] if again else None,
+                           "text": _INVITE_AGAIN["text"] if again else None,
+                           "code": code,
                            "family_name": family.get("name") or "",
                            # Under the code in the sheet that opens from the card
                            "expiry": _invite_expiry_line(family),

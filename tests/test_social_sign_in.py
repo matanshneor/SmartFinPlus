@@ -26,7 +26,8 @@ def fresh():
 
 @pytest.fixture
 def world(monkeypatch):
-    state = {"profile": {"name": "משתמש", "phone": None, "workplace": None}, "updates": [], "joined": []}
+    state = {"profile": {"name": "משתמש", "phone": None, "workplace": None,
+                         "created_at": app_module.clock.now_utc().isoformat()}, "updates": [], "joined": []}
 
     def begin(user_id, email, *a, **k):
         from flask import session
