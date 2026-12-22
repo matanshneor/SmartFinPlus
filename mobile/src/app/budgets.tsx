@@ -139,8 +139,8 @@ export default function BudgetsScreen() {
               flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 6,
               borderBottomWidth: 1, borderBottomColor: theme.divider,
             }}>
-            <T weight="bold" style={{ color: theme.textMuted, fontSize: 12 }}>{BUDGET_TEXT.colName}</T>
-            <T weight="bold" style={{ color: theme.textMuted, fontSize: 12 }}>{BUDGET_TEXT.colBudget}</T>
+            <T weight="bold" style={{ color: theme.textMuted, fontSize: 13 }}>{BUDGET_TEXT.colName}</T>
+            <T weight="bold" style={{ color: theme.textMuted, fontSize: 13 }}>{BUDGET_TEXT.colBudget}</T>
           </View>
         ) : null}
         {(rows ?? []).map((row, i) => (
@@ -153,7 +153,7 @@ export default function BudgetsScreen() {
             }}>
             <View style={{ flex: 1, gap: 2 }}>
               <T weight="semibold" numberOfLines={1}>{rowTitle(row)}</T>
-              <T style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{spentLine(row)}</T>
+              <T style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{spentLine(row)}</T>
             </View>
             {/* Left to right whatever the screen's direction: the sign, then the
                 box. The sign stands outside the box (Matan, 7.12), the number

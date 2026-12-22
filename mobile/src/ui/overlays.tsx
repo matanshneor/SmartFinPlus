@@ -385,7 +385,7 @@ export function Sheet({
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8, minHeight: 50 }}>
               <View style={{ flex: 1 }}>
                 <T weight="bold" accessibilityRole="header" style={{ fontSize: 20 }}>{title}</T>
-                {note ? <T style={{ color: theme.textMuted, fontSize: 12, lineHeight: 16, marginTop: 1 }}>{note}</T> : null}
+                {note ? <T style={{ color: theme.textMuted, fontSize: 13, lineHeight: 16, marginTop: 1 }}>{note}</T> : null}
               </View>
               {aside}
               <Pressable

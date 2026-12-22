@@ -181,7 +181,7 @@ function Tile({ theme, tile, onOpen }: { theme: Theme; tile: ProjectTile; onOpen
           {tile.over_tag ? <Tag theme={theme} text={tile.over_tag} over /> : null}
           {tile.personal ? <Tag theme={theme} text={`🔒 ${PROJECTS_TEXT.personal}`} /> : null}
           {tile.savings ? <Tag theme={theme} text={PROJECTS_TEXT.savings} /> : null}
-          {tile.last ? <T style={{ color: theme.textMuted, fontSize: 12 }}>{tile.last}</T> : null}
+          {tile.last ? <T style={{ color: theme.textMuted, fontSize: 13 }}>{tile.last}</T> : null}
         </View>
       </View>
       {/* The end of the tile: how far the project has come, as a ring with its share inside (Ivory), and the + under it */}
@@ -212,7 +212,7 @@ function Tile({ theme, tile, onOpen }: { theme: Theme; tile: ProjectTile; onOpen
 function Tag({ theme, text, over }: { theme: Theme; text: string; over?: boolean }) {
   return (
     <View style={{ borderRadius: 10, paddingHorizontal: 8, paddingVertical: 1, backgroundColor: over ? 'rgba(184, 58, 75, 0.12)' : theme.track }}>
-      <T weight={over ? 'semibold' : 'regular'} style={{ fontSize: 11, color: over ? theme.expense : theme.textSoft }}>{text}</T>
+      <T weight={over ? 'semibold' : 'regular'} style={{ fontSize: 12, color: over ? theme.expense : theme.textSoft }}>{text}</T>
     </View>
   );
 }

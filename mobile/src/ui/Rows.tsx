@@ -23,7 +23,7 @@ export function OwnerTag({ theme, owner }: { theme: Theme; owner: { color: strin
   const colors = owner.color === 'shared' ? theme.ownerShared : theme.owner[Number(owner.color) % 8] ?? theme.ownerShared;
   return (
     <View style={{ backgroundColor: colors.bg, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 1 }}>
-      <T weight="semibold" style={{ color: colors.fg, fontSize: 11 }}>{owner.name}</T>
+      <T weight="semibold" style={{ color: colors.fg, fontSize: 12 }}>{owner.name}</T>
     </View>
   );
 }
@@ -94,7 +94,7 @@ export function RowLine({ theme, row, first }: { theme: Theme; row: Row; first: 
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
             {owner ? <OwnerTag theme={theme} owner={owner} /> : null}
             {marks.map((mark) => (
-              <T key={mark} style={{ color: theme.textMuted, fontSize: 12 }}>{mark}</T>
+              <T key={mark} style={{ color: theme.textMuted, fontSize: 13 }}>{mark}</T>
             ))}
           </View>
         ) : null}

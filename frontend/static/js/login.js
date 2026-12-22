@@ -303,7 +303,7 @@ if (window.location.hash.includes('type=recovery')) {
             return EMAIL_RE.test(v) ? '' : 'כתובת המייל אינה תקינה';
         },
         phone: function (v) {
-            if (!v.trim()) return 'נא למלא טלפון';
+            if (!v.trim()) return '';       // not required (Matan, 22.12)
             return PHONE_RE.test(phoneDigits(v)) ? '' : 'מספר הטלפון אינו תקין — למשל 050-1234567';
         },
         signup_password: function (v) {

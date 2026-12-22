@@ -107,7 +107,7 @@ export const MONTH_TEXT = {
   backToCurrent: 'חזרה לחודש הנוכחי',
   older: 'חודש קודם',
   newer: 'חודש הבא',
-  net: 'מאזן החודש',
+  net: 'נשאר החודש',
   emptyCurrent: 'אין עדיין עסקאות החודש',
   emptyCurrentSub: 'הוסיפו עסקה ראשונה עם + למטה, וכאן יופיע הפירוט: מאיפה הגיע הכסף, לאן הלך, ומי הוציא מה.',
   /** The sentence ends with a link back to the current month, and a full stop. */

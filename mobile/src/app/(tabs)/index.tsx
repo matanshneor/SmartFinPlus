@@ -141,6 +141,7 @@ export default function HomeScreen() {
           {/* Alone in the family: the invite card, or once closed, its one line */}
           {invite && inviteView === 'card' ? (
             <InviteCard
+              invite={invite}
               theme={theme}
               onSend={() => { tick(); router.push('/invite'); }}
               onClose={() => { dismiss(shortKey(invite.key)); setInviteOpen(false); }}
@@ -266,7 +267,7 @@ function Stat({ theme, label, value, color, onPress }: { theme: Theme; label: st
       accessibilityHint="פתיחת החודש"
       onPress={onPress}
       style={({ pressed }) => ({ flex: 1, alignItems: 'center', paddingVertical: 12, opacity: pressed ? 0.55 : 1 })}>
-      <T center style={{ color: theme.textMuted, fontSize: 12, letterSpacing: 0.5 }}>{label}</T>
+      <T center style={{ color: theme.textMuted, fontSize: 13, letterSpacing: 0.5 }}>{label}</T>
       <T center weight="medium" ltr style={{ color, fontSize: 17, marginTop: 4, fontVariant: ['tabular-nums'] }}>
         {value}
       </T>
@@ -338,7 +339,7 @@ function Legend({ theme, color, text }: { theme: Theme; color: string; text: str
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }} />
-      <T style={{ color: theme.heroTextMuted, fontSize: 12 }}>{text}</T>
+      <T style={{ color: theme.heroTextMuted, fontSize: 13 }}>{text}</T>
     </View>
   );
 }

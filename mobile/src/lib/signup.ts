@@ -14,6 +14,7 @@ export const SIGNUP_TEXT = {
   last: 'שם משפחה',
   email: 'מייל',
   phone: 'טלפון',
+  phoneLabel: 'טלפון (לא חובה)',
   password: 'סיסמה',
   passwordHint: 'לפחות 8 תווים, עם אותיות וספרות',
   confirm: 'אימות סיסמה',
@@ -105,7 +106,7 @@ export function fieldProblem(field: SignupField, value: string, password = ''): 
       return EMAIL_RE.test(v) ? '' : 'כתובת המייל אינה תקינה';
     }
     case 'phone':
-      if (!value.trim()) return 'נא למלא טלפון';
+      if (!value.trim()) return ''; // not required (Matan, 22.12)
       return PHONE_RE.test(phoneDigits(value)) ? '' : 'מספר הטלפון אינו תקין — למשל 050-1234567';
     case 'password':
       if (!value) return 'נא לבחור סיסמה';

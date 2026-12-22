@@ -32,7 +32,8 @@ def invite(monkeypatch):
     monkeypatch.setattr(db, "materialize_recurring", lambda fid: (0, True))
     monkeypatch.setattr(app_module, "family_settings", lambda: dict(db.DEFAULT_FAMILY_SETTINGS))
 
-    def render(family=_FAMILY, members=None, renew=None):
+    def render(family=_FAMILY, members=None, renew=None, entered=False):
+        monkeypatch.setattr(db, "has_entered_transactions", lambda fam, n: entered)
         over = {"family": dict(family)}
         if members is not None:
             over["members"] = members
@@ -62,6 +63,27 @@ def test_alone_in_the_family_home_gets_the_invite_with_the_code(invite):
     # The quick WhatsApp message: short, the code on its own line, no link
     assert card["message"].endswith("\nK4F2QX")
     assert "http" not in card["message"] and "SmartFin+" in card["message"]
+
+
+def test_after_ten_transactions_the_card_is_offered_once_more(invite):
+    """A new key: a card closed before doesn't count, and closing this one does."""
+    first, again = invite(), invite(entered=True)
+    assert first["title"] is None and first["text"] is None
+    assert again["key"] == f"invite10|{_FAM}" != first["key"]
+    assert again["title"].startswith("כבר רשמתם 10 עסקאות") and "בן או בת הזוג" in again["text"]
+    assert "invite.title" in _JS and "invite.text" in _JS
+
+
+def test_only_what_was_typed_counts_and_a_failure_is_no(monkeypatch):
+    import _fake_db
+    rows = [{"id": str(i), "family_id": _FAM, "recurring_parent_id": None} for i in range(10)]
+    monkeypatch.setattr(db, "get_client", lambda: _fake_db.FakeSupabase(transactions=rows))
+    assert db.has_entered_transactions(_FAM, 10) is True
+    rows[0]["recurring_parent_id"] = "t"
+    monkeypatch.setattr(db, "get_client", lambda: _fake_db.FakeSupabase(transactions=rows))
+    assert db.has_entered_transactions(_FAM, 10) is False
+    monkeypatch.setattr(db, "get_client", lambda: None)
+    assert db.has_entered_transactions(_FAM, 10) is False
 
 
 def test_not_once_someone_has_joined(invite):

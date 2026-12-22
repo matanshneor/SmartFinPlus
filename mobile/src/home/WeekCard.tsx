@@ -119,7 +119,7 @@ export function WeekCard({ theme, week: current }: { theme: Theme; week: Week })
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 10 }}>
           <T weight="bold" accessibilityRole="header" style={{ fontSize: 18 }}>{week.title}</T>
           {/* Not marked left-to-right: in Hebrew the week's first day is the one on the right */}
-          <T style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{week.range}</T>
+          <T style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{week.range}</T>
         </View>
         {/* The earlier week first: it is the one on the right */}
         <Nav theme={theme} label={HOME_TEXT.weekOlder} points="9 18 15 12 9 6" disabled={!can(true)} onPress={() => page(true)} />
@@ -136,7 +136,7 @@ export function WeekCard({ theme, week: current }: { theme: Theme; week: Week })
             <View style={{ flex: 1 }}>
               <T style={{ fontSize: 15 }}>{week.empty.title}</T>
               {week.empty.sub ? (
-                <T style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{week.empty.sub}</T>
+                <T style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{week.empty.sub}</T>
               ) : null}
             </View>
             {week.empty.add ? (
@@ -154,7 +154,7 @@ export function WeekCard({ theme, week: current }: { theme: Theme; week: Week })
               <T weight="bold" ltr style={{ fontSize: 26, letterSpacing: -0.4, fontVariant: ['tabular-nums'] }}>{week.total}</T>
               {week.compare ? <Compare theme={theme} compare={week.compare} /> : null}
               {week.fixed ? (
-                <T style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{week.fixed}</T>
+                <T style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{week.fixed}</T>
               ) : null}
             </View>
 
@@ -201,7 +201,7 @@ function Compare({ theme, compare }: { theme: Theme; compare: NonNullable<Week['
   const background = compare.kind === 'down' ? theme.goodBg : compare.kind === 'up' ? theme.dangerBg : theme.field;
   return (
     <View style={{ backgroundColor: background, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 2 }}>
-      <T weight="semibold" style={{ color, fontSize: 12, fontVariant: ['tabular-nums'] }}>{compare.text}</T>
+      <T weight="semibold" style={{ color, fontSize: 13, fontVariant: ['tabular-nums'] }}>{compare.text}</T>
     </View>
   );
 }
@@ -216,7 +216,7 @@ function Bar({ theme, day, selected, onPress }: { theme: Theme; day: WeekDay; se
       style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'flex-end', gap: 2 }}>
       <T
         numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} weight="semibold" ltr center
-        style={{ color: theme.textMuted, fontSize: 12, minHeight: 15, fontVariant: ['tabular-nums'] }}>
+        style={{ color: theme.textMuted, fontSize: 13, minHeight: 15, fontVariant: ['tabular-nums'] }}>
         {day.amount}
       </T>
       {/* The ring of the open day sits around the bar, so the bar keeps its size */}
@@ -233,7 +233,7 @@ function Bar({ theme, day, selected, onPress }: { theme: Theme; day: WeekDay; se
           }}
         />
       </View>
-      <T weight="semibold" center style={{ color: day.today ? theme.goldText : theme.textMuted, fontSize: 12 }}>{day.label}</T>
+      <T weight="semibold" center style={{ color: day.today ? theme.goldText : theme.textMuted, fontSize: 13 }}>{day.label}</T>
     </Pressable>
   );
 }
@@ -271,7 +271,7 @@ function Detail({ theme, detail, onOpen }: {
               </T>
               {row.tag ? (
                 <View style={{ backgroundColor: theme.field, borderRadius: 9, paddingHorizontal: 7, paddingVertical: 1 }}>
-                  <T weight="semibold" style={{ color: theme.textMuted, fontSize: 11 }}>{row.tag}</T>
+                  <T weight="semibold" style={{ color: theme.textMuted, fontSize: 12 }}>{row.tag}</T>
                 </View>
               ) : null}
             </View>

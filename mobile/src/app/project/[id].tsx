@@ -125,7 +125,7 @@ export default function ProjectScreen() {
               <T weight="medium" accessibilityRole="header" style={{ color: theme.heroText, fontSize: 21 }}>
                 {hero?.heading ?? ''}
                 {hero?.personal ? (
-                  <T weight="semibold" style={{ color: theme.heroTextMuted, fontSize: 12 }}>{'  '}{PROJECTS_TEXT.personal}</T>
+                  <T weight="semibold" style={{ color: theme.heroTextMuted, fontSize: 13 }}>{'  '}{PROJECTS_TEXT.personal}</T>
                 ) : null}
               </T>
               {hero ? <T style={{ color: theme.heroTextMuted, fontSize: 15, marginTop: 2 }}>{hero.subtitle}</T> : null}
@@ -171,7 +171,7 @@ export default function ProjectScreen() {
                       paddingVertical: 6, alignItems: 'center',
                       borderStartWidth: at % Math.max(1, hero.columns) ? 1 : 0, borderColor: theme.topOutline,
                     }}>
-                    <T center style={{ color: theme.heroTextMuted, fontSize: 12, letterSpacing: 0.5 }}>{chip.label}</T>
+                    <T center style={{ color: theme.heroTextMuted, fontSize: 13, letterSpacing: 0.5 }}>{chip.label}</T>
                     <T
                       center weight="medium" ltr numberOfLines={1} adjustsFontSizeToFit
                       style={{ fontSize: 17, marginTop: 4, color: chipColor(chip.kind), fontVariant: ['tabular-nums'] }}>
@@ -192,7 +192,7 @@ export default function ProjectScreen() {
                   }}
                 />
               </View>
-              <T style={{ color: theme.heroTextMuted, fontSize: 12 }}>{hero.bar.text}</T>
+              <T style={{ color: theme.heroTextMuted, fontSize: 13 }}>{hero.bar.text}</T>
             </View>
           ) : null}
           <View style={{ height: 10 }} />

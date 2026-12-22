@@ -145,7 +145,7 @@ export function StorySheet({ visible, onClose, onGone, kicker, title, sub, figur
                           ? { backgroundColor: theme.heroTrack, borderRadius: 14 }
                           : { borderStartWidth: i ? StyleSheet.hairlineWidth : 0, borderColor: theme.topOutline },
                       ]}>
-                      <T center style={{ color: theme.heroTextMuted, fontSize: 12 }}>{figure.label}</T>
+                      <T center style={{ color: theme.heroTextMuted, fontSize: 13 }}>{figure.label}</T>
                       <T
                         center weight="bold" ltr numberOfLines={1} adjustsFontSizeToFit
                         style={{ fontSize: dark ? 16 : 17, marginTop: 2, color: tone[figure.kind], fontVariant: ['tabular-nums'] }}>

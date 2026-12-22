@@ -200,8 +200,8 @@ export default function Login() {
 
   async function submitProfile() {
     if (busy) return;
-    if (!profile.first_name.trim() || !profile.last_name.trim() || !profile.phone.trim()) {
-      setError('נא למלא שם פרטי, שם משפחה וטלפון');
+    if (!profile.first_name.trim() || !profile.last_name.trim()) {
+      setError('נא למלא שם פרטי ושם משפחה');
       return;
     }
     setBusy(true);
@@ -381,7 +381,7 @@ export default function Login() {
                   style={[inputStyle(theme, Boolean(problems.email)), ltr]}
                 />
               </Field>
-              <Field theme={theme} label={S.phone} required problem={problems.phone}>
+              <Field theme={theme} label={S.phoneLabel} problem={problems.phone}>
                 <TextInput
                   ref={(r) => { refs.current.phone = r; }}
                   accessibilityLabel={S.phone} value={form.phone} onChangeText={set('phone')} onBlur={leave('phone')}
@@ -462,7 +462,7 @@ export default function Login() {
                   </Field>
                 </View>
               </View>
-              <Field theme={theme} label={S.phone}>
+              <Field theme={theme} label={S.phoneLabel}>
                 <TextInput accessibilityLabel={S.phone} value={profile.phone} keyboardType="phone-pad" autoComplete="tel"
                   textContentType="telephoneNumber" onChangeText={(v) => setProfile((p) => ({ ...p, phone: v }))}
                   style={[inputStyle(theme), ltr]} />

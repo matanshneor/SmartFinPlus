@@ -379,7 +379,7 @@ def test_what_is_left_is_not_a_link():
     """The monthly balance doesn't belong to one category: Matan chose to leave it
     not tappable."""
     month = screen_source("month")
-    label = month.index("מאזן החודש</p>")
+    label = month.index("נשאר החודש</p>")
     opening = month[month.rindex("month-net", 0, label) - 20:label]
     assert "<a " not in opening and "kpi-link" not in opening
 

@@ -377,7 +377,7 @@ def test_bimonthly_and_yearly_frequencies():
 
 def test_second_audit_round_of_22_11():
     assert ".cat-tx-row, .week-detail-list li.week-tx, .legend-item { min-height: 44px; }" in _CSS
-    assert "--text-2xs:            0.75rem;" in _CSS
+    assert "--text-2xs:            0.8125rem;" in _CSS
     core = _read(_JS / "core.js")
     assert "window.sfThousands = function (input) {" in core
     for name in ("project_edit_view.html", "project_new.html"):

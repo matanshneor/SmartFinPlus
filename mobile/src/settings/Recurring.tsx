@@ -44,7 +44,7 @@ export function Recurring({ theme, view }: { theme: Theme; view: RecurringView }
             ) : null}
             {title ? (
               <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginTop: 14, marginBottom: 4 }}>
-                <T weight="bold" style={{ color: theme.textMuted, fontSize: 12 }}>{title.text}</T>
+                <T weight="bold" style={{ color: theme.textMuted, fontSize: 13 }}>{title.text}</T>
                 {title.sum ? <Sum theme={theme} text={title.sum} /> : null}
               </View>
             ) : null}
@@ -58,7 +58,7 @@ export function Recurring({ theme, view }: { theme: Theme; view: RecurringView }
 
 /** "₪26,000 בחודש", beside a heading. */
 function Sum({ theme, text }: { theme: Theme; text: string }) {
-  return <T weight="medium" style={{ color: theme.textMuted, fontSize: 12, fontVariant: ['tabular-nums'] }}>{text}</T>;
+  return <T weight="medium" style={{ color: theme.textMuted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{text}</T>;
 }
 
 function Row({ theme, row, first }: { theme: Theme; row: RecurringRow; first: boolean }) {
@@ -80,7 +80,7 @@ function Row({ theme, row, first }: { theme: Theme; row: RecurringRow; first: bo
         </View>
         {recurringLines(row).map((line, i) => (
           <T key={i} style={{ color: theme.textMuted, fontSize: line.muted ? 11 : 12 }}>
-            {line.tag ? <T weight="semibold" style={{ color: theme.goldText, fontSize: 12 }}>{line.tag}</T> : null}
+            {line.tag ? <T weight="semibold" style={{ color: theme.goldText, fontSize: 13 }}>{line.tag}</T> : null}
             {line.text}
           </T>
         ))}

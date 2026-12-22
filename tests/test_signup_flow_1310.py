@@ -117,13 +117,16 @@ def test_required_fields_are_marked_and_no_field_comes_filled_with_an_example():
     """Matan, 6.12: a star beside what must be filled, and empty boxes."""
     tpl = (_ROOT / "frontend/templates/login.html").read_text(encoding="utf-8")
     star = '<span class="form-req" aria-hidden="true"> *</span></label>'
-    for fid in ("first_name", "last_name", "signup_email", "phone", "signup_password", "signup_password_confirm"):
+    for fid in ("first_name", "last_name", "signup_email", "signup_password", "signup_password_confirm"):
         label = re.search(rf'<label class="form-label" for="{fid}">[^<]+(.*)', tpl).group(1)
         assert label == star, fid
         assert re.search(rf'id="{fid}"[^>]*\brequired\b', tpl), f"{fid} is starred and not required"
     for fid in ("identifier", "password", "forgotEmail"):
         assert re.search(rf'<label class="form-label" for="{fid}">[^<]+</label>', tpl), fid
-    assert tpl.count(star) == 6
+    assert tpl.count(star) == 5
+    # The phone isn't required (Matan, 22.12), and says so
+    assert 'for="phone">טלפון <span class="form-optional">(לא חובה)</span></label>' in tpl
+    assert not re.search(r'id="phone"[^>]*\brequired\b', tpl)
     assert "placeholder" not in tpl
 
 

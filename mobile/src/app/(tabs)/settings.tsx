@@ -729,7 +729,7 @@ export default function SettingsScreen() {
                             </Pressable>
                           ))}
                         </View>
-                        <T style={{ color: theme.textMuted, fontSize: 12, lineHeight: 18 }}>{F.resetMineHint}</T>
+                        <T style={{ color: theme.textMuted, fontSize: 13, lineHeight: 18 }}>{F.resetMineHint}</T>
                         <Field theme={theme} label={S.deletePasswordLabel} value={resetPassword} secret textContentType="password" autoComplete="current-password" onChangeText={setResetPassword} />
                         {error ? <T accessibilityRole="alert" style={{ color: theme.expense, fontSize: 13 }}>{error}</T> : null}
                         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -933,13 +933,13 @@ function Advanced({ theme, label, open, onPress }: { theme: Theme; label: string
 function Badge({ theme, text, gold }: { theme: Theme; text: string; gold?: boolean }) {
   return (
     <View style={{ paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, backgroundColor: gold ? theme.goldDim : theme.track }}>
-      <T weight="semibold" style={{ fontSize: 11, color: gold ? theme.goldText : theme.textSoft }}>{text}</T>
+      <T weight="semibold" style={{ fontSize: 12, color: gold ? theme.goldText : theme.textSoft }}>{text}</T>
     </View>
   );
 }
 
 function Subtitle({ theme, text }: { theme: Theme; text: string }) {
-  return <T weight="bold" accessibilityRole="header" style={{ color: theme.textMuted, fontSize: 12, marginTop: 10, marginBottom: 2 }}>{text}</T>;
+  return <T weight="bold" accessibilityRole="header" style={{ color: theme.textMuted, fontSize: 13, marginTop: 10, marginBottom: 2 }}>{text}</T>;
 }
 
 /** What a final action takes away, in red on its own ground (the site's `.delete-account-warning`). */
@@ -971,7 +971,7 @@ function LockRow({ theme, face, label, hint, on, disabled, onChange }: {
       </View>
       <View style={{ flex: 1 }}>
         <T weight="semibold" style={{ fontSize: 15 }}>{label}</T>
-        <T numberOfLines={2} style={{ color: theme.textMuted, fontSize: 12, marginTop: 1 }}>{hint}</T>
+        <T numberOfLines={2} style={{ color: theme.textMuted, fontSize: 13, marginTop: 1 }}>{hint}</T>
       </View>
       <SwitchMark theme={theme} on={on} />
     </Pressable>
@@ -993,8 +993,8 @@ function Row({ theme, icon, label, value, ltr, open, extra, onPress }: {
       <View style={{ flex: 1 }}>
         <T weight="semibold" style={{ fontSize: 15 }}>{label}</T>
         {!value ? null : ltr
-          ? <Latin><T ltr numberOfLines={1} style={{ flexShrink: 1, color: theme.textMuted, fontSize: 12, marginTop: 1 }}>{value}</T></Latin>
-          : <T numberOfLines={icon ? 1 : 2} style={{ color: theme.textMuted, fontSize: 12, marginTop: 1 }}>{value}</T>}
+          ? <Latin><T ltr numberOfLines={1} style={{ flexShrink: 1, color: theme.textMuted, fontSize: 13, marginTop: 1 }}>{value}</T></Latin>
+          : <T numberOfLines={icon ? 1 : 2} style={{ color: theme.textMuted, fontSize: 13, marginTop: 1 }}>{value}</T>}
       </View>
       {extra}
       <View style={{ transform: [{ rotate: open ? '-90deg' : '0deg' }] }}><Onward color={theme.textMuted} /></View>
@@ -1041,7 +1041,7 @@ function Field({ theme, label, ltr, secret, bare, note, ...input }: TextInputPro
           },
         ]}
       />
-      {note ? <T style={{ color: theme.textMuted, fontSize: 12 }}>{note}</T> : null}
+      {note ? <T style={{ color: theme.textMuted, fontSize: 13 }}>{note}</T> : null}
     </View>
   );
 }

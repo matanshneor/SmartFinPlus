@@ -127,6 +127,9 @@ export type Invite = {
   expiry?: string | null;
   /** What "שליחה מהירה בוואטסאפ" sends: short, no link. */
   message?: string;
+  /** After ten transactions the card comes back once, with its own words. */
+  title?: string | null;
+  text?: string | null;
 };
 
 /** "שליחה מהירה בוואטסאפ": WhatsApp, the app if it is there, with the message written in. */

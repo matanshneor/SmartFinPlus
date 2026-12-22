@@ -27,7 +27,7 @@ const light = {
   sheet: '#FFFDF8',
   switchOff: '#8F8777',
   /** A sheet's save button: gold, as every main action in the Ivory look (Matan, 7.12). */
-  submit: '#A67F24',
+  submit: '#8A6A1E',
   submitText: '#FFFFFF',
   border: 'rgba(120, 95, 30, 0.10)',
   inputBorder: '#8B8580',
@@ -36,7 +36,7 @@ const light = {
   goldBright: '#D9B95C',
   goldDim: 'rgba(184, 144, 47, 0.10)',
   goldBorder: 'rgba(184, 144, 47, 0.30)',
-  button: '#A67F24',
+  button: '#8A6A1E',
   buttonText: '#FFFFFF',
   text: '#221C10',
   textSoft: '#4A4233',

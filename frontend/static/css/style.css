@@ -68,7 +68,7 @@
     --color-gold-border:   rgba(184, 144, 47, 0.30);
     /* Every main action, and a sheet's save, is one flat gold (`button`,
        `submit`): white on it is 3.7:1, the app's choice for 17px bold */
-    --color-button:        #A67F24;
+    --color-button:        #8A6A1E;
     --color-button-text:   #FFFFFF;
     --gradient-gold:       linear-gradient(var(--color-button), var(--color-button));
     --gradient-gold-text:  linear-gradient(150deg, #E3BE55 0%, #D4AF37 100%);
@@ -161,8 +161,8 @@
     --radius-sheet:        26px;
     --radius-pill:         999px;
     /* Type, rem so the text-size setting scales it */
-    --text-2xs:            0.75rem;    /* 12px: the smallest text in the app (audit, 22.11; was 11.5) */
-    --text-xs:             0.75rem;
+    --text-2xs:            0.8125rem;  /* 13px (Matan, 22.12; was 12) */
+    --text-xs:             0.8125rem;
     --text-sm:             0.8125rem;
     --text-md:             0.875rem;
     --text-body:           0.92rem;
@@ -851,7 +851,7 @@ body:has(#projectView) .hero-top { margin-bottom: 0; }
 }
 
 .nav-item .nav-label {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
@@ -3898,6 +3898,7 @@ a.btn-sm { display: inline-flex; align-items: center; justify-content: center; t
 .auth-legal-note { margin: 2px 0 16px; text-align: center; }
 
 /* A field that must be filled */
+.form-optional { font-weight: 400; color: var(--color-text-muted); }
 .form-req { color: var(--color-expense); font-weight: 600; }
 
 /* The app's sign-in (`login.tsx`, 16.12): a label 14 semibold 8 over its
@@ -5865,8 +5866,8 @@ body > .color-sheet { z-index: var(--z-picker); }
 /* A day's row is 36px, as the app's (not the 44 of the other lists), and its
    tag of whose is the app's `OwnerTag`: 11px in 9px corners */
 .week-card .week-detail-list li.week-tx { min-height: 36px; }
-.week-card .owner-pill { font-size: 0.6875rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
-.week-fixed-tag { font-size: 0.6875rem; font-weight: 600; padding: 1px 7px; margin-inline-start: 4px; border-radius: 9px; background: var(--color-input); }
+.week-card .owner-pill { font-size: 0.75rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
+.week-fixed-tag { font-size: 0.75rem; font-weight: 600; padding: 1px 7px; margin-inline-start: 4px; border-radius: 9px; background: var(--color-input); }
 /* An empty week: one row instead of an empty chart (Matan, 18.10) */
 .week-empty-state {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -5986,7 +5987,7 @@ body > .color-sheet { z-index: var(--z-picker); }
 .project-tile-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--color-gold); }
 .project-tile-bar > span.danger { background: var(--color-expense); }
 /* A tag on a tile (`Tag`): 11px, as small as the app draws it */
-.project-tile-tag { flex-shrink: 0; font-size: 0.6875rem; line-height: 1.45; color: var(--color-text-soft); background: var(--color-track); border-radius: 10px; padding: 1px 8px; }
+.project-tile-tag { flex-shrink: 0; font-size: 0.75rem; line-height: 1.45; color: var(--color-text-soft); background: var(--color-track); border-radius: 10px; padding: 1px 8px; }
 
 /* ── The projects list, second design (Matan, 22.11) ──
    A project's tile: name and percent on one line, a sentence that says what the
@@ -6005,7 +6006,7 @@ div.project-tile:has(.project-tile-link:active) { transform: scale(0.985); }
 .project-tile:has(.project-tile-link:focus-visible) { outline: 2px solid var(--color-gold); outline-offset: 2px; }
 .project-tile-bar > span.saving { background: var(--color-income); }
 .project-tile-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-top: 8px; }
-.project-tile .project-tile-tag { font-size: 0.6875rem; font-weight: 400; line-height: 1.2; padding: 1px 8px; border-radius: 10px; }
+.project-tile .project-tile-tag { font-size: 0.75rem; font-weight: 400; line-height: 1.2; padding: 1px 8px; border-radius: 10px; }
 .project-tile .project-tile-tag.is-over { background: rgba(184, 58, 75, 0.12); color: var(--color-expense); font-weight: 600; }
 .project-tile-last { font-size: var(--text-2xs); color: var(--color-text-muted); }
 
@@ -6810,7 +6811,7 @@ body.tx-screen-open { overflow: hidden; }
 .recap-wrap .recap-icon { border-radius: 12px; }
 .recap-wrap .recap-title { padding-inline-end: 44px; }
 .recap-wrap .recap-fig { border-radius: 12px; }
-.recap-wrap .recap-fig-label { font-size: 0.6875rem; }
+.recap-wrap .recap-fig-label { font-size: 0.75rem; }
 .recap-wrap .recap-fig-value { font-size: 1rem; }
 .recap-wrap .recap-figures { margin-bottom: 0; }
 .recap-wrap .recap-lines { margin: 12px 0 0; font-size: 0.9375rem; }
@@ -7341,7 +7342,7 @@ html.past-hero body:has(> .page-hero) { background-color: var(--color-bg); }
 /* The week card's two, as the app draws them (`WeekCard.tsx`): the comparison
    12px in 10px corners, "קבועה" 11px in 9px corners */
 .week-card .week-cmp { line-height: normal; padding: 2px 9px; border-radius: 10px; }
-.week-card .week-fixed-tag { font-size: 0.6875rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
+.week-card .week-fixed-tag { font-size: 0.75rem; line-height: normal; padding: 1px 7px; border-radius: 9px; }
 
 /* ─── Chips: one size (design pass, stage 8, 11.11) ──────────────────
    The tappable chips (filter by type and category, sort, range) all build on
@@ -7599,7 +7600,7 @@ body.settings-page .member-settings-name { display: flex; flex-wrap: wrap; align
 body.settings-page .member-settings-meta { margin-top: 1px; font-size: var(--text-sm); }
 body.settings-page .member-settings-name .me-badge,
 body.settings-page .member-settings-name .manager-badge {
-    margin: 0; padding: 2px 8px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; line-height: normal;
+    margin: 0; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; line-height: normal;
 }
 /* "אני" grey, the manager gold */
 body.settings-page .member-settings-name .me-badge { background: var(--color-track); color: var(--color-text-soft); }
@@ -7661,12 +7662,12 @@ body.settings-page #recurringList .recurring-icon { font-size: var(--text-lg); }
 body.settings-page #recurringList .recurring-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.9375rem; white-space: normal; }
 body.settings-page #recurringList .recurring-details > p + p { margin-top: 1px; }
 body.settings-page #recurringList .recurring-next { font-size: var(--text-2xs); color: var(--color-text-muted); }
-body.settings-page #recurringList .recurring-price-change { font-size: 0.6875rem; }
+body.settings-page #recurringList .recurring-price-change { font-size: 0.75rem; }
 body.settings-page #recurringList .installment-tag { font-size: var(--text-2xs); font-weight: 600; color: var(--color-gold-text); }
 body.settings-page #recurringList .recurring-amount { font-size: 0.9375rem; }
 body.settings-page #recurringList .recurring-chevron { opacity: 1; }
 body.settings-page #recurringList .recurring-chevron svg { width: 14px; height: 14px; }
-body.settings-page #recurringList .owner-pill { padding: 1px 7px; border-radius: 9px; font-size: 0.6875rem; font-weight: 600; line-height: normal; }
+body.settings-page #recurringList .owner-pill { padding: 1px 7px; border-radius: 9px; font-size: 0.75rem; font-weight: 600; line-height: normal; }
 body.settings-page [data-part="no-recurring"] .empty-text { font-size: 0.9375rem; font-weight: 600; }
 body.settings-page [data-part="no-recurring"] .empty-sub { font-size: var(--text-sm); line-height: 19px; color: var(--color-text-muted); }
 
