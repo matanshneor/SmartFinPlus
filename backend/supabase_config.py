@@ -506,7 +506,7 @@ def reset_transactions(family_id: str, only_user_id: str = None):
         if not only_user_id:
             # The whole family's, another member's personal project included:
             # the database hides those rows from everyone but their owner
-            # (20261222200000), so a plain delete would leave them behind.
+            # (20261222194724), so a plain delete would leave them behind.
             try:
                 return int(client.rpc("reset_family_transactions",
                                       {"p_family_id": family_id}).execute().data or 0), None

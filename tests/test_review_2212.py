@@ -13,7 +13,7 @@ pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parent.parent
 _MIGRATION = (_ROOT / "backend/supabase/migrations"
-              / "20261222200000_personal_projects_private_in_db.sql").read_text(encoding="utf-8")
+              / "20261222194724_personal_projects_private_in_db.sql").read_text(encoding="utf-8")
 
 
 class _Rpc:
