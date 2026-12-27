@@ -13,7 +13,9 @@ header globally on every request. With a synchronous worker this is safe because
 it handles one request at a time; with threads, one user's request runs with
 another's token.
 """
+import gc
 import re
+import runpy
 from pathlib import Path
 
 import pytest
@@ -53,6 +55,17 @@ def test_the_app_is_loaded_once_and_shared():
     """Without preload every worker loads the app again (~60MB each), and four
     would cost almost double two."""
     assert "--preload" in _WEB
+
+
+def test_the_shared_app_stays_shared():
+    """A full garbage collection in a worker copies the preloaded app (~50MB
+    each), unless the master froze it before the fork."""
+    conf = runpy.run_path(str(_ROOT / "gunicorn.conf.py"))
+    try:
+        conf["when_ready"](None)
+        assert gc.get_freeze_count() > 0
+    finally:
+        gc.unfreeze()
 
 
 def test_workers_are_recycled_to_cap_memory():
